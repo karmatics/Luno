@@ -184,29 +184,28 @@ class ClientApp {
   }
 
   static async fetchCodebaseMetrics(projectOverride) {
-      var proj = projectOverride || ClientApp.getTargetProject() || 'Luno';
+        var proj = projectOverride || ClientApp.getTargetProject() || 'Luno';
 
-      try {
-        var data = await LunoApiClient.fetchAllCode(proj);
-        if (data && data.manifest) {
-          ClientApp.outboxMetricsText = '📊 Outbox (' + proj + '): ' + data.manifest.length + ' files';
-          var badge = document.getElementById('outbox-metrics-badge');
-          if (badge) badge.textContent = ClientApp.outboxMetricsText;
-        }
-      } catch (e) {}
+        try {
+          var data = await LunoApiClient.fetchAllCode(proj);
+          if (data && data.manifest) {
+            ClientApp.outboxMetricsText = '📊 Outbox (' + proj + '): ' + data.manifest.length + ' files';
+            var badge = document.getElementById('outbox-metrics-badge');
+            if (badge) badge.textContent = ClientApp.outboxMetricsText;
+          }
+        } catch (e) {}
 
-      // Query real Git status directly from the file diff engine
-      try {
-        var diffRes = await LunoApiClient.fetchFileDiff('all', proj);
-        var modifiedList = (diffRes && Array.isArray(diffRes.modifiedFiles)) ? diffRes.modifiedFiles : [];
-        ClientApp.uncommittedCount = modifiedList.length;
+        try {
+          var diffRes = await LunoApiClient.fetchFileDiff('all', proj);
+          var modifiedList = (diffRes && Array.isArray(diffRes.modifiedFiles)) ? diffRes.modifiedFiles : [];
+          var aheadCount = (diffRes && typeof diffRes.ahead === 'number') ? diffRes.ahead : 0;
+          ClientApp.uncommittedCount = modifiedList.length + aheadCount;
 
-        if (typeof ClientAppUI !== 'undefined' && typeof ClientAppUI.refreshGitDeckStatus === 'function') {
-          ClientAppUI.refreshGitDeckStatus(proj);
-        }
-      } catch (e) {}
-  }
-
+          if (typeof ClientAppUI !== 'undefined' && typeof ClientAppUI.refreshGitDeckStatus === 'function') {
+            ClientAppUI.refreshGitDeckStatus(proj);
+          }
+        } catch (e) {}
+    }
   static async checkPing() {
         try {
           var data = await LunoApiClient.ping();
@@ -413,53 +412,47 @@ class ClientApp {
   }
 
   static async switchExclusiveTargetProject(projectName) {
-    var pName = projectName || 'Luno';
-    var isLunoSelf = (pName === 'Luno');
-    var isLibrary = (pName === 'Library' || pName.toLowerCase() === 'library');
-    var openTabs = (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.getOpenProjectTabs)
-      ? LunoSpaHeaderNav.getOpenProjectTabs()
-      : [];
+      var pName = projectName || 'Luno';
+      var isLunoSelf = (pName === 'Luno');
+      var isLibrary = (pName === 'Library' || pName.toLowerCase() === 'library');
+      var openTabs = (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.getOpenProjectTabs)
+        ? LunoSpaHeaderNav.getOpenProjectTabs()
+        : [];
 
-    var tabsToClose = (isLunoSelf || isLibrary) ? openTabs : openTabs.filter(function(t) { return t !== pName; });
+      var tabsToClose = (isLunoSelf || isLibrary) ? openTabs : openTabs.filter(function(t) { return t !== pName; });
 
-    // Clean up DOM nodes and iframe caches for all closed tabs
-    if (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.cleanupProjectTab) {
-      tabsToClose.forEach(function(t) {
-        LunoSpaHeaderNav.cleanupProjectTab(t);
-      });
-    }
-
-    // If selecting Luno or Library, stay on the workspace home (do NOT mount a preview iframe)
-    if (isLunoSelf || isLibrary) {
-      if (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.saveOpenProjectTabs) {
-        LunoSpaHeaderNav.saveOpenProjectTabs([]);
+      if (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.cleanupProjectTab) {
+        tabsToClose.forEach(function(t) {
+          LunoSpaHeaderNav.cleanupProjectTab(t);
+        });
       }
-      ClientApp.setTargetProject(pName);
+
+      if (isLunoSelf || isLibrary) {
+        if (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.saveOpenProjectTabs) {
+          LunoSpaHeaderNav.saveOpenProjectTabs([]);
+        }
+        ClientApp.setTargetProject(pName);
+      } else {
+        if (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.saveOpenProjectTabs) {
+          LunoSpaHeaderNav.saveOpenProjectTabs([pName]);
+        }
+        ClientApp.setTargetProject(pName, { openTab: true });
+      }
+
+      var curView = (typeof LunoSpaDock !== 'undefined' && LunoSpaDock.activeDockView) ? LunoSpaDock.activeDockView : 'workspace';
+      var nextView = curView.startsWith('app_') ? 'workspace' : curView;
+
       if (typeof LunoSpaDock !== 'undefined' && LunoSpaDock.mountView) {
-        await LunoSpaDock.mountView('workspace');
+        await LunoSpaDock.mountView(nextView);
       }
+
       if (typeof ClientApp.showToast === 'function') {
-        var label = isLibrary ? 'Target set to [Library] (Shared Hub) — Home view active' : 'Target set to [Luno] (Self-Improve) — Home view active';
-        ClientApp.showToast(label, 'success', isLibrary ? '📚' : '⚡');
+        var label = isLibrary
+          ? 'Target set to [Library] (Shared Hub)'
+          : (isLunoSelf ? 'Target set to [Luno] (Core)' : 'Targeted [' + pName + '] — click 📱 tab for frame or ↗ Open at top');
+        ClientApp.showToast(label, 'info', isLibrary ? '📚' : '🎯');
       }
-      return;
     }
-
-    // For runnable sibling apps, retain target in open tabs and mount preview
-    if (typeof LunoSpaHeaderNav !== 'undefined' && LunoSpaHeaderNav.saveOpenProjectTabs) {
-      LunoSpaHeaderNav.saveOpenProjectTabs([pName]);
-    }
-
-    ClientApp.setTargetProject(pName, { openTab: true });
-
-    if (typeof LunoSpaDock !== 'undefined' && LunoSpaDock.mountView) {
-      await LunoSpaDock.mountView('app_' + pName);
-    }
-
-    if (tabsToClose.length > 0 && typeof ClientApp.showToast === 'function') {
-      ClientApp.showToast('Switched to [' + pName + ']', 'info', '🎯');
-    }
-  }
 }
 
 globalThis.ClientApp = ClientApp;

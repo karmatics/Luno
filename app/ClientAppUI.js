@@ -485,439 +485,574 @@ class ClientAppUI {
   }
 
   static renderGitDeck(m) {
-        var el = m || (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
-        var currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno';
-        var isLinux = typeof ClientApp !== 'undefined' && (ClientApp.isLinux || ClientApp.activePlatform === 'linux');
-        var thisNodeLabel = isLinux ? '🐧 Linux Laptop' : '🍎 Mac Workstation';
-        var peerHost = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getPeerHost() : (isLinux ? '10.0.0.226' : '10.0.0.247');
-        var peerLabel = isLinux ? 'Mac' : 'Linux';
+          var el = m || (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
+          var currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno';
+          var peerHost = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getPeerHost() : '';
+          var hasPeer = Boolean(peerHost);
 
-        var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : 'karmatics';
-        var remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(currentTarget) : currentTarget;
-        var liveUrl = 'https://' + account.toLowerCase() + '.github.io/' + remoteRepo + '/';
-        var localUrl = (currentTarget === 'Luno') ? '/' : ('/' + encodeURIComponent(currentTarget) + '/');
+          var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : '';
+          var remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(currentTarget) : currentTarget;
+          var liveUrl = account ? ('https://' + account.toLowerCase() + '.github.io/' + remoteRepo + '/') : '';
+          var localUrl = (currentTarget === 'Luno') ? '/' : ('/' + encodeURIComponent(currentTarget) + '/');
 
-        var container = el('div', {
-          id: 'luno-unified-git-deck',
-          style: {
-            background: 'linear-gradient(135deg, #0d1117 0%, #161b22 100%)',
-            border: '2px solid #238636',
-            borderRadius: '10px',
-            padding: '0.85rem',
-            margin: '0.3rem auto 0.65rem auto',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.75rem',
-            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
-            width: '100%',
-            boxSizing: 'border-box',
-            fontFamily: 'monospace'
-          }
-        });
+          var container = el('div', {
+            id: 'luno-unified-git-deck',
+            style: {
+              background: 'linear-gradient(135deg, #0d1117 0%, #161b22 100%)',
+              border: '2px solid #238636',
+              borderRadius: '10px',
+              padding: '0.85rem',
+              margin: '0.3rem auto 0.65rem auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.75rem',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
+              width: '100%',
+              boxSizing: 'border-box',
+              fontFamily: 'monospace'
+            }
+          });
 
-        var topRow = el('div', {
-          style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem', borderBottom: '1px solid #21262d', paddingBottom: '0.45rem' }
-        },
-          el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' } },
-            el('strong', { style: { color: '#00f2fe', fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '0.35rem' } }, '🔄 GIT & FLEET SYNCHRONIZER'),
-            el('span', { style: { fontSize: '0.68rem', color: '#c9d1d9', background: '#21262d', border: '1px solid #30363d', padding: '0.12rem 0.45rem', borderRadius: '10px' } }, `Here: ${thisNodeLabel}`),
-            el('span', {
-              id: 'deck-peer-indicator',
-              style: { fontSize: '0.68rem', color: '#00f2fe', background: '#003847', border: '1px solid #00f2fe', padding: '0.12rem 0.45rem', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' },
-              title: 'Click to configure peer IP address',
-              onclick: function() {
-                var newIp = prompt('Configure Peer Node IP address on local network:', peerHost);
-                if (newIp && newIp.trim()) {
-                  LunoDeployEngine.setPeerHost(newIp.trim());
-                  ClientAppUI.refreshGitDeckStatus(currentTarget);
+          var topRow = el('div', {
+            style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem', borderBottom: '1px solid #21262d', paddingBottom: '0.45rem' }
+          },
+            el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' } },
+              el('strong', { style: { color: '#00f2fe', fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '0.35rem' } }, '🔄 GIT & DEPLOY'),
+              el('span', {
+                id: 'deck-peer-indicator',
+                style: {
+                  fontSize: '0.68rem',
+                  color: hasPeer ? '#00f2fe' : '#8b949e',
+                  background: hasPeer ? '#003847' : '#21262d',
+                  border: '1px solid ' + (hasPeer ? '#00f2fe' : '#30363d'),
+                  padding: '0.12rem 0.45rem',
+                  borderRadius: '10px',
+                  fontWeight: 'bold',
+                  cursor: 'pointer'
+                },
+                title: 'Click to configure or clear LAN Peer host',
+                onclick: function() {
+                  var newIp = prompt('Configure optional LAN Peer IP (leave blank for single-machine mode):', peerHost || '');
+                  if (newIp !== null) {
+                    var trimmed = newIp.trim();
+                    try {
+                      if (typeof localStorage !== 'undefined') {
+                        if (trimmed) localStorage.setItem('luno_peer_host', trimmed);
+                        else localStorage.removeItem('luno_peer_host');
+                      }
+                    } catch (e) {}
+                    ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
+                  }
+                }
+              }, hasPeer ? `LAN Peer: ${peerHost}:8080 ⚙️` : '+ Add LAN Peer ⚙️')
+            ),
+            el('button', {
+              style: { background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: '0.74rem', textDecoration: 'underline' },
+              onclick: function() { ClientAppUI.refreshGitDeckStatus(currentTarget); }
+            }, '↻ Refresh Status')
+          );
+
+          var noteInput = el('input', {
+            id: 'deck-checkpoint-note',
+            type: 'text',
+            placeholder: `[${currentTarget}] Commit note (optional, auto-generated if left blank)...`,
+            style: {
+              width: '100%',
+              padding: '0.55rem 0.75rem',
+              background: '#0d1117',
+              color: '#00f2fe',
+              border: '1px solid #30363d',
+              borderRadius: '6px',
+              fontFamily: 'monospace',
+              fontSize: '0.78rem',
+              outline: 'none',
+              boxSizing: 'border-box'
+            }
+          });
+
+          var chkDeployPages = el('input', {
+            id: 'deck-chk-deploy-pages',
+            type: 'checkbox',
+            checked: true,
+            style: { width: '15px', height: '15px', cursor: 'pointer', accentColor: '#238636' }
+          });
+
+          var projectOutputPanel = el('pre', {
+            id: 'deck-project-deploy-output',
+            style: {
+              display: 'none',
+              background: '#070a13',
+              border: '1px solid #1e293b',
+              borderRadius: '6px',
+              padding: '0.6rem 0.8rem',
+              fontSize: '0.72rem',
+              color: '#7ee787',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              maxHeight: '180px',
+              overflowY: 'auto',
+              margin: 0
+            }
+          });
+
+          var btnProjectCommit = el('button', {
+            id: 'btn-deck-project-commit',
+            style: {
+              flex: '1.4 1 200px',
+              padding: '0.75rem',
+              background: '#238636',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '6px',
+              fontWeight: 'bold',
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              fontFamily: 'monospace',
+              boxShadow: '0 4px 12px rgba(35, 134, 54, 0.3)',
+              transition: 'all 0.15s ease'
+            }
+          }, `📸 Checkpoint & Deploy [${currentTarget}]`);
+
+          var btnProjectPull = el('button', {
+            id: 'btn-deck-project-pull',
+            style: {
+              flex: '1 1 120px',
+              padding: '0.75rem',
+              background: '#003847',
+              color: '#00f2fe',
+              border: '1px solid #00f2fe',
+              borderRadius: '6px',
+              fontWeight: 'bold',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontFamily: 'monospace'
+            },
+            title: `Pull latest updates from GitHub for [${currentTarget}]`
+          }, `⬇️ Pull [${currentTarget}]`);
+
+          btnProjectCommit.onclick = async function() {
+            btnProjectCommit.disabled = true;
+            var isDeploy = chkDeployPages.checked;
+            btnProjectCommit.textContent = isDeploy ? '🚀 Deploying...' : '📸 Saving Snapshot...';
+
+            projectOutputPanel.style.display = 'block';
+            projectOutputPanel.style.color = '#00f2fe';
+            projectOutputPanel.style.borderColor = '#1e293b';
+            projectOutputPanel.textContent = `⏳ Running git ${isDeploy ? 'commit & push' : 'commit'} for [${currentTarget}]...`;
+
+            var note = noteInput.value.trim();
+            var msg = note || (`[${currentTarget}] Auto-Checkpoint ${new Date().toLocaleString()}`);
+
+            try {
+              var res = await LunoDeployEngine.checkpointTargetProject(currentTarget, msg, { deployToPages: isDeploy });
+              if (res && res.success) {
+                projectOutputPanel.style.color = '#7ee787';
+                projectOutputPanel.style.borderColor = '#238636';
+                projectOutputPanel.textContent = res.output || '✅ Complete.';
+                if (typeof ClientApp !== 'undefined') {
+                  ClientApp.showToast(isDeploy ? `Deployed [${currentTarget}] to GitHub Pages!` : `Saved local snapshot for [${currentTarget}]!`, 'success', '📸');
+                  await ClientApp.fetchCodebaseMetrics(currentTarget);
+                }
+                noteInput.value = '';
+                ClientAppUI.refreshGitDeckStatus(currentTarget);
+              } else {
+                var errDetail = (res && res.error) || 'Push failed — check git remote / credentials.';
+                projectOutputPanel.style.color = '#ff7b72';
+                projectOutputPanel.style.borderColor = '#da3633';
+                projectOutputPanel.textContent = `❌ DEPLOY FAILED:\n${errDetail}\n\n${(res && res.output) || ''}`.trim();
+                if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                  ClientApp.showToast(`Deploy Failed: ${errDetail.split('\n')[0]}`, 'error', '❌');
+                }
+                ClientAppUI.refreshGitDeckStatus(currentTarget);
+              }
+            } catch (err) {
+              projectOutputPanel.style.color = '#ff7b72';
+              projectOutputPanel.style.borderColor = '#da3633';
+              projectOutputPanel.textContent = `❌ Exception: ${err.message}`;
+              if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                ClientApp.showToast(`Deploy Error: ${err.message}`, 'error', '❌');
+              }
+            } finally {
+              btnProjectCommit.disabled = false;
+              ClientAppUI.refreshGitDeckStatus(currentTarget);
+            }
+          };
+
+          btnProjectPull.onclick = async function() {
+            btnProjectPull.disabled = true;
+            btnProjectPull.textContent = '⏳ Pulling...';
+            projectOutputPanel.style.display = 'block';
+            projectOutputPanel.style.color = '#00f2fe';
+            projectOutputPanel.textContent = `⬇️ Pulling [${currentTarget}]...`;
+            try {
+              var res = await LunoDeployEngine.pullProject(currentTarget);
+              if (res && res.success) {
+                projectOutputPanel.style.color = '#7ee787';
+                projectOutputPanel.style.borderColor = '#238636';
+                projectOutputPanel.textContent = res.output || 'Already up to date.';
+                if (typeof ClientApp !== 'undefined') {
+                  ClientApp.showToast(`[${currentTarget}] up to date!`, 'success', '⬇️');
+                  await ClientApp.fetchCodebaseMetrics(currentTarget);
+                }
+                ClientAppUI.refreshGitDeckStatus(currentTarget);
+              } else {
+                projectOutputPanel.style.color = '#ff7b72';
+                projectOutputPanel.style.borderColor = '#da3633';
+                projectOutputPanel.textContent = (res && (res.output || res.error)) || 'Pull failed';
+                if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                  ClientApp.showToast(`Pull notice: ${(res && res.error) || 'Check output'}`, 'error', '❌');
                 }
               }
-            }, `Peer: ${peerHost}:8080 ⚙️`)
-          ),
-          el('button', {
-            style: { background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: '0.74rem', textDecoration: 'underline' },
-            onclick: function() { ClientAppUI.refreshGitDeckStatus(currentTarget); }
-          }, '↻ Refresh Status')
-        );
+            } catch(err) {
+              projectOutputPanel.style.color = '#ff7b72';
+              projectOutputPanel.textContent = `❌ Pull Error: ${err.message}`;
+            } finally {
+              btnProjectPull.disabled = false;
+              btnProjectPull.textContent = `⬇️ Pull [${currentTarget}]`;
+            }
+          };
 
-        var noteInput = el('input', {
-          id: 'deck-checkpoint-note',
-          type: 'text',
-          placeholder: `[${currentTarget}] Commit note (optional, auto-generated if left blank)...`,
-          style: {
-            width: '100%',
-            padding: '0.55rem 0.75rem',
-            background: '#0d1117',
-            color: '#00f2fe',
-            border: '1px solid #30363d',
-            borderRadius: '6px',
-            fontFamily: 'monospace',
-            fontSize: '0.78rem',
-            outline: 'none',
-            boxSizing: 'border-box'
-          }
-        });
+          var pagesLinkEl = el('a', {
+            id: 'deck-live-pages-link',
+            href: liveUrl || '#',
+            target: '_blank',
+            style: { color: '#58a6ff', textDecoration: 'none', fontWeight: 'bold', display: liveUrl ? 'inline' : 'none' }
+          }, '🌐 Live Pages Site ↗');
 
-        var chkDeployPages = el('input', {
-          id: 'deck-chk-deploy-pages',
-          type: 'checkbox',
-          checked: true,
-          style: { width: '15px', height: '15px', cursor: 'pointer', accentColor: '#238636' }
-        });
-
-        var btnProjectCommit = el('button', {
-          id: 'btn-deck-project-commit',
-          style: {
-            flex: '1.4 1 200px',
-            padding: '0.75rem',
-            background: '#238636',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '6px',
-            fontWeight: 'bold',
-            fontSize: '0.88rem',
-            cursor: 'pointer',
-            fontFamily: 'monospace',
-            boxShadow: '0 4px 12px rgba(35, 134, 54, 0.3)',
-            transition: 'all 0.15s ease'
-          }
-        }, `📸 Checkpoint & Deploy [${currentTarget}]`);
-
-        var btnProjectPull = el('button', {
-          id: 'btn-deck-project-pull',
-          style: {
-            flex: '1 1 120px',
-            padding: '0.75rem',
-            background: '#003847',
-            color: '#00f2fe',
-            border: '1px solid #00f2fe',
-            borderRadius: '6px',
-            fontWeight: 'bold',
-            fontSize: '0.82rem',
-            cursor: 'pointer',
-            fontFamily: 'monospace'
+          var projectSection = el('div', {
+            style: {
+              background: '#161b22',
+              border: '1px solid #30363d',
+              borderRadius: '8px',
+              padding: '0.75rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.55rem'
+            }
           },
-          title: `Pull latest updates from GitHub for [${currentTarget}]`
-        }, `⬇️ Pull [${currentTarget}]`);
-
-        btnProjectCommit.onclick = async function() {
-          btnProjectCommit.disabled = true;
-          var isDeploy = chkDeployPages.checked;
-          btnProjectCommit.textContent = isDeploy ? '🚀 Deploying...' : '📸 Saving Snapshot...';
-
-          var note = noteInput.value.trim();
-          var msg = note || (`[${currentTarget}] Auto-Checkpoint ${new Date().toLocaleString()}`);
-
-          try {
-            var res = await LunoDeployEngine.checkpointTargetProject(currentTarget, msg, { deployToPages: isDeploy });
-            if (res && res.success) {
-              if (typeof ClientApp !== 'undefined') {
-                ClientApp.showToast(isDeploy ? `Deployed [${currentTarget}] to GitHub Pages!` : `Saved local snapshot for [${currentTarget}]!`, 'success', '📸');
-                await ClientApp.fetchCodebaseMetrics(currentTarget);
-              }
-              noteInput.value = '';
-              ClientAppUI.refreshGitDeckStatus(currentTarget);
-            }
-          } catch (err) {
-            if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-              ClientApp.showToast(`Notice: ${err.message}`, 'error', '❌');
-            }
-          } finally {
-            btnProjectCommit.disabled = false;
-            btnProjectCommit.textContent = `📸 Checkpoint & Deploy [${currentTarget}]`;
-          }
-        };
-
-        btnProjectPull.onclick = async function() {
-          btnProjectPull.disabled = true;
-          btnProjectPull.textContent = '⏳ Pulling...';
-          try {
-            var res = await LunoDeployEngine.pullProject(currentTarget);
-            if (res && res.success) {
-              if (typeof ClientApp !== 'undefined') {
-                ClientApp.showToast(`[${currentTarget}] up to date!`, 'success', '⬇️');
-                await ClientApp.fetchCodebaseMetrics(currentTarget);
-              }
-              ClientAppUI.refreshGitDeckStatus(currentTarget);
-            }
-          } catch(err) {
-            if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-              ClientApp.showToast(`Pull notice: ${err.message}`, 'error', '❌');
-            }
-          } finally {
-            btnProjectPull.disabled = false;
-            btnProjectPull.textContent = `⬇️ Pull [${currentTarget}]`;
-          }
-        };
-
-        var projectSection = el('div', {
-          style: {
-            background: '#161b22',
-            border: '1px solid #30363d',
-            borderRadius: '8px',
-            padding: '0.75rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.55rem'
-          }
-        },
-          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
-            el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } },
-              el('strong', { style: { color: '#f0f6fc', fontSize: '0.88rem' } }, '🎯 CURRENT PROJECT:'),
-              el('span', { style: { color: '#00f2fe', fontWeight: 'bold', fontSize: '0.88rem' } }, currentTarget)
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
+              el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } },
+                el('strong', { style: { color: '#f0f6fc', fontSize: '0.88rem' } }, '🎯 CURRENT PROJECT:'),
+                el('span', { style: { color: '#00f2fe', fontWeight: 'bold', fontSize: '0.88rem' } }, currentTarget)
+              ),
+              el('span', {
+                id: 'deck-project-status-pill',
+                style: { fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.15)', border: '1px solid #238636', padding: '0.12rem 0.5rem', borderRadius: '10px', fontWeight: 'bold' }
+              }, 'Checking status...')
             ),
-            el('span', {
-              id: 'deck-project-status-pill',
-              style: { fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.15)', border: '1px solid #238636', padding: '0.12rem 0.5rem', borderRadius: '10px', fontWeight: 'bold' }
-            }, 'Checking status...')
-          ),
-          el('div', {
-            id: 'deck-project-dirty-files',
-            style: { display: 'none', fontSize: '0.72rem', color: '#ffb74d', background: '#0d1117', border: '1px solid #ff980044', borderRadius: '6px', padding: '0.45rem 0.65rem' }
-          }),
-          noteInput,
-          el('label', {
-            style: { display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#c9d1d9', cursor: 'pointer', userSelect: 'none' }
+            el('div', {
+              id: 'deck-project-dirty-files',
+              style: { display: 'none', fontSize: '0.72rem', color: '#ffb74d', background: '#0d1117', border: '1px solid #ff980044', borderRadius: '6px', padding: '0.45rem 0.65rem' }
+            }),
+            noteInput,
+            el('label', {
+              style: { display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#c9d1d9', cursor: 'pointer', userSelect: 'none' }
+            },
+              chkDeployPages,
+              el('span', {}, '🚀 Push & Deploy to GitHub Pages')
+            ),
+            el('div', { style: { display: 'flex', gap: '0.45rem', flexWrap: 'wrap' } },
+              btnProjectCommit,
+              btnProjectPull
+            ),
+            projectOutputPanel,
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', paddingTop: '0.15rem' } },
+              el('div', { style: { display: 'flex', gap: '0.6rem', alignItems: 'center' } },
+                pagesLinkEl,
+                el('a', { href: localUrl, target: '_blank', style: { color: '#7ee787', textDecoration: 'none', fontWeight: 'bold' } }, '🖥️ Standalone Tab ↗')
+              ),
+              el('span', { id: 'deck-remote-branch-label', style: { color: '#8b949e' } }, '')
+            )
+          );
+
+          var btnFleetCatchUp = el('button', {
+            id: 'btn-deck-fleet-pull',
+            style: {
+              flex: '1 1 180px',
+              padding: '0.75rem',
+              background: '#003847',
+              color: '#00f2fe',
+              border: '1px solid #00f2fe',
+              borderRadius: '6px',
+              fontWeight: 'bold',
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+              fontFamily: 'monospace'
+            }
+          }, '⬇️ Pull All Repos');
+
+          var btnFleetPush = el('button', {
+            id: 'btn-deck-fleet-push',
+            style: {
+              flex: '1.4 1 220px',
+              padding: '0.75rem',
+              background: '#238636',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '6px',
+              fontWeight: 'bold',
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              fontFamily: 'monospace',
+              boxShadow: '0 4px 12px rgba(35, 134, 54, 0.3)'
+            }
+          }, hasPeer ? `🚀 Push All & Sync Peer (${peerHost})` : '🚀 Push All Modified Repos');
+
+          var fleetStatusPanel = el('div', {
+            id: 'deck-fleet-live-status-panel',
+            style: {
+              display: 'none',
+              background: '#070a13',
+              border: '1px solid #1e293b',
+              borderRadius: '6px',
+              padding: '0.6rem 0.85rem',
+              fontSize: '0.74rem',
+              color: '#7ee787',
+              whiteSpace: 'pre-wrap',
+              maxHeight: '140px',
+              overflowY: 'auto'
+            }
+          });
+
+          btnFleetCatchUp.onclick = async function() {
+            btnFleetCatchUp.disabled = true;
+            btnFleetCatchUp.textContent = '⏳ Pulling...';
+            fleetStatusPanel.style.display = 'block';
+            fleetStatusPanel.textContent = '⬇️ Pulling latest updates from GitHub across all repositories...';
+
+            try {
+              var res = await LunoDeployEngine.fleetSync('pull');
+              if (res && res.success) {
+                fleetStatusPanel.textContent = `✅ Pull Complete (${res.totalRepos || 0} repos inspected):\nEverything is up to date.`;
+                if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                  ClientApp.showToast('Pulled all repositories cleanly!', 'success', '⬇️');
+                }
+                ClientAppUI.refreshGitDeckStatus(currentTarget);
+              } else {
+                var failedNames = (res && res.failedRepos) ? res.failedRepos.map(f => `${f.name}: ${f.output}`).join('\n') : '';
+                fleetStatusPanel.textContent = '⚠️ Pull Report:\n' + (failedNames || (res && res.error) || 'Some repos reported notices.');
+              }
+            } catch (err) {
+              fleetStatusPanel.textContent = '❌ Pull Error: ' + err.message;
+            } finally {
+              btnFleetCatchUp.disabled = false;
+              btnFleetCatchUp.textContent = '⬇️ Pull All Repos';
+            }
+          };
+
+          btnFleetPush.onclick = async function() {
+            btnFleetPush.disabled = true;
+            btnFleetPush.textContent = '⏳ Pushing Repos...';
+            fleetStatusPanel.style.display = 'block';
+            fleetStatusPanel.textContent = '⚡ Committing modified projects and pushing to GitHub...';
+
+            try {
+              if (hasPeer) {
+                var livePeer = await LunoDeployEngine.resolveLivePeerHost();
+                var res = await LunoDeployEngine.syncEverything({
+                  peerHost: livePeer,
+                  onProgress: function(msg) {
+                    fleetStatusPanel.textContent += '\n' + msg;
+                    fleetStatusPanel.scrollTop = fleetStatusPanel.scrollHeight;
+                  }
+                });
+                if (res && res.success) {
+                  fleetStatusPanel.textContent = res.summary;
+                  if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                    ClientApp.showToast('Repositories Synced!', 'success', '🎉');
+                  }
+                }
+              } else {
+                var pushRes = await LunoDeployEngine.fleetSync('push', {
+                  commitMsg: `[Workspace Sync] ${new Date().toLocaleString()}`
+                });
+                if (pushRes && pushRes.success) {
+                  fleetStatusPanel.textContent = `✅ Push Complete across ${pushRes.totalRepos || 0} repositories.`;
+                  if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                    ClientApp.showToast('All modified repositories pushed!', 'success', '🚀');
+                  }
+                } else {
+                  var failed = (pushRes && pushRes.failedRepos) ? pushRes.failedRepos.map(f => `${f.name}: ${f.output}`).join('\n') : '';
+                  fleetStatusPanel.textContent = '⚠️ Push Report:\n' + (failed || (pushRes && pushRes.error) || 'Push reported errors.');
+                }
+              }
+              ClientAppUI.refreshGitDeckStatus(currentTarget);
+            } catch(err) {
+              fleetStatusPanel.textContent = '❌ Sync Error: ' + err.message;
+            } finally {
+              btnFleetPush.disabled = false;
+              btnFleetPush.textContent = hasPeer ? `🚀 Push All & Sync Peer (${peerHost})` : '🚀 Push All Modified Repos';
+            }
+          };
+
+          var fleetSection = el('div', {
+            style: {
+              background: '#161b22',
+              border: '1px solid #30363d',
+              borderRadius: '8px',
+              padding: '0.75rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.55rem'
+            }
           },
-            chkDeployPages,
-            el('span', {}, '🚀 Deploy to GitHub Pages (push remote & publish live site)')
-          ),
-          el('div', { style: { display: 'flex', gap: '0.45rem', flexWrap: 'wrap' } },
-            btnProjectCommit,
-            btnProjectPull
-          ),
-          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', paddingTop: '0.15rem' } },
-            el('div', { style: { display: 'flex', gap: '0.6rem', alignItems: 'center' } },
-              el('a', { href: liveUrl, target: '_blank', style: { color: '#58a6ff', textDecoration: 'none', fontWeight: 'bold' } }, '🌐 Live Pages Site ↗'),
-              el('a', { href: localUrl, target: '_blank', style: { color: '#7ee787', textDecoration: 'none', fontWeight: 'bold' } }, '🖥️ Standalone Tab ↗')
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
+              el('strong', { style: { color: '#d2a8ff', fontSize: '0.88rem' } }, '🌐 ALL WORKSPACE REPOSITORIES:'),
+              el('span', {
+                id: 'deck-fleet-status-pill',
+                style: { fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.15)', border: '1px solid #238636', padding: '0.12rem 0.5rem', borderRadius: '10px', fontWeight: 'bold' }
+              }, 'Checking...')
             ),
-            el('span', { style: { color: '#8b949e' } }, 'Use for active project only')
-          )
-        );
+            el('div', { style: { display: 'flex', gap: '0.45rem', flexWrap: 'wrap' } },
+              btnFleetCatchUp,
+              btnFleetPush
+            ),
+            fleetStatusPanel
+          );
 
-        var btnFleetCatchUp = el('button', {
-          id: 'btn-deck-fleet-pull',
-          style: {
-            flex: '1 1 180px',
-            padding: '0.75rem',
-            background: '#003847',
-            color: '#00f2fe',
-            border: '1px solid #00f2fe',
-            borderRadius: '6px',
-            fontWeight: 'bold',
-            fontSize: '0.85rem',
-            cursor: 'pointer',
-            fontFamily: 'monospace'
-          }
-        }, '⬇️ Catch Up Fleet (Pull All Repos)');
+          container.appendChild(topRow);
+          container.appendChild(projectSection);
+          container.appendChild(fleetSection);
 
-        var btnFleetPush = el('button', {
-          id: 'btn-deck-fleet-push',
-          style: {
-            flex: '1.4 1 220px',
-            padding: '0.75rem',
-            background: '#238636',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '6px',
-            fontWeight: 'bold',
-            fontSize: '0.88rem',
-            cursor: 'pointer',
-            fontFamily: 'monospace',
-            boxShadow: '0 4px 12px rgba(35, 134, 54, 0.3)'
-          }
-        }, `🚀 Sync Fleet to Peer (Push & Notify ${peerLabel})`);
+          setTimeout(() => ClientAppUI.refreshGitDeckStatus(currentTarget), 80);
+          return container;
+      }
 
-        var fleetStatusPanel = el('div', {
-          id: 'deck-fleet-live-status-panel',
-          style: {
-            display: 'none',
-            background: '#070a13',
-            border: '1px solid #1e293b',
-            borderRadius: '6px',
-            padding: '0.6rem 0.85rem',
-            fontSize: '0.74rem',
-            color: '#7ee787',
-            whiteSpace: 'pre-wrap',
-            maxHeight: '140px',
-            overflowY: 'auto'
-          }
-        });
-
-        btnFleetCatchUp.onclick = async function() {
-          btnFleetCatchUp.disabled = true;
-          btnFleetCatchUp.textContent = '⏳ Catching up...';
-          fleetStatusPanel.style.display = 'block';
-          fleetStatusPanel.textContent = '⬇️ Pulling latest updates from GitHub across all repositories (with local auto-snapshot protection)...';
-
-          try {
-            var res = await LunoDeployEngine.fleetSync('pull');
-            if (res && res.success) {
-              fleetStatusPanel.textContent = `✅ Catch-Up Complete (${res.totalRepos || 0} repos inspected):\nEverything is up to date on this machine.`;
-              if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-                ClientApp.showToast('Caught up cleanly from remote!', 'success', '⬇️');
-              }
-              ClientAppUI.refreshGitDeckStatus(currentTarget);
-            } else {
-              var failedNames = (res && res.failedRepos) ? res.failedRepos.map(f => `${f.name}: ${f.output}`).join('\n') : '';
-              fleetStatusPanel.textContent = '⚠️ Pull Report:\n' + (failedNames || (res && res.error) || 'Some repos reported merge notices.');
-            }
-          } catch (err) {
-            fleetStatusPanel.textContent = '❌ Pull Error: ' + err.message;
-          } finally {
-            btnFleetCatchUp.disabled = false;
-            btnFleetCatchUp.textContent = '⬇️ Catch Up Fleet (Pull All Repos)';
-          }
-        };
-
-        btnFleetPush.onclick = async function() {
-          btnFleetPush.disabled = true;
-          btnFleetPush.textContent = '⏳ Synchronizing Fleet...';
-          fleetStatusPanel.style.display = 'block';
-          fleetStatusPanel.textContent = `⚡ Committing modified projects, pushing to GitHub Pages, and notifying ${peerLabel}...`;
-
-          try {
-            var livePeer = await LunoDeployEngine.resolveLivePeerHost();
-            var res = await LunoDeployEngine.syncEverything({
-              peerHost: livePeer,
-              onProgress: function(msg) {
-                fleetStatusPanel.textContent += '\n' + msg;
-                fleetStatusPanel.scrollTop = fleetStatusPanel.scrollHeight;
-              }
-            });
-
-            if (res && res.success) {
-              fleetStatusPanel.textContent = res.summary;
-              if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-                ClientApp.showToast('Fleet Synced Cleanly!', 'success', '🎉');
-              }
-              ClientAppUI.refreshGitDeckStatus(currentTarget);
-            }
-          } catch(err) {
-            fleetStatusPanel.textContent = '❌ Sync Error: ' + err.message;
-          } finally {
-            btnFleetPush.disabled = false;
-            btnFleetPush.textContent = `🚀 Sync Fleet to Peer (Push & Notify ${peerLabel})`;
-          }
-        };
-
-        var fleetSection = el('div', {
-          style: {
-            background: '#161b22',
-            border: '1px solid #30363d',
-            borderRadius: '8px',
-            padding: '0.75rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.55rem'
-          }
-        },
-          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
-            el('strong', { style: { color: '#d2a8ff', fontSize: '0.88rem' } }, '🌐 FLEET-WIDE MULTI-MACHINE SYNC (All Repos):'),
-            el('span', {
-              id: 'deck-fleet-status-pill',
-              style: { fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.15)', border: '1px solid #238636', padding: '0.12rem 0.5rem', borderRadius: '10px', fontWeight: 'bold' }
-            }, 'All repos clean ✓')
-          ),
-          el('div', { style: { fontSize: '0.74rem', color: '#8b949e', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '0.2rem' } },
-            el('div', {}, '• ', el('strong', { style: { color: '#00f2fe' } }, 'Catch Up:'), ' Sitting down here? Pull everything your other machine worked on.'),
-            el('div', {}, '• ', el('strong', { style: { color: '#3fb950' } }, 'Sync Fleet:'), ' Leaving this machine? Push everything to GitHub & signal your other machine.')
-          ),
-          el('div', { style: { display: 'flex', gap: '0.45rem', flexWrap: 'wrap' } },
-            btnFleetCatchUp,
-            btnFleetPush
-          ),
-          fleetStatusPanel
-        );
-
-        container.appendChild(topRow);
-        container.appendChild(projectSection);
-        container.appendChild(fleetSection);
-
-        setTimeout(() => ClientAppUI.refreshGitDeckStatus(currentTarget), 80);
-        return container;
-    }
   static async refreshGitDeckStatus(projectName) {
-        var pName = projectName || ((typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno');
+          var pName = projectName || ((typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno');
 
-        var peerBadge = document.getElementById('deck-peer-indicator');
-        if (peerBadge && typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.resolveLivePeerHost) {
-          try {
-            var livePeer = await LunoDeployEngine.resolveLivePeerHost();
-            peerBadge.textContent = 'Peer: ' + livePeer + ':8080 ⚙️';
-          } catch (e) {}
-        }
-
-        var projPill = document.getElementById('deck-project-status-pill');
-        var dirtyBox = document.getElementById('deck-project-dirty-files');
-        var btnCommit = document.getElementById('btn-deck-project-commit');
-
-        if (projPill) {
-          projPill.textContent = 'Checking...';
-          projPill.style.color = '#00f2fe';
-        }
-
-        try {
-          var diffRes = await LunoApiClient.fetchFileDiff('all', pName);
-          var modifiedFiles = (diffRes && Array.isArray(diffRes.modifiedFiles)) ? diffRes.modifiedFiles : [];
+          var projPill = document.getElementById('deck-project-status-pill');
+          var dirtyBox = document.getElementById('deck-project-dirty-files');
+          var btnCommit = document.getElementById('btn-deck-project-commit');
+          var pagesLink = document.getElementById('deck-live-pages-link');
+          var branchLabel = document.getElementById('deck-remote-branch-label');
 
           if (projPill) {
-            if (modifiedFiles.length > 0) {
-              projPill.textContent = `● ${modifiedFiles.length} file(s) modified`;
-              projPill.style.color = '#ff9800';
-              projPill.style.background = 'rgba(255,152,0,0.15)';
-              projPill.style.borderColor = '#ff9800';
+            projPill.textContent = 'Checking...';
+            projPill.style.color = '#00f2fe';
+          }
 
-              if (dirtyBox) {
-                dirtyBox.style.display = 'block';
-                var fileNames = modifiedFiles.map(f => `• ${f.path}`).join('  ');
-                dirtyBox.innerHTML = `<strong>Modified Files (${modifiedFiles.length}):</strong><br>${fileNames}`;
-              }
+          try {
+            var diffRes = await LunoApiClient.fetchFileDiff('all', pName);
+            var modifiedFiles = (diffRes && Array.isArray(diffRes.modifiedFiles)) ? diffRes.modifiedFiles : [];
+            var ahead = (diffRes && typeof diffRes.ahead === 'number') ? diffRes.ahead : 0;
+            var behind = (diffRes && typeof diffRes.behind === 'number') ? diffRes.behind : 0;
+            var hasGit = Boolean(diffRes && diffRes.hasGit);
+            var remoteUrl = (diffRes && diffRes.remoteUrl) || '';
+            var branch = (diffRes && diffRes.branch) || 'main';
 
-              if (btnCommit) {
-                btnCommit.textContent = `📸 Checkpoint & Deploy [${pName}] (${modifiedFiles.length} changed)`;
-                btnCommit.style.background = '#238636';
-                btnCommit.style.boxShadow = '0 4px 12px rgba(35,134,54,0.4)';
-              }
-            } else {
-              projPill.textContent = `✓ Clean & up to date with Pages`;
-              projPill.style.color = '#10b981';
-              projPill.style.background = 'rgba(16,185,129,0.15)';
-              projPill.style.borderColor = '#238636';
+            if (branchLabel) {
+              branchLabel.textContent = hasGit ? (remoteUrl ? `origin/${branch}` : `local/${branch} (no remote)`) : 'uninitialized';
+            }
 
-              if (dirtyBox) {
-                dirtyBox.style.display = 'none';
-                dirtyBox.innerHTML = '';
-              }
-
-              if (btnCommit) {
-                btnCommit.textContent = `✓ [${pName}] Clean (Re-deploy if desired)`;
-                btnCommit.style.background = '#21262d';
-                btnCommit.style.boxShadow = 'none';
+            if (pagesLink && remoteUrl) {
+              var rm = remoteUrl.match(/github\.com[:\/]([^\/]+)\/([^\/.\s]+?)(?:\.git)?$/i);
+              if (rm) {
+                pagesLink.href = `https://${rm[1].toLowerCase()}.github.io/${rm[2]}/`;
+                pagesLink.style.display = 'inline';
               }
             }
-          }
-        } catch(e) {}
 
-        var fleetPill = document.getElementById('deck-fleet-status-pill');
-        try {
-          var fleetRes = await LunoDeployEngine.getFleetStatus(false);
-          var dirtyProjects = (fleetRes && fleetRes.dirtyProjects) || [];
-          if (fleetPill) {
-            if (dirtyProjects.length > 0) {
-              fleetPill.textContent = `⚠️ ${dirtyProjects.length} project(s) modified in fleet`;
-              fleetPill.style.color = '#ff9800';
-              fleetPill.style.background = 'rgba(255,152,0,0.15)';
-              fleetPill.style.borderColor = '#ff9800';
-            } else {
-              fleetPill.textContent = `All ${fleetRes.totalRepos || 44} repos in sync ✓`;
-              fleetPill.style.color = '#10b981';
-              fleetPill.style.background = 'rgba(16,185,129,0.15)';
-              fleetPill.style.borderColor = '#238636';
+            if (projPill) {
+              if (!hasGit) {
+                projPill.textContent = '⚠️ Not a Git repo yet';
+                projPill.style.color = '#fbbf24';
+                projPill.style.background = 'rgba(251,191,36,0.15)';
+                projPill.style.borderColor = '#fbbf24';
+                if (dirtyBox) dirtyBox.style.display = 'none';
+                if (btnCommit) {
+                  btnCommit.textContent = `🚀 Initialize Git & Deploy [${pName}]`;
+                  btnCommit.style.background = '#238636';
+                }
+              } else if (modifiedFiles.length > 0 && ahead > 0) {
+                projPill.textContent = `● ${modifiedFiles.length} modified · ⬆️ ${ahead} unpushed`;
+                projPill.style.color = '#ff9800';
+                projPill.style.background = 'rgba(255,152,0,0.18)';
+                projPill.style.borderColor = '#ff9800';
+                if (dirtyBox) {
+                  dirtyBox.style.display = 'block';
+                  dirtyBox.innerHTML = `<strong>Modified (${modifiedFiles.length}) + ${ahead} unpushed local commit(s):</strong><br>${modifiedFiles.map(f => '• ' + f.path).join('  ')}`;
+                }
+                if (btnCommit) {
+                  btnCommit.textContent = `🚀 Commit & Push [${pName}] (${modifiedFiles.length} + ${ahead} ahead)`;
+                  btnCommit.style.background = '#238636';
+                  btnCommit.style.boxShadow = '0 4px 12px rgba(35,134,54,0.4)';
+                }
+              } else if (modifiedFiles.length > 0) {
+                projPill.textContent = `● ${modifiedFiles.length} file(s) modified`;
+                projPill.style.color = '#ff9800';
+                projPill.style.background = 'rgba(255,152,0,0.15)';
+                projPill.style.borderColor = '#ff9800';
+                if (dirtyBox) {
+                  dirtyBox.style.display = 'block';
+                  dirtyBox.innerHTML = `<strong>Modified Files (${modifiedFiles.length}):</strong><br>${modifiedFiles.map(f => '• ' + f.path).join('  ')}`;
+                }
+                if (btnCommit) {
+                  btnCommit.textContent = `📸 Checkpoint & Deploy [${pName}] (${modifiedFiles.length} changed)`;
+                  btnCommit.style.background = '#238636';
+                  btnCommit.style.boxShadow = '0 4px 12px rgba(35,134,54,0.4)';
+                }
+              } else if (ahead > 0) {
+                projPill.textContent = `⬆️ ${ahead} unpushed commit(s) (NOT pushed!)`;
+                projPill.style.color = '#ff7b72';
+                projPill.style.background = 'rgba(248,81,73,0.18)';
+                projPill.style.borderColor = '#f85149';
+                if (dirtyBox) {
+                  dirtyBox.style.display = 'block';
+                  dirtyBox.innerHTML = `<strong>⚠️ Local working tree is committed, but ${ahead} commit(s) have NOT been pushed to origin/${branch}.</strong>`;
+                }
+                if (btnCommit) {
+                  btnCommit.textContent = `🚀 Push ${ahead} Unpushed Commit(s) to Pages`;
+                  btnCommit.style.background = '#da3633';
+                  btnCommit.style.boxShadow = '0 4px 12px rgba(248,81,73,0.4)';
+                }
+              } else if (!remoteUrl) {
+                projPill.textContent = '⚠️ Local Git only (no remote)';
+                projPill.style.color = '#fbbf24';
+                projPill.style.background = 'rgba(251,191,36,0.15)';
+                projPill.style.borderColor = '#fbbf24';
+                if (dirtyBox) dirtyBox.style.display = 'none';
+                if (btnCommit) {
+                  btnCommit.textContent = `🚀 Connect & Deploy [${pName}]`;
+                  btnCommit.style.background = '#238636';
+                }
+              } else {
+                projPill.textContent = `✓ Clean & pushed to origin/${branch}${behind > 0 ? ' (↓ ' + behind + ' behind)' : ''}`;
+                projPill.style.color = '#10b981';
+                projPill.style.background = 'rgba(16,185,129,0.15)';
+                projPill.style.borderColor = '#238636';
+                if (dirtyBox) {
+                  dirtyBox.style.display = 'none';
+                  dirtyBox.innerHTML = '';
+                }
+                if (btnCommit) {
+                  btnCommit.textContent = `✓ [${pName}] Clean (Re-deploy if desired)`;
+                  btnCommit.style.background = '#21262d';
+                  btnCommit.style.boxShadow = 'none';
+                }
+              }
             }
-          }
-        } catch(e) {}
-    }
+          } catch(e) {}
+
+          var fleetPill = document.getElementById('deck-fleet-status-pill');
+          try {
+            var fleetRes = await LunoDeployEngine.getFleetStatus(false);
+            var dirtyProjects = (fleetRes && fleetRes.dirtyProjects) || [];
+            if (fleetPill) {
+              if (dirtyProjects.length > 0) {
+                fleetPill.textContent = `⚠️ ${dirtyProjects.length} project(s) have uncommitted or unpushed changes`;
+                fleetPill.style.color = '#ff9800';
+                fleetPill.style.background = 'rgba(255,152,0,0.15)';
+                fleetPill.style.borderColor = '#ff9800';
+              } else {
+                fleetPill.textContent = `All ${fleetRes.totalRepos || 0} repos clean & pushed ✓`;
+                fleetPill.style.color = '#10b981';
+                fleetPill.style.background = 'rgba(16,185,129,0.15)';
+                fleetPill.style.borderColor = '#238636';
+              }
+            }
+          } catch(e) {}
+      }
 }
 
 globalThis.ClientAppUI = ClientAppUI;

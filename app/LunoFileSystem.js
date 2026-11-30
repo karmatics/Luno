@@ -103,40 +103,31 @@ class LunoIndexedDbAdapter {
     }
 
   static normalizeKey(filePath, projectName) {
-        let clean = (filePath || '').replace(/\\/g, '/').replace(/^\/+/, '').trim();
-        if (clean.startsWith('Luno Workspace/')) clean = clean.slice(15).trim();
-        if (clean.startsWith('./')) clean = clean.slice(2).trim();
+          let clean = (filePath || '').replace(/\\/g, '/').replace(/^\/+/, '').trim();
+          if (clean.startsWith('Luno Workspace/')) clean = clean.slice(15).trim();
+          if (clean.startsWith('./')) clean = clean.slice(2).trim();
 
-        let proj = projectName || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
+          let proj = projectName || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
 
-        // Shared library files are always anchored exclusively to project 'Library'
-        if (clean.startsWith('Library/') || clean.startsWith('library/')) {
-          proj = 'Library';
-          clean = clean.replace(/^(?:Library|library)\//, '');
-        } else {
-          const firstSlash = clean.indexOf('/');
-          if (firstSlash !== -1) {
-            const firstSeg = clean.slice(0, firstSlash);
-            const knownSiblings = [
-              'vibes', 'aardvarkBookmarklet', 'AardvarkExtension', 'AardvarkPlaylist', 'AlphabetGame',
-              'Basic3D', 'BasicsWithDialogBox', 'BookmarkletWorkshop', 'BulbAndButton', 'Calculator',
-              'Es6Converter', 'LegoDetective', 'LunoParser', 'LunoTests', 'MathStorm', 'Penrose', 'PleasureAndPain',
-              'RobotDividend', 'SvgStudio', 'TriBlob', 'ValuationOfAccudraw', 'accuCad', 'accudraw',
-              'guessTheNoteGame', 'situation', 'squircle', 'Squircle', 'teacup', 'Library', 'Luno',
-              'CadPlan', 'TouchController', 'CompassApp', 'KeyCommandApp', 'HomeSetup', 'Opus', 'JobsAndAI', 'QuoraToys'
-            ];
-            if (knownSiblings.includes(firstSeg) || (proj && firstSeg.toLowerCase() === proj.toLowerCase())) {
-              proj = firstSeg;
-              clean = clean.slice(firstSlash + 1);
+          if (clean.startsWith('Library/') || clean.startsWith('library/')) {
+            proj = 'Library';
+            clean = clean.replace(/^(?:Library|library)\//, '');
+          } else {
+            const firstSlash = clean.indexOf('/');
+            if (firstSlash !== -1) {
+              const firstSeg = clean.slice(0, firstSlash);
+              if (LunoIndexedDbAdapter.isSiblingProjectPrefix(firstSeg, proj)) {
+                proj = firstSeg;
+                clean = clean.slice(firstSlash + 1);
+              }
+            }
+            if (clean.startsWith(proj + '/')) {
+              clean = clean.slice(proj.length + 1);
             }
           }
-          if (clean.startsWith(proj + '/')) {
-            clean = clean.slice(proj.length + 1);
-          }
-        }
 
-        return { id: proj + '::' + clean, project: proj, path: clean };
-      }
+          return { id: proj + '::' + clean, project: proj, path: clean };
+        }
   static async read(filePath, projectName) {
       const db = await LunoIndexedDbAdapter.getDb();
       const key = LunoIndexedDbAdapter.normalizeKey(filePath, projectName);
@@ -499,6 +490,27 @@ class LunoIndexedDbAdapter {
         return { success: false, error: err.message };
       }
   }
+
+  static isSiblingProjectPrefix(firstSeg, currentProj) {
+        if (!firstSeg) return false;
+        if (firstSeg === 'Luno' || firstSeg === 'Library') return true;
+        if (currentProj && firstSeg.toLowerCase() === currentProj.toLowerCase()) return true;
+
+        try {
+          if (typeof localStorage !== 'undefined') {
+            var cached = localStorage.getItem('luno_cached_projects_list');
+            if (cached) {
+              var list = JSON.parse(cached);
+              if (Array.isArray(list) && list.some(p => p && p.name && p.name.toLowerCase() === firstSeg.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+        } catch (e) {}
+
+        var internalSubfolders = ['app', 'core', 'browser', 'docs', 'test', 'src', 'js', 'css', 'assets', 'content', 'state', 'logs', 'temp'];
+        return !internalSubfolders.includes(firstSeg.toLowerCase()) && /^[A-Z][A-Za-z0-9_-]*$/.test(firstSeg);
+      }
 }
 
 class LunoWebFsApiAdapter {

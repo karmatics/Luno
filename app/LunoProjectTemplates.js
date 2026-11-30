@@ -75,402 +75,476 @@ class LunoProjectTemplates {
   }
 
   static renderFullPageUI(container, projects = [], parentDir = '') {
-    container.innerHTML = '';
-    const m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
-      ? LunoUIComponents.makeElement
-      : function(tag, attrs) {
-          const e = document.createElement(tag || 'div');
-          if (attrs && typeof attrs === 'object') Object.assign(e, attrs);
-          for (let i = 2; i < arguments.length; i++) {
-            const c = arguments[i];
-            if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-          }
-          return e;
-        };
-
-    const currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno';
-    const currentAccount = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount)
-      ? LunoDeployEngine.getGithubAccount()
-      : 'karmatics';
-    const savedToken = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getGithubToken() : '';
-
-    const headerBox = m('div', {
-      style: { background: '#161b22', border: '2px solid #00f2fe', borderRadius: '10px', padding: '1rem', marginBottom: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', boxShadow: '0 4px 16px rgba(0,242,254,0.15)' }
-    },
-      m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' } },
-        m('h2', { style: { color: '#00f2fe', fontSize: '1.15rem', margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' } }, '🚀 Workspace Projects & Deploy Hub'),
-        m('div', { style: { display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' } },
-          m('span', { style: { fontSize: '0.72rem', color: '#00f2fe', background: '#003847', border: '1px solid #00f2fe', padding: '0.2rem 0.6rem', borderRadius: '12px', fontWeight: 'bold' } }, 'GitHub: ' + currentAccount),
-          m('span', { style: { fontSize: '0.72rem', color: '#3fb950', background: '#0d2818', border: '1px solid #238636', padding: '0.2rem 0.6rem', borderRadius: '12px', fontWeight: 'bold' } }, 'Target: ' + currentTarget),
-          m('button', {
-            style: { padding: '0.25rem 0.6rem', background: '#271052', color: '#f7df1e', border: '1px solid #8257e5', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'monospace' },
-            title: 'Download complete backup of all projects in a single ZIP file',
-            onclick: function() {
-              if (typeof LunoZipExporter !== 'undefined') {
-                LunoZipExporter.downloadAllProjectsAsZip();
-              }
+      container.innerHTML = '';
+      const m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
+        ? LunoUIComponents.makeElement
+        : function(tag, attrs) {
+            const e = document.createElement(tag || 'div');
+            if (attrs && typeof attrs === 'object') Object.assign(e, attrs);
+            for (let i = 2; i < arguments.length; i++) {
+              const c = arguments[i];
+              if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
             }
-          }, '📦 Backup All (.ZIP)'),
-          m('button', {
-            style: { padding: '0.25rem 0.6rem', background: '#161b22', color: '#58a6ff', border: '1px solid #30363d', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'monospace' },
-            title: 'Download shell script to clone/pull all repositories on another computer',
-            onclick: function() {
-              if (typeof LunoZipExporter !== 'undefined') {
-                LunoZipExporter.downloadCloneScript();
-              }
+            return e;
+          };
+
+      const currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno';
+      const currentAccount = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount)
+        ? LunoDeployEngine.getGithubAccount()
+        : '';
+      const savedToken = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getGithubToken() : '';
+
+      const userProjects = projects.filter(p => !p.isLibrary && p.name !== 'Library');
+      userProjects.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+      const forkableProjects = userProjects.filter(p => p.name !== 'Luno');
+      const defaultForkSource = forkableProjects.some(p => p.name === currentTarget)
+        ? currentTarget
+        : (forkableProjects[0]?.name || '');
+
+      const forkSourceSelect = m('select', {
+        style: {
+          background: '#0d1117', color: '#d2a8ff', border: '1px solid #8257e5',
+          padding: '0.45rem 0.6rem', borderRadius: '6px', fontSize: '0.8rem',
+          fontFamily: 'monospace', fontWeight: 'bold', cursor: 'pointer', outline: 'none'
+        }
+      }, ...forkableProjects.map(p => m('option', { value: p.name, selected: p.name === defaultForkSource }, '📁 ' + p.name)));
+
+      const forkNameInput = m('input', {
+        type: 'text',
+        placeholder: defaultForkSource ? (defaultForkSource + '_fork') : 'new_project_name',
+        style: {
+          flex: '1 1 180px', background: '#0d1117', color: '#00f2fe',
+          border: '1px solid #30363d', padding: '0.45rem 0.65rem', borderRadius: '6px',
+          fontSize: '0.8rem', fontFamily: 'monospace', outline: 'none'
+        }
+      });
+
+      forkSourceSelect.onchange = function() {
+        forkNameInput.placeholder = forkSourceSelect.value + '_fork';
+      };
+
+      const quickForkBtn = m('button', {
+        id: 'btn-quick-fork-project',
+        style: {
+          padding: '0.45rem 1rem', background: '#8257e5', color: '#ffffff',
+          border: 'none', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.82rem',
+          cursor: 'pointer', fontFamily: 'monospace', whiteSpace: 'nowrap',
+          boxShadow: '0 2px 10px rgba(130, 87, 229, 0.35)'
+        },
+        onclick: async function() {
+          const src = forkSourceSelect.value;
+          if (!src) return;
+          const typedName = forkNameInput.value.trim();
+          if (typedName) {
+            const cleanNewName = typedName.replace(/[^a-zA-Z0-9_\-]/g, '');
+            if (!cleanNewName || cleanNewName === src) {
+              alert('Please enter a valid new project name different from ' + src);
+              return;
             }
-          }, '📜 Clone Script')
-        )
-      ),
-      m('p', { style: { fontSize: '0.78rem', color: '#8b949e', margin: 0, lineHeight: '1.4' } },
-        'Choose where to open apps: tap ',
-        m('strong', { style: { color: '#00f2fe' } }, '📱 In Frame'),
-        ' for the embedded sandbox, or ',
-        m('strong', { style: { color: '#3fb950' } }, '🌐 New Tab'),
-        ' to open directly in a standalone window.'
-      )
-    );
-
-    const accountInput = m('input', {
-      id: 'luno-github-account-input',
-      type: 'text',
-      value: currentAccount,
-      placeholder: 'karmatics',
-      style: { width: '130px', background: '#0d1117', color: '#00f2fe', border: '1px solid #00f2fe', padding: '0.45rem 0.6rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: 'monospace', fontWeight: 'bold', outline: 'none' },
-      oninput: function(e) {
-        if (typeof LunoDeployEngine !== 'undefined') {
-          LunoDeployEngine.setGithubAccount(e.target.value);
-        }
-      }
-    });
-
-    const tokenInput = m('input', {
-      id: 'luno-github-pat-input',
-      type: 'password',
-      value: savedToken,
-      placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxx (PAT token with repo scope)',
-      style: { flex: 1, minWidth: '220px', background: '#0d1117', color: '#7ee787', border: '1px solid #30363d', padding: '0.45rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: 'monospace', outline: 'none' },
-      oninput: function(e) {
-        if (typeof LunoDeployEngine !== 'undefined') {
-          LunoDeployEngine.setGithubToken(e.target.value);
-        }
-      }
-    });
-
-    const btnSaveCreds = m('button', {
-      style: { padding: '0.45rem 0.85rem', background: '#271052', color: '#d2a8ff', border: '1px solid #8257e5', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'monospace', whiteSpace: 'nowrap' },
-      onclick: function() {
-        if (typeof LunoDeployEngine !== 'undefined') {
-          LunoDeployEngine.setGithubAccount(accountInput.value);
-          LunoDeployEngine.setGithubToken(tokenInput.value);
-          if (LunoDeployEngine.gitStatusCache) LunoDeployEngine.gitStatusCache.clear();
-          if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-            ClientApp.showToast('Saved GitHub Account [' + LunoDeployEngine.getGithubAccount() + '] & Token!', 'success', '🔑');
+            try {
+              const data = await LunoApiClient.forkProject(src, cleanNewName);
+              if (data && data.success) {
+                if (typeof ClientApp !== 'undefined' && ClientApp.switchExclusiveTargetProject) {
+                  await ClientApp.switchExclusiveTargetProject(cleanNewName);
+                } else if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
+                  ClientApp.setTargetProject(cleanNewName, { openTab: true });
+                }
+                LunoProjectTemplates.openLaunchChoiceModal(cleanNewName);
+              } else {
+                alert('Fork failed: ' + ((data && data.error) || 'Server error'));
+              }
+            } catch (err) {
+              alert('Error forking project: ' + err.message);
+            }
+          } else {
+            LunoProjectTemplates.forkProject(src, container);
           }
-          LunoProjectTemplates.renderFullPageUI(container, projects, parentDir);
         }
-      }
-    }, 'Save Credentials');
+      }, '🍴 Fork Project');
 
-    const credsCard = m('div', {
-      style: { background: '#161b22', border: '1px solid #30363d', borderRadius: '8px', padding: '0.85rem', marginBottom: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }
-    },
-      m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
-        m('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } },
-          m('strong', { style: { color: '#d2a8ff', fontSize: '0.82rem' } }, '🐙 GitHub Account:'),
-          accountInput
+      const quickForkCard = m('div', {
+        style: {
+          background: 'linear-gradient(135deg, #271052 0%, #161b22 100%)',
+          border: '2px solid #8257e5', borderRadius: '10px', padding: '0.85rem 1rem',
+          marginBottom: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.5rem',
+          boxShadow: '0 4px 16px rgba(130, 87, 229, 0.25)'
+        }
+      },
+        m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
+          m('strong', { style: { color: '#d2a8ff', fontSize: '0.92rem' } }, '🍴 Quick Fork Project'),
+          m('span', { style: { fontSize: '0.72rem', color: '#94a3b8' } }, 'Clone any app & rename entrypoint class automatically')
         ),
-        m('a', { href: 'https://github.com/settings/tokens/new?scopes=repo', target: '_blank', style: { color: '#58a6ff', fontSize: '0.72rem', textDecoration: 'none' } }, 'Generate Token on GitHub ↗')
-      ),
-      m('div', { style: { display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' } },
-        m('span', { style: { fontSize: '0.75rem', color: '#8b949e', fontWeight: 'bold' } }, 'PAT Token:'),
-        tokenInput,
-        btnSaveCreds
-      )
-    );
+        m('div', { style: { display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' } },
+          forkSourceSelect,
+          m('span', { style: { color: '#8b949e', fontWeight: 'bold' } }, '➔'),
+          forkNameInput,
+          quickForkBtn
+        )
+      );
 
-    const libProject = projects.find(p => p.isLibrary || p.name === 'Library') || {
-      name: 'Library',
-      isLibrary: true,
-      description: 'Central shared dependency hub containing DomBasics.js, ThreeJSLoader.js, audio synthesizers, and UI windowing engines.',
-      fileCount: 48,
-      version: '1.0.0'
-    };
+      const headerBox = m('div', {
+        style: { background: '#161b22', border: '2px solid #00f2fe', borderRadius: '10px', padding: '1rem', marginBottom: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', boxShadow: '0 4px 16px rgba(0,242,254,0.15)' }
+      },
+        m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' } },
+          m('h2', { style: { color: '#00f2fe', fontSize: '1.15rem', margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' } }, '🚀 Workspace Projects & Fork Hub'),
+          m('div', { style: { display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' } },
+            currentAccount ? m('span', { style: { fontSize: '0.72rem', color: '#00f2fe', background: '#003847', border: '1px solid #00f2fe', padding: '0.2rem 0.6rem', borderRadius: '12px', fontWeight: 'bold' } }, 'GitHub: ' + currentAccount) : null,
+            m('span', { style: { fontSize: '0.72rem', color: '#3fb950', background: '#0d2818', border: '1px solid #238636', padding: '0.2rem 0.6rem', borderRadius: '12px', fontWeight: 'bold' } }, 'Target: ' + currentTarget),
+            m('button', {
+              style: { padding: '0.25rem 0.6rem', background: '#271052', color: '#f7df1e', border: '1px solid #8257e5', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'monospace' },
+              title: 'Download complete backup of all projects in a single ZIP file',
+              onclick: function() {
+                if (typeof LunoZipExporter !== 'undefined') LunoZipExporter.downloadAllProjectsAsZip();
+              }
+            }, '📦 Backup All (.ZIP)')
+          )
+        ),
+        m('p', { style: { fontSize: '0.78rem', color: '#8b949e', margin: 0, lineHeight: '1.4' } },
+          'Fork any project in 1 tap, open standalone in ',
+          m('strong', { style: { color: '#3fb950' } }, '🌐 New Tab'),
+          ', or click ',
+          m('strong', { style: { color: '#00f2fe' } }, '📱 In Frame'),
+          ' to preview inside Luno.'
+        )
+      );
 
-    const librarySection = m('div', { style: { marginBottom: '0.85rem' } },
-      m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' } },
-        m('strong', { style: { color: '#d2a8ff', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.35rem' } }, '📚 Shared Dependency Hub'),
-        m('span', { style: { fontSize: '0.7rem', color: '#8b949e' } }, 'Enables /Library/... across all sibling apps')
-      ),
-      LunoProjectTemplates.buildProjectCard(libProject, container)
-    );
+      const accountInput = m('input', {
+        id: 'luno-github-account-input',
+        type: 'text',
+        value: currentAccount,
+        placeholder: 'your-github-username',
+        style: { width: '160px', background: '#0d1117', color: '#00f2fe', border: '1px solid #00f2fe', padding: '0.45rem 0.6rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: 'monospace', fontWeight: 'bold', outline: 'none' },
+        oninput: function(e) {
+          if (typeof LunoDeployEngine !== 'undefined') LunoDeployEngine.setGithubAccount(e.target.value);
+        }
+      });
 
-    const userProjects = projects.filter(p => !p.isLibrary && p.name !== 'Library');
+      const tokenInput = m('input', {
+        id: 'luno-github-pat-input',
+        type: 'password',
+        value: savedToken,
+        placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxx (optional PAT for static deploy)',
+        style: { flex: 1, minWidth: '220px', background: '#0d1117', color: '#7ee787', border: '1px solid #30363d', padding: '0.45rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: 'monospace', outline: 'none' },
+        oninput: function(e) {
+          if (typeof LunoDeployEngine !== 'undefined') LunoDeployEngine.setGithubToken(e.target.value);
+        }
+      });
 
-    userProjects.sort((a, b) => {
-      const order = { 'BasicsWithDialogBox': 1, 'Basic3D': 2, 'AardvarkPlaylist': 3, 'accuCad': 4, 'TouchController': 5, 'Luno': 6 };
-      const rankA = order[a.name] || 999;
-      const rankB = order[b.name] || 999;
-      if (rankA !== rankB) return rankA - rankB;
-      return (a.name || '').localeCompare(b.name || '');
-    });
+      const btnSaveCreds = m('button', {
+        style: { padding: '0.45rem 0.85rem', background: '#271052', color: '#d2a8ff', border: '1px solid #8257e5', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer', fontFamily: 'monospace', whiteSpace: 'nowrap' },
+        onclick: function() {
+          if (typeof LunoDeployEngine !== 'undefined') {
+            LunoDeployEngine.setGithubAccount(accountInput.value);
+            LunoDeployEngine.setGithubToken(tokenInput.value);
+            if (LunoDeployEngine.gitStatusCache) LunoDeployEngine.gitStatusCache.clear();
+            if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+              ClientApp.showToast('Saved GitHub Account & Token!', 'success', '🔑');
+            }
+            LunoProjectTemplates.renderFullPageUI(container, projects, parentDir);
+          }
+        }
+      }, 'Save Credentials');
 
-    const projectCards = userProjects.map(p => LunoProjectTemplates.buildProjectCard(p, container));
-    const userProjectsHeader = m('strong', { style: { color: '#00f2fe', fontSize: '0.9rem', marginBottom: '0.4rem', display: 'block' } }, '📁 Sibling Applications (' + userProjects.length + ')');
+      const credsCard = m('div', {
+        style: { background: '#161b22', border: '1px solid #30363d', borderRadius: '8px', padding: '0.85rem', marginBottom: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }
+      },
+        m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
+          m('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } },
+            m('strong', { style: { color: '#d2a8ff', fontSize: '0.82rem' } }, '🐙 GitHub Account:'),
+            accountInput
+          ),
+          m('a', { href: 'https://github.com/settings/tokens/new?scopes=repo', target: '_blank', style: { color: '#58a6ff', fontSize: '0.72rem', textDecoration: 'none' } }, 'Generate Token on GitHub ↗')
+        ),
+        m('div', { style: { display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' } },
+          m('span', { style: { fontSize: '0.75rem', color: '#8b949e', fontWeight: 'bold' } }, 'PAT Token:'),
+          tokenInput,
+          btnSaveCreds
+        )
+      );
 
-    const listContainer = m('div', {
-      style: { display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '0.5rem' }
-    }, ...projectCards);
+      const libProject = projects.find(p => p.isLibrary || p.name === 'Library') || {
+        name: 'Library',
+        isLibrary: true,
+        description: 'Central shared dependency hub containing DomBasics.js, ThreeJSLoader.js, UITools.js, and LunoLoader.js.',
+        fileCount: 0,
+        version: '1.0.0'
+      };
 
-    container.appendChild(headerBox);
-    container.appendChild(credsCard);
-    container.appendChild(librarySection);
-    container.appendChild(userProjectsHeader);
-    container.appendChild(listContainer);
-  }
+      const librarySection = m('div', { style: { marginBottom: '0.85rem' } },
+        m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' } },
+          m('strong', { style: { color: '#d2a8ff', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.35rem' } }, '📚 Shared Dependency Hub'),
+          m('span', { style: { fontSize: '0.7rem', color: '#8b949e' } }, 'Enables /Library/... across all sibling apps')
+        ),
+        LunoProjectTemplates.buildProjectCard(libProject, container)
+      );
+
+      const projectCards = userProjects.map(p => LunoProjectTemplates.buildProjectCard(p, container));
+      const userProjectsHeader = m('strong', { style: { color: '#00f2fe', fontSize: '0.9rem', marginBottom: '0.4rem', display: 'block' } }, '📁 Sibling Applications (' + userProjects.length + ')');
+
+      const listContainer = m('div', {
+        style: { display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '0.5rem' }
+      }, ...projectCards);
+
+      container.appendChild(headerBox);
+      container.appendChild(quickForkCard);
+      container.appendChild(userProjectsHeader);
+      container.appendChild(listContainer);
+      container.appendChild(librarySection);
+      container.appendChild(credsCard);
+    }
 
   static buildProjectCard(p, container) {
-    const el = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
-      ? LunoUIComponents.makeElement
-      : function(tag, attrs) {
-          const e = document.createElement(tag || 'div');
-          if (attrs && typeof attrs === 'object') Object.assign(e, attrs);
-          for (let i = 2; i < arguments.length; i++) {
-            const c = arguments[i];
-            if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-          }
-          return e;
-        };
-
-    const isLib = p.isLibrary || p.name === 'Library';
-    const isCore = (p.name === 'Luno');
-    const currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : '';
-    const isActive = (p.name === currentTarget);
-    const isExpanded = LunoProjectTemplates.expandedProjects.has(p.name);
-    const isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting());
-
-    const account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : 'karmatics';
-    const remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(p.name) : p.name;
-    const standaloneUrl = isStatic
-      ? `https://${account.toLowerCase()}.github.io/${remoteRepo}/`
-      : (p.name === 'Luno' ? '/' : `/${encodeURIComponent(p.name)}/`);
-
-    const card = el('div', {
-      className: 'luno-project-card',
-      style: {
-        background: isActive ? '#0d2818' : (isLib ? '#170f2a' : '#0d1117'),
-        border: '1px solid ' + (isActive ? '#238636' : (isLib ? '#8257e5' : '#30363d')),
-        borderRadius: '8px',
-        padding: '0.75rem 0.85rem',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.4rem',
-        boxShadow: isActive ? '0 0 12px rgba(35,134,54,0.3)' : (isLib ? '0 0 12px rgba(130,87,229,0.2)' : 'none'),
-        transition: 'border-color 0.15s ease, background-color 0.15s ease'
-      }
-    });
-    card.setAttribute('data-project-name', p.name);
-
-    const arrow = el('span', {
-      style: {
-        fontSize: '0.8rem',
-        color: isExpanded ? '#00f2fe' : '#8b949e',
-        fontWeight: 'bold',
-        marginLeft: '0.35rem',
-        cursor: 'pointer',
-        userSelect: 'none'
-      }
-    }, isExpanded ? '▲' : '▼');
-
-    const statusBadge = el('span', {
-      className: 'project-status-badge',
-      style: {
-        fontSize: '0.68rem',
-        fontWeight: 'bold',
-        padding: '0.15rem 0.45rem',
-        borderRadius: '4px',
-        background: isActive ? '#238636' : (isLib ? '#271052' : '#21262d'),
-        color: isActive ? '#fff' : (isLib ? '#d2a8ff' : '#8b949e'),
-        border: isLib ? '1px solid #8257e5' : 'none'
-      }
-    }, isActive ? '✓ Active Target' : (isLib ? 'Shared Hub' : (isCore ? 'Cockpit' : 'Project')));
-
-    const btnFrame = el('button', {
-      style: {
-        display: (isCore || isLib) ? 'none' : 'inline-block',
-        padding: '0.3rem 0.6rem',
-        background: '#003847',
-        color: '#00f2fe',
-        border: '1px solid #00f2fe',
-        borderRadius: '4px',
-        fontWeight: 'bold',
-        cursor: 'pointer',
-        fontSize: '0.72rem',
-        fontFamily: 'monospace'
-      },
-      title: 'Open preview inside Luno tab frame',
-      onclick: (e) => {
-        e.stopPropagation();
-        if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
-          ClientApp.setTargetProject(p.name, { openTab: true });
-        }
-        if (typeof LunoSpaDock !== 'undefined') {
-          LunoSpaDock.mountView('app_' + p.name);
-        }
-      }
-    }, '📱 In Frame');
-
-    const btnNewTab = el('button', {
-      style: {
-        display: isCore ? 'none' : 'inline-block',
-        padding: '0.3rem 0.6rem',
-        background: '#161b22',
-        color: '#3fb950',
-        border: '1px solid #238636',
-        borderRadius: '4px',
-        fontWeight: 'bold',
-        cursor: 'pointer',
-        fontSize: '0.72rem',
-        fontFamily: 'monospace'
-      },
-      title: 'Open standalone project in a new window/tab',
-      onclick: (e) => {
-        e.stopPropagation();
-        window.open(standaloneUrl, '_blank');
-      }
-    }, '🌐 New Tab');
-
-    const btnSetTarget = el('button', {
-      className: 'btn-set-project-target',
-      style: {
-        display: (!isActive && !isLib) ? 'inline-block' : 'none',
-        padding: '0.3rem 0.6rem',
-        background: '#238636',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '4px',
-        fontWeight: 'bold',
-        cursor: 'pointer',
-        fontSize: '0.72rem',
-        fontFamily: 'monospace'
-      },
-      onclick: (e) => {
-        e.stopPropagation();
-        if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
-          ClientApp.setTargetProject(p.name);
-          if (typeof ClientApp.showToast === 'function') {
-            ClientApp.showToast('Active Target switched to ' + p.name, 'success', '📁');
-          }
-        }
-      }
-    }, '⚡ Set Target');
-
-    const topRow = el('div', {
-      style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', flexWrap: 'wrap', gap: '0.4rem' },
-      onclick: async (e) => {
-        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'INPUT') return;
-        const nowExpanded = !LunoProjectTemplates.expandedProjects.has(p.name);
-        if (nowExpanded) {
-          LunoProjectTemplates.expandedProjects.add(p.name);
-        } else {
-          LunoProjectTemplates.expandedProjects.delete(p.name);
-        }
-        arrow.textContent = nowExpanded ? '▲' : '▼';
-        arrow.style.color = nowExpanded ? '#00f2fe' : '#8b949e';
-        expandPanel.style.display = nowExpanded ? 'flex' : 'none';
-
-        if (nowExpanded && !expandPanel.dataset.loaded) {
-          expandPanel.dataset.loaded = 'true';
-          if (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.renderProjectDeployPanel) {
-            await LunoDeployEngine.renderProjectDeployPanel(p.name, el, deploySlot);
-          }
-        }
-      }
-    },
-      el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' } },
-        el('strong', { style: { color: isActive ? '#3fb950' : (isLib ? '#d2a8ff' : '#00f2fe'), fontSize: '0.95rem' } },
-          (isLib ? '📚 ' : '📁 ') + p.name + ' ',
-          el('span', { style: { fontWeight: 'normal', fontSize: '0.72rem', color: '#8b949e' } }, '(' + (p.version || '1.0.0') + ')')
-        ),
-        statusBadge
-      ),
-      el('div', { style: { display: 'flex', gap: '0.35rem', alignItems: 'center' } },
-        btnFrame,
-        btnNewTab,
-        btnSetTarget,
-        arrow
-      )
-    );
-
-    const deploySlot = el('div', { style: { width: '100%' } });
-    const expandPanel = el('div', {
-      className: 'luno-project-expand-panel',
-      style: {
-        display: isExpanded ? 'flex' : 'none',
-        flexDirection: 'column',
-        gap: '0.5rem',
-        marginTop: '0.35rem',
-        paddingTop: '0.45rem',
-        borderTop: '1px solid #21262d'
-      }
-    },
-      el('div', { style: { fontSize: '0.78rem', color: '#c9d1d9', lineHeight: '1.35' } }, p.description || 'Shared dependency hub containing common modules.'),
-      el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: '#8b949e', flexWrap: 'wrap', gap: '0.4rem' } },
-        el('span', {}, '📊 ' + (p.fileCount || 0) + ' file(s)'),
-        el('div', { style: { display: 'flex', gap: '0.35rem', flexWrap: 'wrap' } },
-          el('button', {
-            style: { padding: '0.25rem 0.55rem', background: '#0d2818', color: '#3fb950', border: '1px solid #238636', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
-            title: 'Download complete project as a standard .ZIP file',
-            onclick: (e) => {
-              e.stopPropagation();
-              if (typeof LunoZipExporter !== 'undefined' && LunoZipExporter.downloadProjectAsZip) {
-                LunoZipExporter.downloadProjectAsZip(p.name);
-              }
+      const el = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
+        ? LunoUIComponents.makeElement
+        : function(tag, attrs) {
+            const e = document.createElement(tag || 'div');
+            if (attrs && typeof attrs === 'object') Object.assign(e, attrs);
+            for (let i = 2; i < arguments.length; i++) {
+              const c = arguments[i];
+              if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
             }
-          }, '⬇️ ZIP'),
-          isStatic ? el('button', {
-            style: { padding: '0.25rem 0.55rem', background: '#161b22', color: '#00f2fe', border: '1px solid #00f2fe88', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
-            title: 'Clear IndexedDB cache and re-fetch clean files from GitHub Pages',
-            onclick: async (e) => {
-              e.stopPropagation();
-              if (confirm('🔄 Reset [' + p.name + '] cache in browser storage to match the deployed version on GitHub Pages?')) {
-                if (typeof LunoIndexedDbAdapter !== 'undefined' && LunoIndexedDbAdapter.resetProjectToDeployed) {
-                  await LunoIndexedDbAdapter.resetProjectToDeployed(p.name);
-                  if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-                    ClientApp.showToast('Reset [' + p.name + '] to latest deployed version!', 'success', '🔄');
-                  }
-                  if (typeof LunoSpaDock !== 'undefined') {
-                    LunoSpaDock.reloadActivePreviewIframe(p.name);
+            return e;
+          };
+
+      const isLib = p.isLibrary || p.name === 'Library';
+      const isCore = (p.name === 'Luno');
+      const currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : '';
+      const isActive = (p.name === currentTarget);
+      const isExpanded = LunoProjectTemplates.expandedProjects.has(p.name);
+      const isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting());
+
+      const account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : '';
+      const remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(p.name) : p.name;
+      const standaloneUrl = isStatic
+        ? `https://${(account || 'karmatics').toLowerCase()}.github.io/${remoteRepo}/`
+        : (p.name === 'Luno' ? '/' : `/${encodeURIComponent(p.name)}/`);
+
+      const card = el('div', {
+        className: 'luno-project-card',
+        style: {
+          background: isActive ? '#0d2818' : (isLib ? '#170f2a' : '#0d1117'),
+          border: '1px solid ' + (isActive ? '#238636' : (isLib ? '#8257e5' : '#30363d')),
+          borderRadius: '8px',
+          padding: '0.75rem 0.85rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.4rem',
+          boxShadow: isActive ? '0 0 12px rgba(35,134,54,0.3)' : (isLib ? '0 0 12px rgba(130,87,229,0.2)' : 'none'),
+          transition: 'border-color 0.15s ease, background-color 0.15s ease'
+        }
+      });
+      card.setAttribute('data-project-name', p.name);
+
+      const arrow = el('span', {
+        style: {
+          fontSize: '0.8rem',
+          color: isExpanded ? '#00f2fe' : '#8b949e',
+          fontWeight: 'bold',
+          marginLeft: '0.35rem',
+          cursor: 'pointer',
+          userSelect: 'none'
+        }
+      }, isExpanded ? '▲' : '▼');
+
+      const statusBadge = el('span', {
+        className: 'project-status-badge',
+        style: {
+          fontSize: '0.68rem',
+          fontWeight: 'bold',
+          padding: '0.15rem 0.45rem',
+          borderRadius: '4px',
+          background: isActive ? '#238636' : (isLib ? '#271052' : '#21262d'),
+          color: isActive ? '#fff' : (isLib ? '#d2a8ff' : '#8b949e'),
+          border: isLib ? '1px solid #8257e5' : 'none'
+        }
+      }, isActive ? '✓ Active Target' : (isLib ? 'Shared Hub' : (isCore ? 'Cockpit' : 'Project')));
+
+      const btnFork = (!isCore && !isLib) ? el('button', {
+        className: 'btn-fork-project-top',
+        style: {
+          padding: '0.3rem 0.65rem',
+          background: '#271052',
+          color: '#d2a8ff',
+          border: '1px solid #8257e5',
+          borderRadius: '4px',
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          fontSize: '0.72rem',
+          fontFamily: 'monospace'
+        },
+        title: `Fork ${p.name} into a new project`,
+        onclick: (e) => { e.stopPropagation(); LunoProjectTemplates.forkProject(p.name, container); }
+      }, '🍴 Fork') : null;
+
+      const btnNewTab = el('button', {
+        style: {
+          display: isCore ? 'none' : 'inline-block',
+          padding: '0.3rem 0.6rem',
+          background: '#161b22',
+          color: '#3fb950',
+          border: '1px solid #238636',
+          borderRadius: '4px',
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          fontSize: '0.72rem',
+          fontFamily: 'monospace'
+        },
+        title: 'Open standalone project in a new window/tab',
+        onclick: (e) => {
+          e.stopPropagation();
+          window.open(standaloneUrl, '_blank');
+        }
+      }, '🌐 New Tab');
+
+      const btnFrame = el('button', {
+        style: {
+          display: (isCore || isLib) ? 'none' : 'inline-block',
+          padding: '0.3rem 0.6rem',
+          background: '#003847',
+          color: '#00f2fe',
+          border: '1px solid #00f2fe',
+          borderRadius: '4px',
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          fontSize: '0.72rem',
+          fontFamily: 'monospace'
+        },
+        title: 'Open preview inside Luno tab frame',
+        onclick: (e) => {
+          e.stopPropagation();
+          if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
+            ClientApp.setTargetProject(p.name, { openTab: true });
+          }
+          if (typeof LunoSpaDock !== 'undefined') {
+            LunoSpaDock.mountView('app_' + p.name);
+          }
+        }
+      }, '📱 Frame');
+
+      const btnSetTarget = el('button', {
+        className: 'btn-set-project-target',
+        style: {
+          display: (!isActive && !isLib) ? 'inline-block' : 'none',
+          padding: '0.3rem 0.6rem',
+          background: '#238636',
+          color: '#fff',
+          border: 'none',
+          borderRadius: '4px',
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          fontSize: '0.72rem',
+          fontFamily: 'monospace'
+        },
+        onclick: (e) => {
+          e.stopPropagation();
+          if (typeof ClientApp !== 'undefined' && typeof ClientApp.switchExclusiveTargetProject === 'function') {
+            ClientApp.switchExclusiveTargetProject(p.name);
+          } else if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
+            ClientApp.setTargetProject(p.name, { openTab: true });
+          }
+        }
+      }, '⚡ Target');
+
+      const topRow = el('div', {
+        style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', flexWrap: 'wrap', gap: '0.4rem' },
+        onclick: async (e) => {
+          if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'INPUT') return;
+          const nowExpanded = !LunoProjectTemplates.expandedProjects.has(p.name);
+          if (nowExpanded) LunoProjectTemplates.expandedProjects.add(p.name);
+          else LunoProjectTemplates.expandedProjects.delete(p.name);
+          arrow.textContent = nowExpanded ? '▲' : '▼';
+          arrow.style.color = nowExpanded ? '#00f2fe' : '#8b949e';
+          expandPanel.style.display = nowExpanded ? 'flex' : 'none';
+
+          if (nowExpanded && !expandPanel.dataset.loaded) {
+            expandPanel.dataset.loaded = 'true';
+            if (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.renderProjectDeployPanel) {
+              await LunoDeployEngine.renderProjectDeployPanel(p.name, el, deploySlot);
+            }
+          }
+        }
+      },
+        el('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' } },
+          el('strong', { style: { color: isActive ? '#3fb950' : (isLib ? '#d2a8ff' : '#00f2fe'), fontSize: '0.95rem' } },
+            (isLib ? '📚 ' : '📁 ') + p.name + ' ',
+            el('span', { style: { fontWeight: 'normal', fontSize: '0.72rem', color: '#8b949e' } }, '(' + (p.version || '1.0.0') + ')')
+          ),
+          statusBadge
+        ),
+        el('div', { style: { display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' } },
+          btnFork,
+          btnNewTab,
+          btnFrame,
+          btnSetTarget,
+          arrow
+        )
+      );
+
+      const deploySlot = el('div', { style: { width: '100%' } });
+      const expandPanel = el('div', {
+        className: 'luno-project-expand-panel',
+        style: {
+          display: isExpanded ? 'flex' : 'none',
+          flexDirection: 'column',
+          gap: '0.5rem',
+          marginTop: '0.35rem',
+          paddingTop: '0.45rem',
+          borderTop: '1px solid #21262d'
+        }
+      },
+        el('div', { style: { fontSize: '0.78rem', color: '#c9d1d9', lineHeight: '1.35' } }, p.description || 'Shared dependency hub containing common modules.'),
+        el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: '#8b949e', flexWrap: 'wrap', gap: '0.4rem' } },
+          el('span', {}, '📊 ' + (p.fileCount || 0) + ' file(s)'),
+          el('div', { style: { display: 'flex', gap: '0.35rem', flexWrap: 'wrap' } },
+            el('button', {
+              style: { padding: '0.25rem 0.55rem', background: '#0d2818', color: '#3fb950', border: '1px solid #238636', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
+              title: 'Download complete project as a standard .ZIP file',
+              onclick: (e) => {
+                e.stopPropagation();
+                if (typeof LunoZipExporter !== 'undefined' && LunoZipExporter.downloadProjectAsZip) {
+                  LunoZipExporter.downloadProjectAsZip(p.name);
+                }
+              }
+            }, '⬇️ ZIP'),
+            isStatic ? el('button', {
+              style: { padding: '0.25rem 0.55rem', background: '#161b22', color: '#00f2fe', border: '1px solid #00f2fe88', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
+              title: 'Clear IndexedDB cache and re-fetch clean files from GitHub Pages',
+              onclick: async (e) => {
+                e.stopPropagation();
+                if (confirm('🔄 Reset [' + p.name + '] cache in browser storage to match the deployed version on GitHub Pages?')) {
+                  if (typeof LunoIndexedDbAdapter !== 'undefined' && LunoIndexedDbAdapter.resetProjectToDeployed) {
+                    await LunoIndexedDbAdapter.resetProjectToDeployed(p.name);
+                    if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                      ClientApp.showToast('Reset [' + p.name + '] to latest deployed version!', 'success', '🔄');
+                    }
+                    if (typeof LunoSpaDock !== 'undefined') {
+                      LunoSpaDock.reloadActivePreviewIframe(p.name);
+                    }
                   }
                 }
               }
-            }
-          }, '🔄 Reset Cache') : null,
-          (!isCore && !isLib) ? el('button', {
-            style: { padding: '0.25rem 0.55rem', background: '#271052', color: '#d2a8ff', border: '1px solid #8257e5', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
-            onclick: (e) => { e.stopPropagation(); LunoProjectTemplates.forkProject(p.name, container); }
-          }, '🍴 Fork') : null,
-          (!isCore && !isLib) ? el('button', {
-            style: { padding: '0.25rem 0.55rem', background: '#21262d', color: '#ff7b72', border: '1px solid #da3633', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
-            onclick: (e) => { e.stopPropagation(); LunoProjectTemplates.deleteProject(p.name, container); }
-          }, '🗑️ Delete') : null
-        )
-      ),
-      deploySlot
-    );
+            }, '🔄 Reset Cache') : null,
+            (!isCore && !isLib) ? el('button', {
+              style: { padding: '0.25rem 0.55rem', background: '#21262d', color: '#ff7b72', border: '1px solid #da3633', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.72rem', fontFamily: 'monospace' },
+              onclick: (e) => { e.stopPropagation(); LunoProjectTemplates.deleteProject(p.name, container); }
+            }, '🗑️ Delete') : null
+          )
+        ),
+        deploySlot
+      );
 
-    if (isExpanded) {
-      expandPanel.dataset.loaded = 'true';
-      if (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.renderProjectDeployPanel) {
-        LunoDeployEngine.renderProjectDeployPanel(p.name, el, deploySlot);
+      if (isExpanded) {
+        expandPanel.dataset.loaded = 'true';
+        if (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.renderProjectDeployPanel) {
+          LunoDeployEngine.renderProjectDeployPanel(p.name, el, deploySlot);
+        }
       }
+
+      card.appendChild(topRow);
+      card.appendChild(expandPanel);
+      return card;
     }
-
-    card.appendChild(topRow);
-    card.appendChild(expandPanel);
-    return card;
-  }
-
   static async deleteProject(projectName, container) {
     if (!projectName || projectName === 'Luno' || projectName.toLowerCase() === 'library') {
       alert('Cannot delete core system or shared library folders.');
@@ -635,80 +709,79 @@ class LunoProjectTemplates {
   }
 
   static openLaunchChoiceModal(projectName) {
-    var existing = document.getElementById('luno-launch-choice-modal');
-    if (existing) existing.remove();
+      var existing = document.getElementById('luno-launch-choice-modal');
+      if (existing) existing.remove();
 
-    var m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
-      ? LunoUIComponents.makeElement
-      : function(tag, attrs) {
-          var el = document.createElement(tag || 'div');
-          if (attrs) Object.assign(el, attrs);
-          return el;
-        };
+      var m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
+        ? LunoUIComponents.makeElement
+        : function(tag, attrs) {
+            var el = document.createElement(tag || 'div');
+            if (attrs) Object.assign(el, attrs);
+            return el;
+          };
 
-    var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting());
-    var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : 'karmatics';
-    var remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(projectName) : projectName;
-    var standaloneUrl = isStatic
-      ? `https://${account.toLowerCase()}.github.io/${remoteRepo}/`
-      : (projectName === 'Luno' ? '/' : `/${encodeURIComponent(projectName)}/`);
+      var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting());
+      var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : '';
+      var remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(projectName) : projectName;
+      var standaloneUrl = isStatic
+        ? `https://${(account || 'karmatics').toLowerCase()}.github.io/${remoteRepo}/`
+        : (projectName === 'Luno' ? '/' : `/${encodeURIComponent(projectName)}/`);
 
-    var modal = m('div', {
-      id: 'luno-launch-choice-modal',
-      style: {
-        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-        background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center',
-        justifyContent: 'center', zIndex: 9999, fontFamily: 'monospace', padding: '1rem'
-      }
-    });
+      var modal = m('div', {
+        id: 'luno-launch-choice-modal',
+        style: {
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center',
+          justifyContent: 'center', zIndex: 9999, fontFamily: 'monospace', padding: '1rem'
+        }
+      });
 
-    var card = m('div', {
-      style: {
-        background: '#161b22', border: '2px solid #00f2fe', borderRadius: '12px',
-        padding: '1.25rem', maxWidth: '480px', width: '100%', display: 'flex',
-        flexDirection: 'column', gap: '0.75rem', boxShadow: '0 12px 32px rgba(0, 242, 254, 0.3)'
-      }
-    },
-      m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #30363d', paddingBottom: '0.4rem' } },
-        m('strong', { style: { color: '#00f2fe', fontSize: '1rem' } }, '🚀 Project Ready: ' + projectName),
-        m('button', { style: { background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: '1rem' }, onclick: () => modal.remove() }, '✖')
-      ),
-      m('p', { style: { fontSize: '0.8rem', color: '#c9d1d9', margin: 0, lineHeight: '1.4' } },
-        'Project initialized cleanly! Pick how you would like to open it:'
-      ),
-      m('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.2rem' } },
-        m('button', {
-          style: { padding: '0.7rem', background: '#003847', color: '#00f2fe', border: '1px solid #00f2fe', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
-          onclick: () => {
-            modal.remove();
-            if (typeof LunoSpaDock !== 'undefined') {
-              LunoSpaDock.mountView('app_' + projectName);
+      var card = m('div', {
+        style: {
+          background: '#161b22', border: '2px solid #00f2fe', borderRadius: '12px',
+          padding: '1.25rem', maxWidth: '480px', width: '100%', display: 'flex',
+          flexDirection: 'column', gap: '0.75rem', boxShadow: '0 12px 32px rgba(0, 242, 254, 0.3)'
+        }
+      },
+        m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #30363d', paddingBottom: '0.4rem' } },
+          m('strong', { style: { color: '#00f2fe', fontSize: '1rem' } }, '🚀 Project Ready: ' + projectName),
+          m('button', { style: { background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: '1rem' }, onclick: () => modal.remove() }, '✖')
+        ),
+        m('p', { style: { fontSize: '0.8rem', color: '#c9d1d9', margin: 0, lineHeight: '1.4' } },
+          'Project initialized and targeted cleanly! Pick how you would like to open it:'
+        ),
+        m('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.2rem' } },
+          m('button', {
+            style: { padding: '0.7rem', background: '#0d2818', color: '#3fb950', border: '1px solid #238636', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
+            onclick: () => {
+              modal.remove();
+              window.open(standaloneUrl, '_blank');
             }
-          }
-        }, '📱 Open in Tab Frame (Embedded Luno Preview)'),
-        m('button', {
-          style: { padding: '0.7rem', background: '#0d2818', color: '#3fb950', border: '1px solid #238636', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
-          onclick: () => {
-            modal.remove();
-            window.open(standaloneUrl, '_blank');
-          }
-        }, '🌐 Open in Standalone Tab (Fresh Window)'),
-        m('button', {
-          style: { padding: '0.7rem', background: '#21262d', color: '#c9d1d9', border: '1px solid #30363d', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
-          onclick: () => {
-            modal.remove();
-            if (typeof LunoSpaDock !== 'undefined') {
-              LunoSpaDock.mountView('workspace');
+          }, '🌐 Open in Standalone Tab (Fresh Window)'),
+          m('button', {
+            style: { padding: '0.7rem', background: '#21262d', color: '#c9d1d9', border: '1px solid #30363d', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
+            onclick: () => {
+              modal.remove();
+              if (typeof LunoSpaDock !== 'undefined') {
+                LunoSpaDock.mountView('workspace');
+              }
             }
-          }
-        }, '🏠 Stay in Workspace Cockpit')
-      )
-    );
+          }, '🏠 Stay in Workspace Cockpit (Target Ready)'),
+          m('button', {
+            style: { padding: '0.7rem', background: '#003847', color: '#00f2fe', border: '1px solid #00f2fe', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
+            onclick: () => {
+              modal.remove();
+              if (typeof LunoSpaDock !== 'undefined') {
+                LunoSpaDock.mountView('app_' + projectName);
+              }
+            }
+          }, '📱 Open in Tab Frame (Embedded Luno Preview)')
+        )
+      );
 
-    modal.appendChild(card);
-    document.body.appendChild(modal);
-  }
-
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+    }
   static expandedProjects = new Set();
 }
 

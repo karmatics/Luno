@@ -3,3 +3,5 @@
 *.oldschool.bak
 node_modules
 .checkpoints
+.luno-peers.json
+.luno-local.json

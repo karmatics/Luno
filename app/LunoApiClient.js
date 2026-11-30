@@ -85,52 +85,59 @@ class LunoApiClient {
   }
 
   static async fetchProjectsList() {
-      if (LunoApiClient.isStaticMode()) {
-        const adapter = LunoFileSystem.getAdapter();
-        let idbProjects = [];
-        if (adapter && adapter.listProjects) {
-          try {
-            const res = await adapter.listProjects();
-            idbProjects = (res && res.projects) || [];
-          } catch (e) {}
+        if (LunoApiClient.isStaticMode()) {
+          const adapter = LunoFileSystem.getAdapter();
+          let idbProjects = [];
+          if (adapter && adapter.listProjects) {
+            try {
+              const res = await adapter.listProjects();
+              idbProjects = (res && res.projects) || [];
+            } catch (e) {}
+          }
+
+          const baseCatalog = [
+            { name: 'Luno', version: '3.8.0', description: 'Luno Workspace cockpit core' },
+            { name: 'Library', isLibrary: true, version: '1.0.0', description: 'Central shared dependencies hub' }
+          ];
+
+          const host = (typeof window !== 'undefined' && window.location && window.location.hostname || '').toLowerCase();
+          const acct = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount().toLowerCase() : '';
+          if (host.startsWith('karmatics.') || acct === 'karmatics') {
+            baseCatalog.unshift(
+              { name: 'Portal', version: '2.0.0', description: 'Public Portal, Partial Document Composer & In-Place SPA' },
+              { name: 'Opus', version: '1.4.0', description: '4-Quadrant Master Living Navigation Portal' },
+              { name: 'HomeSetup', version: '2.5.0', description: 'Multi-Node Fleet & Universal Speech Dossier' },
+              { name: 'Comments', version: '1.1.0', description: 'Federated Comments Engine & Community Oracle' },
+              { name: 'CadPlan', version: '1.0.0', description: 'Master CAD Specification & 3D AccuDraw Lab' },
+              { name: 'QuoraToys', version: '1.0.0', description: 'Kinetic Curve & Image Markup Studio' },
+              { name: 'accuCad', version: '1.0.0', description: 'Computer-aided drafting constraint system' },
+              { name: 'accudraw', version: '1.0.0', description: '30-Year Historical Archive & Patents' },
+              { name: 'situation', version: '1.0.0', description: 'Executive career dossier and valuation portfolio' },
+              { name: 'ValuationOfAccudraw', version: '1.0.0', description: 'Forensic enterprise valuation counterfactuals' },
+              { name: 'EconomicsOfAutomation', version: '1.0.0', description: 'Interactive visual essay and economics simulator' },
+              { name: 'JobsAndAI', version: '1.0.0', description: 'Automation horizon empirical analysis' }
+            );
+          }
+
+          const mergedMap = new Map();
+          baseCatalog.forEach(p => mergedMap.set(p.name, p));
+          idbProjects.forEach(p => {
+            if (!mergedMap.has(p.name)) {
+              mergedMap.set(p.name, Object.assign({ version: '1.0.0', description: 'Custom browser project' }, p));
+            }
+          });
+
+          return { success: true, projects: Array.from(mergedMap.values()) };
         }
 
-        const catalog = [
-          { name: 'Portal', version: '2.0.0', description: 'Public Portal, Partial Document Composer & In-Place SPA' },
-          { name: 'Opus', version: '1.4.0', description: '4-Quadrant Master Living Navigation Portal' },
-          { name: 'HomeSetup', version: '2.5.0', description: 'Multi-Node Fleet & Universal Speech Dossier' },
-          { name: 'Comments', version: '1.1.0', description: 'Federated Comments Engine & Community Oracle' },
-          { name: 'CadPlan', version: '1.0.0', description: 'Master CAD Specification & 3D AccuDraw Lab' },
-          { name: 'QuoraToys', version: '1.0.0', description: 'Kinetic Curve & Image Markup Studio' },
-          { name: 'accuCad', version: '1.0.0', description: 'Computer-aided drafting constraint system' },
-          { name: 'accudraw', version: '1.0.0', description: '30-Year Historical Archive & Patents' },
-          { name: 'situation', version: '1.0.0', description: 'Executive career dossier and valuation portfolio' },
-          { name: 'ValuationOfAccudraw', version: '1.0.0', description: 'Forensic enterprise valuation counterfactuals' },
-          { name: 'EconomicsOfAutomation', version: '1.0.0', description: 'Interactive visual essay and economics simulator' },
-          { name: 'JobsAndAI', version: '1.0.0', description: 'Automation horizon empirical analysis' },
-          { name: 'Luno', version: '3.8.0', description: 'Luno Workspace cockpit core' },
-          { name: 'Library', isLibrary: true, version: '1.0.0', description: 'Central shared dependencies hub' }
-        ];
-
-        const mergedMap = new Map();
-        catalog.forEach(p => mergedMap.set(p.name, p));
-        idbProjects.forEach(p => {
-          if (!mergedMap.has(p.name)) {
-            mergedMap.set(p.name, Object.assign({ version: '1.0.0', description: 'Custom browser project' }, p));
-          }
-        });
-
-        return { success: true, projects: Array.from(mergedMap.values()) };
+        try {
+          return await LunoApiClient.safeJsonFetch('/api/projects/list');
+        } catch (e) {
+          const adapter = (typeof LunoFileSystem !== 'undefined') ? LunoFileSystem.getAdapter() : null;
+          if (adapter && adapter.listProjects) return await adapter.listProjects();
+          return { success: true, projects: [{ name: 'Luno' }, { name: 'Library' }] };
+        }
       }
-
-      try {
-        return await LunoApiClient.safeJsonFetch('/api/projects/list');
-      } catch (e) {
-        const adapter = (typeof LunoFileSystem !== 'undefined') ? LunoFileSystem.getAdapter() : null;
-        if (adapter && adapter.listProjects) return await adapter.listProjects();
-        return { success: true, projects: [{ name: 'Portal' }, { name: 'Luno' }, { name: 'Library' }] };
-      }
-    }
   static async fetchFsListRecursive(targetPath = '', project = '') {
     const cleanTarget = LunoApiClient.cleanPath(targetPath);
     if (LunoApiClient.isStaticMode()) {
@@ -150,81 +157,70 @@ class LunoApiClient {
   }
 
   static async fetchFsRead(filePath = '', project = '') {
-        const cleanFile = LunoApiClient.cleanPath(filePath);
-        let effectiveProject = project;
+          const cleanFile = LunoApiClient.cleanPath(filePath);
+          let effectiveProject = project;
 
-        const firstSegment = cleanFile.split('/')[0];
-        const knownSiblings = [
-          'Comments', 'Community', 'Voting', 'CadPlan', 'Luno', 'Library',
-          'vibes', 'aardvarkBookmarklet', 'AardvarkExtension', 'AardvarkPlaylist', 'AlphabetGame',
-          'Basic3D', 'BasicsWithDialogBox', 'BookmarkletWorkshop', 'BulbAndButton', 'Calculator',
-          'Es6Converter', 'LegoDetective', 'LunoParser', 'LunoTests', 'MathStorm', 'Penrose', 'PleasureAndPain',
-          'RobotDividend', 'SvgStudio', 'TriBlob', 'ValuationOfAccudraw', 'accuCad', 'accudraw',
-          'guessTheNoteGame', 'situation', 'squircle', 'Squircle', 'teacup',
-          'TouchController', 'CompassApp', 'KeyCommandApp', 'HomeSetup', 'Opus', 'JobsAndAI', 'QuoraToys'
-        ];
+          const firstSegment = cleanFile.split('/')[0];
+          if (typeof LunoIndexedDbAdapter !== 'undefined' && LunoIndexedDbAdapter.isSiblingProjectPrefix && LunoIndexedDbAdapter.isSiblingProjectPrefix(firstSegment, project)) {
+            effectiveProject = firstSegment;
+          }
 
-        if (knownSiblings.includes(firstSegment)) {
-          effectiveProject = firstSegment;
-        }
-
-        if (LunoApiClient.isStaticMode()) {
-          const adapter = LunoFileSystem.getAdapter();
-          if (adapter && adapter.read) {
-            const r = await adapter.read(cleanFile, effectiveProject);
-            if (r.success) {
-              if (cleanFile.endsWith('luno.json') && effectiveProject && effectiveProject !== 'Luno') {
-                try {
-                  const meta = JSON.parse(r.content);
-                  if (meta.name === 'Luno' || (meta.entrypoint && meta.entrypoint.class === 'ClientApp')) {
-                    // Discard poisoned manifest
-                  } else {
+          if (LunoApiClient.isStaticMode()) {
+            const adapter = LunoFileSystem.getAdapter();
+            if (adapter && adapter.read) {
+              const r = await adapter.read(cleanFile, effectiveProject);
+              if (r.success) {
+                if (cleanFile.endsWith('luno.json') && effectiveProject && effectiveProject !== 'Luno') {
+                  try {
+                    const meta = JSON.parse(r.content);
+                    if (meta.name === 'Luno' || (meta.entrypoint && meta.entrypoint.class === 'ClientApp')) {
+                      // Discard poisoned manifest
+                    } else {
+                      return r;
+                    }
+                  } catch(e) {
                     return r;
                   }
-                } catch(e) {
+                } else {
                   return r;
                 }
-              } else {
-                return r;
               }
             }
+            try {
+              const fetchUrl = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.resolveStaticUrl)
+                ? LunoFileSystem.resolveStaticUrl(cleanFile, effectiveProject)
+                : ('./' + cleanFile);
+
+              let res = await fetch(fetchUrl);
+              const isLib = cleanFile.startsWith('Library/') || cleanFile.startsWith('library/') || effectiveProject === 'Library';
+
+              if (!res.ok && isLib) {
+                const cleanLib = cleanFile.replace(/^(?:Library|library)\//, '');
+                const fallbackUrl = 'https://karmatics.github.io/Library/' + cleanLib;
+                if (fetchUrl !== fallbackUrl) {
+                  res = await fetch(fallbackUrl);
+                }
+              }
+
+              if (res.ok) {
+                const content = await res.text();
+                const trimmed = content.trim();
+                const isHtmlFile = cleanFile.toLowerCase().endsWith('.html') || cleanFile.toLowerCase().endsWith('.htm');
+                if (!isHtmlFile && (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html'))) {
+                  return { success: false, error: 'File not found: ' + cleanFile };
+                }
+                if (adapter && adapter.write) {
+                  await adapter.write(cleanFile, content, effectiveProject);
+                }
+                return { success: true, content, size: content.length };
+              }
+            } catch(fetchErr) {}
+            return { success: false, error: 'File not found in storage: ' + cleanFile };
           }
-          try {
-            const fetchUrl = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.resolveStaticUrl)
-              ? LunoFileSystem.resolveStaticUrl(cleanFile, effectiveProject)
-              : ('./' + cleanFile);
 
-            let res = await fetch(fetchUrl);
-            const isLib = cleanFile.startsWith('Library/') || cleanFile.startsWith('library/') || effectiveProject === 'Library';
-
-            if (!res.ok && isLib) {
-              const cleanLib = cleanFile.replace(/^(?:Library|library)\//, '');
-              const fallbackUrl = 'https://karmatics.github.io/Library/' + cleanLib;
-              if (fetchUrl !== fallbackUrl) {
-                res = await fetch(fallbackUrl);
-              }
-            }
-
-            if (res.ok) {
-              const content = await res.text();
-              const trimmed = content.trim();
-              const isHtmlFile = cleanFile.toLowerCase().endsWith('.html') || cleanFile.toLowerCase().endsWith('.htm');
-              if (!isHtmlFile && (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html'))) {
-                return { success: false, error: 'File not found: ' + cleanFile };
-              }
-              if (adapter && adapter.write) {
-                await adapter.write(cleanFile, content, effectiveProject);
-              }
-              return { success: true, content, size: content.length };
-            }
-          } catch(fetchErr) {}
-          return { success: false, error: 'File not found in storage: ' + cleanFile };
+          const pParam = effectiveProject ? ('&project=' + encodeURIComponent(effectiveProject)) : '';
+          return await LunoApiClient.safeJsonFetch('/api/fs/read?path=' + encodeURIComponent(cleanFile) + pParam);
         }
-
-        const pParam = effectiveProject ? ('&project=' + encodeURIComponent(effectiveProject)) : '';
-        return await LunoApiClient.safeJsonFetch('/api/fs/read?path=' + encodeURIComponent(cleanFile) + pParam);
-      }
-
   static async fetchAllCode(project = '', options = {}) {
       const proj = project || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
       const opts = (typeof options === 'boolean') ? { includeAllLibrary: options } : (options || {});
