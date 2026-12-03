@@ -5,130 +5,153 @@ const { execSync } = require("child_process");
 class LunoServer {
 
   static async handleAllCode(req, res, url) {
-        try {
-          const targetProj = (url && url.searchParams && url.searchParams.get('project')) || 'Luno';
-          const includeAllLib = (url && url.searchParams && (url.searchParams.get('allLibrary') === 'true' || url.searchParams.get('includeAllLibrary') === 'true'));
-          const includeProjectLib = (url && url.searchParams && url.searchParams.get('projectLibrary') === 'true');
+          try {
+            const targetProj = (url && url.searchParams && url.searchParams.get('project')) || 'Luno';
+            const includeAllLib = (url && url.searchParams && (url.searchParams.get('allLibrary') === 'true' || url.searchParams.get('includeAllLibrary') === 'true'));
+            const includeProjectLib = (url && url.searchParams && url.searchParams.get('projectLibrary') === 'true');
 
-          const projDir = LunoServer.resolveProjectBaseDir(targetProj);
-          const webRoot = LunoServer.getWebRootDir();
-          const libraryDir = path.join(webRoot, 'Library');
+            const projDir = LunoServer.resolveProjectBaseDir(targetProj);
+            const webRoot = LunoServer.getWebRootDir();
+            const libraryDir = path.join(webRoot, 'Library');
 
-          const filesMap = {};
-          const manifest = [];
-          const projFolder = targetProj || path.basename(projDir) || 'Luno';
+            const filesMap = {};
+            const manifest = [];
+            const skippedLargeFiles = [];
+            const projFolder = targetProj || path.basename(projDir) || 'Luno';
 
-          const binaryExts = new Set([
-            '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.tiff',
-            '.hdr', '.exr', '.glb', '.gltf', '.bin', '.obj', '.fbx',
-            '.mp4', '.mov', '.webm', '.avi', '.mp3', '.wav', '.ogg', '.m4a',
-            '.woff', '.woff2', '.ttf', '.otf', '.eot',
-            '.zip', '.tar', '.gz', '.pdf', '.exe', '.dmg', '.dll', '.so', '.wasm'
-          ]);
-          const allowedTextExts = new Set([
-            '.js', '.mjs', '.json', '.html', '.htm', '.css', '.svg', '.md', '.txt',
-            '.sh', '.php', '.ts', '.tsx', '.jsx', '.glsl', '.vert', '.frag', '.yml', '.yaml', '.xml'
-          ]);
-          const skipDirs = new Set([
-            'node_modules', 'vendor', 'acorn', 'simpleversion', 'archive',
-            'assets', 'images', 'thumbs', 'videos', 'audio', 'fonts',
-            'recovered_content', 'backup', 'backups'
-          ]);
+            const MAX_FILE_BYTES = 2000000;
+            const MAX_DECLARED_BYTES = 5000000;
 
-          function scanTextFiles(dir, depth, relBase = '') {
-            if (depth > 6 || !fs.existsSync(dir)) return;
-            const list = fs.readdirSync(dir, { withFileTypes: true });
-            for (const it of list) {
-              const name = it.name;
-              const lowerName = name.toLowerCase();
-
-              if (
-                name.startsWith('.') ||
-                name.startsWith('_') ||
-                skipDirs.has(lowerName) ||
-                lowerName.endsWith('.bak') ||
-                lowerName.includes('.old_') ||
-                /(?:^Copy of |\sCopy(?:\s\d+)?(?:\.|$))/i.test(name) ||
-                name === 'bundle.js' ||
-                name === 'package-lock.json'
-              ) continue;
-
-              if (lowerName === 'library' && depth === 0 && projFolder.toLowerCase() !== 'library') continue;
-              if (lowerName === 'playlists' && projFolder === 'AardvarkPlaylist') continue;
-              if (lowerName === 'test' && projFolder === 'Luno') continue;
-
-              const currentRel = relBase ? (relBase + '/' + name) : name;
-              const fullP = path.join(dir, name);
-
-              if (it.isDirectory()) {
-                scanTextFiles(fullP, depth + 1, currentRel);
-              } else {
-                const ext = path.extname(name).toLowerCase();
-                if (binaryExts.has(ext) || !allowedTextExts.has(ext)) continue;
-                if (ext === '.md' && currentRel.includes('archive/')) continue;
-                if (currentRel.startsWith('state/') && lowerName.includes('recon') && ext === '.json') continue;
-
-                try {
-                  const stat = fs.statSync(fullP);
-                  if (stat.size < 350000) {
-                    const fileData = fs.readFileSync(fullP, 'utf8');
-                    const key = projFolder + '/' + currentRel;
-                    manifest.push(key);
-                    filesMap[key] = fileData;
-                  }
-                } catch (e) {}
-              }
-            }
-          }
-
-          if (fs.existsSync(projDir)) {
-            scanTextFiles(projDir, 0, '');
-          }
-
-          if (includeProjectLib || includeAllLib || projFolder.toLowerCase() === 'library') {
+            const declaredRelSet = new Set();
+            let projMeta = null;
             const lunoJsonP = path.join(projDir, 'luno.json');
-            let libsToInclude = [];
-
-            if (includeAllLib && fs.existsSync(libraryDir)) {
-              libsToInclude = fs.readdirSync(libraryDir).filter(f => f.endsWith('.js'));
-            } else if (fs.existsSync(lunoJsonP) && fs.existsSync(libraryDir)) {
+            if (fs.existsSync(lunoJsonP)) {
               try {
-                const meta = JSON.parse(fs.readFileSync(lunoJsonP, 'utf8'));
-                libsToInclude = Array.isArray(meta.library) ? meta.library : [];
+                projMeta = JSON.parse(fs.readFileSync(lunoJsonP, 'utf8'));
+                const addDeclared = (p) => {
+                  if (!p || typeof p !== 'string') return;
+                  let clean = p.replace(/\\/g, '/').replace(/^\/+/, '').trim();
+                  if (clean.startsWith(projFolder + '/')) clean = clean.slice(projFolder.length + 1);
+                  if (clean) declaredRelSet.add(clean);
+                };
+                if (projMeta.entrypoint && projMeta.entrypoint.file) addDeclared(projMeta.entrypoint.file);
+                [].concat(projMeta.main || [], projMeta.styles || [], projMeta.files || []).forEach(addDeclared);
               } catch (e) {}
             }
 
-            libsToInclude.forEach(lib => {
-              if (!lib || typeof lib !== 'string') return;
-              const cleanLib = lib.replace(/^(?:Library|library)[\/\\]/i, '').trim();
-              const libFull = path.join(libraryDir, cleanLib);
-              if (fs.existsSync(libFull)) {
-                try {
-                  const stat = fs.statSync(libFull);
-                  if (stat.size < 350000) {
-                    const libContent = fs.readFileSync(libFull, 'utf8');
-                    const key = 'Library/' + cleanLib;
-                    if (!manifest.includes(key)) {
-                      manifest.push(key);
-                      filesMap[key] = libContent;
-                    }
-                  }
-                } catch (e) {}
-              }
-            });
-          }
+            const binaryExts = new Set([
+              '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.tiff',
+              '.hdr', '.exr', '.glb', '.gltf', '.bin', '.obj', '.fbx',
+              '.mp4', '.mov', '.webm', '.avi', '.mp3', '.wav', '.ogg', '.m4a',
+              '.woff', '.woff2', '.ttf', '.otf', '.eot',
+              '.zip', '.tar', '.gz', '.pdf', '.exe', '.dmg', '.dll', '.so', '.wasm'
+            ]);
+            const allowedTextExts = new Set([
+              '.js', '.mjs', '.json', '.html', '.htm', '.css', '.svg', '.md', '.txt',
+              '.sh', '.php', '.ts', '.tsx', '.jsx', '.glsl', '.vert', '.frag', '.yml', '.yaml', '.xml'
+            ]);
+            const skipDirs = new Set([
+              'node_modules', 'vendor', 'acorn', 'simpleversion', 'archive',
+              'assets', 'images', 'thumbs', 'videos', 'audio', 'fonts',
+              'recovered_content', 'backup', 'backups'
+            ]);
 
-          LunoServer.sendJSON(res, 200, {
-            success: true,
-            activeProjectName: projFolder,
-            activeRootDir: projDir.replace(/\\/g, '/'),
-            manifest: manifest,
-            filesMap: filesMap
-          });
-        } catch (err) {
-          LunoServer.sendJSON(res, 500, { success: false, error: err.message, stack: err.stack });
+            function scanTextFiles(dir, depth, relBase = '') {
+              if (depth > 6 || !fs.existsSync(dir)) return;
+              const list = fs.readdirSync(dir, { withFileTypes: true });
+              for (const it of list) {
+                const name = it.name;
+                const lowerName = name.toLowerCase();
+
+                if (
+                  name.startsWith('.') ||
+                  name.startsWith('_') ||
+                  skipDirs.has(lowerName) ||
+                  lowerName.endsWith('.bak') ||
+                  lowerName.includes('.old_') ||
+                  /(?:^Copy of |\sCopy(?:\s\d+)?(?:\.|$))/i.test(name) ||
+                  name === 'bundle.js' ||
+                  name === 'package-lock.json'
+                ) continue;
+
+                if (lowerName === 'library' && depth === 0 && projFolder.toLowerCase() !== 'library') continue;
+                if (lowerName === 'playlists' && projFolder === 'AardvarkPlaylist') continue;
+                if (lowerName === 'test' && projFolder === 'Luno') continue;
+
+                const currentRel = relBase ? (relBase + '/' + name) : name;
+                const fullP = path.join(dir, name);
+
+                if (it.isDirectory()) {
+                  scanTextFiles(fullP, depth + 1, currentRel);
+                } else {
+                  const ext = path.extname(name).toLowerCase();
+                  if (binaryExts.has(ext) || !allowedTextExts.has(ext)) continue;
+                  if (ext === '.md' && currentRel.includes('archive/')) continue;
+                  if (currentRel.startsWith('state/') && lowerName.includes('recon') && ext === '.json') continue;
+
+                  try {
+                    const stat = fs.statSync(fullP);
+                    const limit = declaredRelSet.has(currentRel) ? MAX_DECLARED_BYTES : MAX_FILE_BYTES;
+                    if (stat.size < limit) {
+                      const fileData = fs.readFileSync(fullP, 'utf8');
+                      const key = projFolder + '/' + currentRel;
+                      manifest.push(key);
+                      filesMap[key] = fileData;
+                    } else {
+                      skippedLargeFiles.push({ path: projFolder + '/' + currentRel, size: stat.size, limit });
+                    }
+                  } catch (e) {}
+                }
+              }
+            }
+
+            if (fs.existsSync(projDir)) {
+              scanTextFiles(projDir, 0, '');
+            }
+
+            if (includeProjectLib || includeAllLib || projFolder.toLowerCase() === 'library') {
+              let libsToInclude = [];
+
+              if (includeAllLib && fs.existsSync(libraryDir)) {
+                libsToInclude = fs.readdirSync(libraryDir).filter(f => f.endsWith('.js'));
+              } else if (projMeta && fs.existsSync(libraryDir)) {
+                libsToInclude = Array.isArray(projMeta.library) ? projMeta.library : [];
+              }
+
+              libsToInclude.forEach(lib => {
+                if (!lib || typeof lib !== 'string') return;
+                const cleanLib = lib.replace(/^(?:Library|library)[\/\\]/i, '').trim();
+                const libFull = path.join(libraryDir, cleanLib);
+                if (fs.existsSync(libFull)) {
+                  try {
+                    const stat = fs.statSync(libFull);
+                    if (stat.size < MAX_FILE_BYTES) {
+                      const libContent = fs.readFileSync(libFull, 'utf8');
+                      const key = 'Library/' + cleanLib;
+                      if (!manifest.includes(key)) {
+                        manifest.push(key);
+                        filesMap[key] = libContent;
+                      }
+                    } else {
+                      skippedLargeFiles.push({ path: 'Library/' + cleanLib, size: stat.size, limit: MAX_FILE_BYTES });
+                    }
+                  } catch (e) {}
+                }
+              });
+            }
+
+            LunoServer.sendJSON(res, 200, {
+              success: true,
+              activeProjectName: projFolder,
+              activeRootDir: projDir.replace(/\\/g, '/'),
+              manifest: manifest,
+              filesMap: filesMap,
+              skippedLargeFiles: skippedLargeFiles
+            });
+          } catch (err) {
+            LunoServer.sendJSON(res, 500, { success: false, error: err.message, stack: err.stack });
+          }
         }
-      }
   static getRootDir() {
     if (!LunoServer._rootDir) {
       const envRoot = process.env.LUNO_ROOT || process.env.WORKSPACE_ROOT;
