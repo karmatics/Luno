@@ -50,16 +50,30 @@
     "docs/LunoDocsWidgets.js",
     "docs/LunoMetricsAnalyzer.js",
     "app/LunoRuntimeStringifier.js",
+    "docs/LunoEcosystemCleanupDoc.js",
     "docs/LunoDocs.js",
     "app/LunoDeployEngine.js",
     "app/LunoZipExporter.js",
     "app/LunoHistoryManager.js",
-    "app/LunoTimelineDialog.js"
+    "app/LunoTimelineDialog.js",
+    "teleport/LunoTeleportAgentSrc.js",
+    "teleport/LunoTeleportHost.js",
+    "docs/LunoTeleportDocsTab.js",
+    "docs/LunoDocChapters.js"
   ],
   "library": [
     "DomBasics.js",
     "GlowingTooltip.js",
-    "DictationWidget.js"
+    "DictationWidget.js",
+    "DictationLattice.js",
+    "DictationPolicy.js",
+    "DictationEngineAdapter.js",
+    "LatticeOverlaySvg.js",
+    "LatticeSurface.js",
+    "DictationTimelineDrawer.js",
+    "DictationVoiceEditor.js",
+    "DictationComposer.js",
+    "UITools.js"
   ],
   "visibilitySets": {
     "core": [
@@ -70,7 +84,8 @@
       "app/DiffApprovalModal.js",
       "app/LunoManifestDecisionEngine.js",
       "app/LunoPayloadParser.js",
-      "core/LunoClassPatcher.js"
+      "core/LunoClassPatcher.js",
+      "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html"
     ],
     "ui-themes": [
       "app/ClientAppUI.js",
@@ -92,6 +107,51 @@
       "app/OutboxPromptBox.js",
       "app/LunoPromptInstructions.js",
       "app/InboxActionTimer.js"
-    ]
+    ],
+    "core-light": {
+      "description": "Lean Luno cockpit (public APIs + skeletons for heavy parsers; LLM pulls omitted methods via luno-request)",
+      "trimMode": "public",
+      "files": [
+        "app/ClientApp.js",
+        "app/ClientAppPaster.js",
+        "app/ClientAppUI.js:public",
+        "app/LunoPayloadParser.js:skeleton",
+        "core/LunoClassPatcher.js:skeleton",
+        "app/LunoManifestDecisionEngine.js:public",
+        "core/LunoContextExtractor.js:public"
+      ]
+    },
+    "pull-engine": {
+      "description": "Focused Outbox, Bundler, Protocol & Context-Pulling pipeline",
+      "trimMode": "full",
+      "files": [
+        "app/OutboxQueue.js",
+        "app/OutboxWidgetRenderer.js",
+        "app/OutboxOptionsModal.js",
+        "app/OutboxPromptBox.js",
+        "app/LunoPromptInstructions.js",
+        "app/ClientAppPaster.js",
+        "core/LunoContextExtractor.js"
+      ]
+    },
+    "teleport": {
+      "description": "Lean Luno Teleport handoff, protocol/DSL docs, core bridge engine, Living Docs chapters, and Outbox pipeline (best for fresh threads)",
+      "trimMode": "full",
+      "libraryMode": "none",
+      "files": [
+        "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html",
+        "docs/teleport/00-roadmap.html",
+        "docs/teleport/01-protocol-and-dsl.html",
+        "docs/teleport/02-client-server-outbox.html",
+        "teleport/LunoTeleportAgentSrc.js",
+        "teleport/LunoTeleportHost.js",
+        "docs/LunoTeleportDocsTab.js",
+        "docs/LunoDocChapters.js",
+        "docs/LunoDocs.js",
+        "app/ClientApp.js:public",
+        "app/ClientAppPaster.js:public",
+        "app/LunoSettings.js"
+      ]
+    }
   }
 }

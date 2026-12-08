@@ -1,0 +1,28 @@
+<article class="tp-doc">
+  <h1>🌀 Luno Teleport — Master Roadmap &amp; Thread Handoff</h1>
+  <p class="tp-lead">
+    Turn Luno Workspace into a live, cross-window <strong>DOM Explorer &amp; Augmentation Cockpit</strong>
+    that connects to external websites (starting with <strong>Quora</strong> and <strong>Google AI Studio</strong>,
+    plus any webpage) over a clean <code>postMessage</code> bridge—driven by fluid bookmarklets today and
+    drop-in compatible with a Chrome Extension tomorrow.
+  </p>
+
+  <p><strong>👉 Fresh Thread? Start with <code>Luno/docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html</code></strong> for the complete wrap-up, live site COOP/CSP/Trusted-Types intel, virtualized-DOM tracking vision, and verified Living Documentation System file map.</p>
+
+  <h2>1. Completed Milestones</h2>
+  <ul>
+    <li><strong>✅ Phase 1 — Workspace Reconnaissance:</strong> Mapped <code>Luno/docs/</code>, sibling tools, and execution pipeline.</li>
+    <li><strong>✅ Phase 2 — Living Architecture Docs (Clean HTML, Zero-Markdown):</strong> Created <code>00-roadmap.html</code>, <code>01-protocol-and-dsl.html</code>, <code>02-client-server-outbox.html</code>, and <code>03-HANDOFF-AND-NEXT-POWERS.html</code>.</li>
+    <li><strong>✅ Phase 3 — Core Teleport Engine:</strong> Built <code>Luno/teleport/LunoTeleportHost.js</code> (multi-tab host + <code>BroadcastChannel</code> sliver relay) and <code>Luno/teleport/LunoTeleportAgentSrc.js</code> (CSP-safe DOM DSL + Shadow-DOM mounts + extension registry + bookmarklet compiler). Wired into <code>ClientApp.init()</code>.</li>
+    <li><strong>✅ Phase 4 — Interactive Teleport Hub:</strong> Built <code>Luno/docs/LunoTeleportDocsTab.js</code> with cleanly named draggable <code>🌙 Luno Link</code> &amp; <code>🌙+ Page Kit</code> bookmarklets, live connected-tab monitor, and interactive DSL console.</li>
+    <li><strong>✅ Phase 5 — Explicit Outbox Routing, Client↔Server Chaining &amp; Protocol Hardening:</strong> Added <code>luno.tp</code>, <code>luno.server(code, input)</code>, <code>luno.outbox(title, data)</code>, <code>luno.fs</code>, <code>data-outbox</code>, <code>smart</code> Auto-Outbox mode, and hardened <code>LunoPromptInstructions.js</code>.</li>
+    <li><strong>✅ Phase 6 — Unified Living Documentation Engine inside Luno:</strong> Migrated <code>Luno/docs/</code> onto <code>Library/DocumentReader.js</code> + <code>SidePanel.js</code> + inline comments + in-situ editing (lazy-loaded on demand in <code>LunoDocs.js</code> with clean teardown in <code>LunoSpaDock.js</code>).</li>
+  </ul>
+
+  <h2>2. Upcoming Milestones (Pick Up Here Next!)</h2>
+  <ul>
+    <li><strong>⬜ Phase 7 — Bookmarklet Slimming, Trusted-Types Safety &amp; First Live Site Recon:</strong> Tighten <code>LunoTeleportAgentSrc.js</code> (~12–15 KB bookmarklet), upgrade <code>opMount</code> to a Trusted-Types-safe JSON DOM builder (no <code>innerHTML</code> on AI Studio), add clear COOP/popup diagnostics, and capture live DOM maps of <strong>Google AI Studio</strong> and <strong>Quora</strong>.</li>
+    <li><strong>⬜ Phase 8 — Virtualized / Infinite-Scroll DOM Archiver:</strong> Add <code>trackVirtual</code>, <code>scanScroll</code>, and <code>archive.get</code> verbs so Luno tracks React / Lit-Angular items (AI Studio code blocks, Quora feeds/answers) even as the SPA unmounts off-screen DOM nodes.</li>
+    <li><strong>⬜ Phase 9 — Chrome Extension Transport Parity &amp; Site Extension Packs:</strong> Share the exact same Agent &amp; DSL inside an unpacked Chrome Extension (bypassing strict COOP/CSP), and ship <code>🌙+ AI Studio</code> and <code>🌙+ Quora</code> packs (hooking in Dictation, drawing/image markup, and built-in dev recon tools).</li>
+  </ul>
+</article>

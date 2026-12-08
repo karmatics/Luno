@@ -131,12 +131,15 @@ class OutboxPromptBox {
     body.id = 'floating-prompt-body';
     body.style.cssText = 'padding:0.6rem; display:flex; flex-direction:column; gap:0.5rem; flex:1; overflow:hidden; box-sizing:border-box; position:relative;';
 
-    var DictationClass = typeof DictationWidget !== 'undefined'
-      ? DictationWidget
-      : (typeof globalThis !== 'undefined' ? globalThis.DictationWidget : (typeof window !== 'undefined' ? window.DictationWidget : null));
+    var DictationClass = typeof DictationComposer !== 'undefined'
+      ? DictationComposer
+      : (typeof globalThis !== 'undefined' && globalThis.DictationComposer ? globalThis.DictationComposer
+      : (typeof DictationWidget !== 'undefined' ? DictationWidget
+      : (typeof globalThis !== 'undefined' ? globalThis.DictationWidget : (typeof window !== 'undefined' ? window.DictationWidget : null))));
 
     var dictateWidget = null;
     var fallbackInput = null;
+    var usedDictation = false;
 
     if (DictationClass) {
       try {
@@ -154,7 +157,15 @@ class OutboxPromptBox {
           dictateWidget.editorContent.textContent = textToLoad;
         }
 
+        var micBtn = dictateWidget.listenBtn || dictateWidget.toggleListenBtn;
+        if (micBtn) {
+          micBtn.addEventListener('click', function() { usedDictation = true; });
+        }
+
         dictateWidget.subscribe(function(text) {
+          if (dictateWidget.adapter?.isListening || dictateWidget.isListening) {
+            usedDictation = true;
+          }
           try { localStorage.setItem('luno_prompt_draft_text', text); } catch(e){}
         });
 
@@ -185,6 +196,16 @@ class OutboxPromptBox {
       return fallbackInput ? fallbackInput.value.trim() : '';
     };
 
+    var detectWasDictated = function() {
+      if (usedDictation) return true;
+      if (dictateWidget && dictateWidget.lattice && dictateWidget.lattice.spans) {
+        for (var sp of dictateWidget.lattice.spans.values()) {
+          if (sp && /^\d+:/.test(String(sp.key || ''))) return true;
+        }
+      }
+      return false;
+    };
+
     var btnRow = document.createElement('div');
     btnRow.style.cssText = 'display:flex; gap:0.4rem; flex-shrink:0; align-items:center;';
 
@@ -197,40 +218,43 @@ class OutboxPromptBox {
       var val = getPromptText();
       var activeEditId = card.dataset.editingItemId;
       if (val) {
-        var title = 'Prompt Note: ' + val.slice(0, 24);
-        var payload = '\n' + val;
+        var isDictated = detectWasDictated();
+        var prefix = isDictated ? '🎙️ Prompt: ' : 'Prompt Note: ';
+        var title = prefix + val.slice(0, 26);
+        var payload = val;
+        var promptOpts = {
+          type: 'prompt',
+          priority: 'high',
+          meta: { category: 'prompt', dictated: isDictated }
+        };
         var outboxCard = document.querySelector('.outbox-card');
+
+        var commitNote = function() {
+          if (activeEditId && typeof OutboxQueue !== 'undefined' && OutboxQueue.updateItem) {
+            OutboxQueue.updateItem(activeEditId, title, payload, promptOpts);
+          } else if (typeof OutboxQueue !== 'undefined' && OutboxQueue.addBundle) {
+            OutboxQueue.addBundle(title, payload, promptOpts);
+          }
+          if (dictateWidget) {
+            dictateWidget.clearContent();
+            dictateWidget.destroy();
+          }
+          card.dataset.editingItemId = '';
+          try { localStorage.removeItem('luno_prompt_draft_text'); } catch(e){}
+          card.remove();
+        };
 
         if (typeof LunoAnimationEngine !== 'undefined') {
           LunoAnimationEngine.flyElement(btnAdd, outboxCard, {
-            label: '✍️ ' + val.slice(0, 16),
+            label: (isDictated ? '🎙️ ' : '✍️ ') + val.slice(0, 16),
             color: '#d2a8ff',
             glowColor: 'rgba(130, 87, 229, 0.9)',
-            icon: '✍️',
+            icon: isDictated ? '🎙️' : '✍️',
             duration: 550
           });
-
-          LunoAnimationEngine.animateDialogOut(card, outboxCard ? outboxCard.getBoundingClientRect() : null, function() {
-            if (activeEditId && typeof OutboxQueue !== 'undefined' && OutboxQueue.updateItem) {
-              OutboxQueue.updateItem(activeEditId, title, payload);
-            } else if (typeof OutboxQueue !== 'undefined' && OutboxQueue.addBundle) {
-              OutboxQueue.addBundle(title, payload);
-            }
-            if (dictateWidget) {
-              dictateWidget.clearContent();
-              dictateWidget.destroy();
-            }
-            card.dataset.editingItemId = '';
-            try { localStorage.removeItem('luno_prompt_draft_text'); } catch(e){}
-            card.remove();
-          });
+          LunoAnimationEngine.animateDialogOut(card, outboxCard ? outboxCard.getBoundingClientRect() : null, commitNote);
         } else {
-          if (activeEditId && typeof OutboxQueue !== 'undefined' && OutboxQueue.updateItem) {
-            OutboxQueue.updateItem(activeEditId, title, payload);
-          } else if (typeof OutboxQueue !== 'undefined' && OutboxQueue.addBundle) {
-            OutboxQueue.addBundle(title, payload);
-          }
-          card.remove();
+          commitNote();
         }
       }
     };
@@ -263,6 +287,7 @@ class OutboxPromptBox {
     btnClear.style.cssText = 'flex:0.9; padding:0.55rem; background:#21262d; color:#ff7b72; border:1px solid #da3633; border-radius:6px; font-weight:bold; cursor:pointer; font-size:0.75rem; font-family:monospace; display:flex; align-items:center; justify-content:center; gap:0.25rem;';
     btnClear.innerHTML = '<span>🧹</span><span>Clear</span>';
     btnClear.onclick = function() {
+      usedDictation = false;
       if (dictateWidget) {
         dictateWidget.clearContent();
       }

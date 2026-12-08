@@ -13,44 +13,47 @@ class LunoDocs {
   }
 
   static renderSubNav(m, container) {
-      const tabs = [
-        { key: 'instructions', label: '📋 Instructions Hub' },
-        { key: 'overview', label: '📖 Architecture & Guides' },
-        { key: 'context', label: '🧠 Demand-Paged Context' },
-        { key: 'metrics', label: '📊 Codebase Metrics' },
-        { key: 'stringifier', label: '🔬 Runtime Stringifier' },
-        { key: 'satellite_tools', label: '🚀 Satellite Sibling Projects' }
-      ];
+        const tabs = [
+          { key: 'instructions', label: '📋 Instructions Hub' },
+          { key: 'overview', label: '📖 Architecture & Guides' },
+          { key: 'teleport', label: '🌀 Teleport' },
+          { key: 'context', label: '🧠 Demand-Paged Context' },
+          { key: 'metrics', label: '📊 Codebase Metrics' },
+          { key: 'stringifier', label: '🔬 Runtime Stringifier' },
+          { key: 'satellite_tools', label: '🚀 Satellite Sibling Projects' },
+          { key: 'cleanup_handoff', label: '🧹 Ecosystem & Lego Map' }
+        ];
 
-      const tabBtns = tabs.map(t => {
-        const isActive = globalThis.LunoDocs.activeTab === t.key;
-        return m('button', {
-          style: {
-            padding: '0.4rem 0.75rem',
-            fontSize: '0.75rem',
-            fontWeight: 'bold',
-            borderRadius: '6px',
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-            fontFamily: 'monospace',
-            background: isActive ? '#238636' : '#21262d',
-            color: isActive ? '#ffffff' : '#c9d1d9',
-            border: '1px solid ' + (isActive ? '#3fb950' : '#30363d')
-          },
-          onclick: () => {
-            globalThis.LunoDocs.activeTab = t.key;
-            globalThis.LunoDocs.mountUI(container);
-          }
-        }, t.label);
-      });
+        const tabBtns = tabs.map(t => {
+          const isActive = globalThis.LunoDocs.activeTab === t.key;
+          return m('button', {
+            style: {
+              padding: '0.4rem 0.75rem',
+              fontSize: '0.75rem',
+              fontWeight: 'bold',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              fontFamily: 'monospace',
+              background: isActive ? '#238636' : '#21262d',
+              color: isActive ? '#ffffff' : '#c9d1d9',
+              border: '1px solid ' + (isActive ? '#3fb950' : '#30363d')
+            },
+            onclick: () => {
+              globalThis.LunoDocs.activeTab = t.key;
+              globalThis.LunoDocs.mountUI(container);
+            }
+          }, t.label);
+        });
 
-      return m('div', {
-        style: { display: 'flex', gap: '0.35rem', marginBottom: '1rem', borderBottom: '1px solid #21262d', paddingBottom: '0.5rem', overflowX: 'auto' }
-      }, ...tabBtns);
-    }
+        return m('div', {
+          style: { display: 'flex', gap: '0.35rem', marginBottom: '1rem', borderBottom: '1px solid #21262d', paddingBottom: '0.5rem', overflowX: 'auto' }
+        }, ...tabBtns);
+      }
 
-  static mountUI(container) {
+  static async mountUI(container) {
       if (!container) return;
+      LunoDocs.destroy();
       container.innerHTML = '';
 
       var m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
@@ -65,158 +68,268 @@ class LunoDocs {
             return el;
           };
 
-      var header = globalThis.LunoDocs.renderHeader(m);
-      var subNav = globalThis.LunoDocs.renderSubNav(m, container);
-      var contentBox = m('div', { id: 'docs-content-area' });
+      var loading = m('div', { style: { padding: '1.25rem', color: '#00f2fe', fontFamily: 'monospace', textAlign: 'center' } }, '⚡ Loading Luno Living Documentation Engine...');
+      container.appendChild(loading);
 
-      container.appendChild(header);
-      container.appendChild(subNav);
-      container.appendChild(contentBox);
+      var loaded = await LunoDocs.ensureReaderDepsLoaded();
+      if (!container.isConnected) return;
+      container.innerHTML = '';
 
-      var tab = globalThis.LunoDocs.activeTab;
-
-      if (tab === 'instructions') {
-        if (typeof LunoPromptInstructions !== 'undefined' && LunoPromptInstructions.mountUI) {
-          LunoPromptInstructions.mountUI(contentBox);
-        }
-      } else if (tab === 'overview') {
-        // Dynamic Markdown Document Reader
-        var docViewer = m('div', {
-          style: { background: '#161b22', border: '1px solid #30363d', borderRadius: '10px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontFamily: 'monospace' }
-        });
-
-        var docSelect = m('select', {
-          style: { background: '#0d1117', color: '#00f2fe', border: '1px solid #00f2fe', padding: '0.35rem 0.6rem', borderRadius: '6px', fontSize: '0.78rem', fontFamily: 'monospace', fontWeight: 'bold', cursor: 'pointer', outline: 'none' },
-          onchange: async function(e) {
-            var selectedDoc = e.target.value;
-            if (!selectedDoc) return;
-            docContentPre.textContent = '⚡ Loading ' + selectedDoc + '...';
-            try {
-              var res = await LunoApiClient.fetchFsRead(selectedDoc, 'Luno');
-              if (res && res.success && res.content !== undefined) {
-                docContentPre.textContent = res.content;
-              } else {
-                docContentPre.textContent = 'Unable to load doc: ' + (res && res.error);
-              }
-            } catch(err) {
-              docContentPre.textContent = 'Error: ' + err.message;
-            }
-          }
-        },
-          m('option', { value: 'docs/LunoWorkspaceHandoff.md' }, '📄 LunoWorkspaceHandoff.md (Master Dossier)'),
-          m('option', { value: 'docs/LunoModularizationProposal.md' }, '📄 LunoModularizationProposal.md (v3.8 Architecture)'),
-          m('option', { value: 'docs/archive/TieredStorageSpec.md' }, '📦 archive/TieredStorageSpec.md'),
-          m('option', { value: 'docs/archive/SPS1.md' }, '📦 archive/SPS1.md (Sibling Project Survey)'),
-          m('option', { value: 'docs/archive/SPS4.md' }, '📦 archive/SPS4.md (GitHub Pages Blueprint)')
-        );
-
-        var docContentPre = m('pre', {
-          style: { background: '#070a13', border: '1px solid #1e293b', borderRadius: '6px', padding: '0.85rem', color: '#7ee787', fontSize: '0.76rem', lineHeight: '1.45', whiteSpace: 'pre-wrap', wordBreak: 'break-all', maxHeight: '440px', overflowY: 'auto', margin: 0 },
-          textContent: 'Select a documentation guide from the dropdown to load on demand...'
-        });
-
-        var docHeaderRow = m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' } },
-          m('strong', { style: { color: '#00f2fe', fontSize: '0.9rem' } }, '📖 On-Demand Documentation Reader'),
-          docSelect
-        );
-
-        docViewer.appendChild(docHeaderRow);
-        docViewer.appendChild(docContentPre);
-        contentBox.appendChild(docViewer);
-
-        setTimeout(function() {
-          docSelect.dispatchEvent(new Event('change'));
-        }, 50);
-
-      } else if (tab === 'context') {
-        if (typeof LunoDocsWidgets !== 'undefined' && LunoDocsWidgets.createDemandPagedSandbox) {
-          contentBox.appendChild(LunoDocsWidgets.createDemandPagedSandbox());
-        }
-      } else if (tab === 'metrics') {
-        if (typeof LunoMetricsAnalyzer !== 'undefined' && LunoMetricsAnalyzer.mountUI) {
-          LunoMetricsAnalyzer.mountUI(contentBox);
-        }
-      } else if (tab === 'stringifier') {
-        if (typeof LunoRuntimeStringifier !== 'undefined' && LunoRuntimeStringifier.mountUI) {
-          LunoRuntimeStringifier.mountUI(contentBox);
-        }
-      } else if (tab === 'satellite_tools') {
-        var toolsCard = m('div', {
-          style: { background: '#161b22', border: '2px solid #8257e5', borderRadius: '10px', padding: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontFamily: 'monospace' }
-        },
-          m('h3', { style: { color: '#d2a8ff', margin: 0, fontSize: '1rem' } }, '🚀 Standalone Sibling Tool Projects'),
-          m('p', { style: { fontSize: '0.78rem', color: '#8b949e', margin: 0, lineHeight: '1.4' } },
-            'Decoupled from Luno Core into independent peer projects. Click any card to launch its dedicated preview tab:'
-          ),
-          m('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.5rem' } },
-            // Tool 1: LunoTests
-            m('div', {
-              style: { background: '#0d1117', border: '1px solid #30363d', borderRadius: '8px', padding: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' }
-            },
-              m('div', {},
-                m('strong', { style: { color: '#3fb950', fontSize: '0.85rem', display: 'block' } }, '🧪 LunoTests (Diagnostic Test Suite)'),
-                m('span', { style: { fontSize: '0.72rem', color: '#8b949e' } }, '63 automated tests verifying AST parsing, backslash parity, and regex handling.')
-              ),
-              m('button', {
-                style: { padding: '0.35rem 0.65rem', background: '#238636', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', fontFamily: 'monospace' },
-                onclick: function() {
-                  if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) ClientApp.setTargetProject('LunoTests', { openTab: true });
-                  if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('app_LunoTests');
-                }
-              }, '▶ Launch LunoTests Tab')
-            ),
-            // Tool 2: SvgStudio
-            m('div', {
-              style: { background: '#0d1117', border: '1px solid #30363d', borderRadius: '8px', padding: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' }
-            },
-              m('div', {},
-                m('strong', { style: { color: '#00f2fe', fontSize: '0.85rem', display: 'block' } }, '🎨 SvgStudio (Vector Design Studio)'),
-                m('span', { style: { fontSize: '0.72rem', color: '#8b949e' } }, 'Visual vector editor with real-time zooming, preset gallery, color picker, and live stage.')
-              ),
-              m('button', {
-                style: { padding: '0.35rem 0.65rem', background: '#003847', color: '#00f2fe', border: '1px solid #00f2fe', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', fontFamily: 'monospace' },
-                onclick: function() {
-                  if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) ClientApp.setTargetProject('SvgStudio', { openTab: true });
-                  if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('app_SvgStudio');
-                }
-              }, '🎨 Launch SvgStudio Tab')
-            ),
-            // Tool 3: Es6Converter
-            m('div', {
-              style: { background: '#0d1117', border: '1px solid #30363d', borderRadius: '8px', padding: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' }
-            },
-              m('div', {},
-                m('strong', { style: { color: '#d2a8ff', fontSize: '0.85rem', display: 'block' } }, '⚡ Es6Converter (Class Refactoring Tool)'),
-                m('span', { style: { fontSize: '0.72rem', color: '#8b949e' } }, 'Modernizes legacy prototype code and scripts into clean ES6 classes with smart comments.')
-              ),
-              m('button', {
-                style: { padding: '0.35rem 0.65rem', background: '#271052', color: '#d2a8ff', border: '1px solid #8257e5', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', fontFamily: 'monospace' },
-                onclick: function() {
-                  if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) ClientApp.setTargetProject('Es6Converter', { openTab: true });
-                  if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('app_Es6Converter');
-                }
-              }, '⚡ Launch Es6Converter Tab')
-            ),
-            // Tool 4: BookmarkletWorkshop
-            m('div', {
-              style: { background: '#0d1117', border: '1px solid #30363d', borderRadius: '8px', padding: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.4rem' }
-            },
-              m('div', {},
-                m('strong', { style: { color: '#f7df1e', fontSize: '0.85rem', display: 'block' } }, '🤖 BookmarkletWorkshop (Relay Driver & Suite)'),
-                m('span', { style: { fontSize: '0.72rem', color: '#8b949e' } }, 'Collapsible code block widget suite, drag-and-drop bookmarklet encoder, and postMessage driver.')
-              ),
-              m('button', {
-                style: { padding: '0.35rem 0.65rem', background: '#2c2800', color: '#f7df1e', border: '1px solid #f7df1e88', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', fontFamily: 'monospace' },
-                onclick: function() {
-                  if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) ClientApp.setTargetProject('BookmarkletWorkshop', { openTab: true });
-                  if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('app_BookmarkletWorkshop');
-                }
-              }, '🤖 Launch Bookmarklet Tab')
-            )
-          )
-        );
-        contentBox.appendChild(toolsCard);
+      if (!loaded || typeof DocumentReader === 'undefined' || typeof LunoTeleportDocContent === 'undefined') {
+        var header = globalThis.LunoDocs.renderHeader(m);
+        var subNav = globalThis.LunoDocs.renderSubNav(m, container);
+        var fallbackBox = m('div', { id: 'docs-content-area' });
+        container.appendChild(header);
+        container.appendChild(subNav);
+        container.appendChild(fallbackBox);
+        if (typeof LunoTeleportDocsTab !== 'undefined') LunoTeleportDocsTab.mountUI(fallbackBox);
+        return;
       }
+
+      var pages = [
+        { id: 'teleport_hub', short: '🌀 Teleport', title: '0. 🌀 Teleport Hub & Roadmap', docClass: function() { return globalThis.LunoTeleportDocContent; } },
+        { id: 'teleport_spec', short: '📡 DSL & Outbox', title: '1. 📡 Teleport Protocol, DOM DSL & Outbox', docClass: function() { return globalThis.LunoTeleportSpecContent; } },
+        { id: 'protocol_hub', short: '📋 Protocol', title: '2. 📋 LLM Protocol & Context Pulling', docClass: function() { return globalThis.LunoProtocolDocContent; } },
+        { id: 'workspace_tools', short: '🛠️ Tools', title: '3. 🛠️ Metrics, Stringifier & Satellites', docClass: function() { return globalThis.LunoToolsDocContent; } },
+        { id: 'architecture_map', short: '🏛️ Architecture', title: '4. 🏛️ Architecture & Lego Map', docClass: function() { return globalThis.LunoArchitectureDocContent; } },
+        { id: 'next_handoff', short: '🚀 Handoff', title: '5. 🚀 Next-Thread Handoff & Living Docs Map', docClass: function() { return globalThis.LunoNextThreadHandoffContent; } }
+      ];
+
+      var savedPage = (typeof localStorage !== 'undefined' && localStorage.getItem('luno_docs_active_page')) || 'teleport_hub';
+      if (!pages.some(function(p) { return p.id === savedPage; })) savedPage = 'teleport_hub';
+
+      var quickPillsBar = m('div', {
+        id: 'luno-docs-chapter-pills',
+        style: {
+          display: 'flex',
+          gap: '0.35rem',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          marginBottom: '0.5rem',
+          padding: '0.4rem 0.55rem',
+          background: '#161b22',
+          border: '1px solid #30363d',
+          borderRadius: '8px',
+          fontFamily: 'monospace'
+        }
+      });
+
+      var readerHost = m('div', {
+        id: 'luno-docreader-host',
+        style: { width: '100%', position: 'relative', borderRadius: '10px', overflow: 'visible', border: '1px solid #21262d', background: '#070a13' }
+      });
+
+      container.appendChild(quickPillsBar);
+      container.appendChild(readerHost);
+
+      var reader = new DocumentReader({
+        container: readerHost,
+        brandTitle: 'Luno Living Docs',
+        brandIcon: '🌙',
+        dossierId: 'Luno',
+        pages: pages,
+        itemNotes: globalThis.CadPlanItemNotes || null,
+        itemNotesClass: globalThis.CadPlanItemNotes || null,
+        editorClass: globalThis.CadPlanDocumentEditor || null
+      });
+      reader.currentPageId = savedPage;
+      LunoDocs._reader = reader;
+
+      function syncQuickPills(activeId) {
+        quickPillsBar.innerHTML = '';
+        pages.forEach(function(p) {
+          var isCur = p.id === activeId;
+          quickPillsBar.appendChild(m('button', {
+            style: {
+              padding: '0.32rem 0.65rem',
+              fontSize: '0.73rem',
+              fontWeight: 'bold',
+              fontFamily: 'monospace',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              background: isCur ? '#238636' : '#0d1117',
+              color: isCur ? '#ffffff' : '#c9d1d9',
+              border: '1px solid ' + (isCur ? '#3fb950' : '#30363d')
+            },
+            onclick: function() {
+              reader.switchPage(p.id, false);
+            }
+          }, p.short));
+        });
+      }
+
+      var origSwitch = reader.switchPage.bind(reader);
+      reader.switchPage = function(pageId, updateUrl) {
+        origSwitch(pageId, false);
+        try { localStorage.setItem('luno_docs_active_page', pageId); } catch (e) {}
+        syncQuickPills(pageId);
+      };
+
+      await reader.init();
+
+      if (reader.navBar) {
+        reader.navBar.style.position = 'sticky';
+        reader.navBar.style.top = '0';
+        reader.navBar.style.left = '0';
+        reader.navBar.style.width = '100%';
+        reader.navBar.style.zIndex = '45';
+        reader.navBar.style.borderRadius = '8px 8px 0 0';
+        readerHost.insertBefore(reader.navBar, readerHost.firstChild);
+      }
+      if (reader.progressTrack) {
+        reader.progressTrack.style.position = 'relative';
+        reader.progressTrack.style.top = '0';
+        reader.progressTrack.style.left = '0';
+        reader.progressTrack.style.width = '100%';
+        if (reader.navBar && reader.navBar.nextSibling) {
+          readerHost.insertBefore(reader.progressTrack, reader.navBar.nextSibling);
+        } else {
+          readerHost.appendChild(reader.progressTrack);
+        }
+      }
+      if (reader.shell) {
+        reader.shell.style.padding = '18px 16px 80px';
+        reader.shell.style.minHeight = '65vh';
+      }
+
+      if (typeof CadPlanAardvark !== 'undefined') {
+        try {
+          LunoDocs._aardvark = new CadPlanAardvark({
+            container: readerHost,
+            dossierId: 'Luno',
+            itemNotes: globalThis.CadPlanItemNotes || null,
+            documentReader: reader
+          });
+          LunoDocs._aardvark.init();
+          reader.aardvark = LunoDocs._aardvark;
+        } catch (e) {}
+      }
+
+      if (typeof SidePanel !== 'undefined') {
+        try {
+          var sp = new SidePanel('left', 280, null);
+          LunoDocs._sidePanel = sp;
+          reader.options.sidePanel = sp;
+          sp.header.innerHTML = '<div style="font-family:monospace;font-size:11px;font-weight:800;color:#00f2fe;flex:1;">🌙 Luno Living Docs</div>';
+          var closeBtn = m('button', {
+            className: 'dr-nav-btn',
+            style: { padding: '2px 7px', fontSize: '10px' },
+            onclick: function() { sp.close(); }
+          }, '✕');
+          sp.header.appendChild(closeBtn);
+
+          sp.contentContainer.innerHTML = '';
+          sp.contentContainer.style.cssText = 'flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-family:monospace;';
+          pages.forEach(function(p) {
+            var doc = p.docClass();
+            var man = doc && doc.manifest ? doc.manifest() : [];
+            var pCard = m('div', {
+              style: { background: '#0d1117', border: '1px solid #30363d', borderRadius: '8px', padding: '8px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: '4px' },
+              onclick: function() {
+                reader.switchPage(p.id, false);
+                if (window.innerWidth < 1100) sp.close();
+              }
+            },
+              m('strong', { style: { color: '#00f2fe', fontSize: '11.5px' } }, p.title),
+              ...man.map(function(sec) {
+                return m('div', {
+                  style: { fontSize: '10.5px', color: '#94a3b8', paddingLeft: '8px' },
+                  onclick: function(ev) {
+                    ev.stopPropagation();
+                    reader.switchPage(p.id, false);
+                    if (sec.blocks && sec.blocks[0] && reader.highlightTarget) {
+                      setTimeout(function() { reader.highlightTarget(sec.blocks[0].id); }, 180);
+                    }
+                    if (window.innerWidth < 1100) sp.close();
+                  }
+                }, '• ' + sec.title);
+              })
+            );
+            sp.contentContainer.appendChild(pCard);
+          });
+        } catch (e) {}
+      }
+
+      syncQuickPills(savedPage);
+    }
+  static destroy() {
+      if (LunoDocs._aardvark && typeof LunoDocs._aardvark.destroy === 'function') {
+        try { LunoDocs._aardvark.destroy(); } catch (e) {}
+        LunoDocs._aardvark = null;
+      }
+      if (LunoDocs._sidePanel && typeof LunoDocs._sidePanel.destroy === 'function') {
+        try { LunoDocs._sidePanel.destroy(); } catch (e) {}
+        LunoDocs._sidePanel = null;
+      }
+      if (LunoDocs._reader && typeof LunoDocs._reader.destroy === 'function') {
+        try { LunoDocs._reader.destroy(); } catch (e) {}
+        LunoDocs._reader = null;
+      }
+      if (typeof UITools !== 'undefined' && typeof UITools.setSafeArea === 'function') {
+        try { UITools.setSafeArea({ left: 0, right: 0, top: 0, bottom: 0 }); } catch (e) {}
+      }
+    }
+
+  static async ensureReaderDepsLoaded() {
+      if (typeof DocumentReader !== 'undefined' && typeof SidePanel !== 'undefined') {
+        return true;
+      }
+      if (LunoDocs._depsLoadingPromise) return LunoDocs._depsLoadingPromise;
+
+      var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting && LunoFileSystem.isStaticHosting());
+      var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : '';
+      var hostUser = (typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('.github.io'))
+        ? window.location.hostname.split('.')[0]
+        : (account || 'karmatics');
+
+      var loadScript = function(fileName) {
+        return new Promise(function(resolve) {
+          var primary = isStatic ? ('https://' + hostUser.toLowerCase() + '.github.io/Library/' + fileName) : ('/Library/' + fileName);
+          var fallback = 'https://karmatics.github.io/Library/' + fileName;
+          var s = document.createElement('script');
+          s.src = primary;
+          s.onload = function() { resolve(true); };
+          s.onerror = function() {
+            if (primary === fallback) return resolve(false);
+            var s2 = document.createElement('script');
+            s2.src = fallback;
+            s2.onload = function() { resolve(true); };
+            s2.onerror = function() { resolve(false); };
+            document.head.appendChild(s2);
+          };
+          document.head.appendChild(s);
+        });
+      };
+
+      var deps = [
+        { check: 'SidePanel', file: 'SidePanel.js' },
+        { check: 'CadPlanDataRegistry', file: 'CadPlanDataRegistry.js' },
+        { check: 'SupabaseCommentsAdapter', file: 'SupabaseCommentsAdapter.js' },
+        { check: 'CadPlanItemNotes', file: 'CadPlanItemNotes.js' },
+        { check: 'CadPlanDocumentEditor', file: 'CadPlanDocumentEditor.js' },
+        { check: 'CadPlanAardvark', file: 'CadPlanAardvark.js' },
+        { check: 'DocumentReader', file: 'DocumentReader.js' }
+      ];
+
+      LunoDocs._depsLoadingPromise = (async function() {
+        if (typeof DomBasics !== 'undefined' && typeof DomBasics.run === 'function') {
+          DomBasics.run();
+        }
+        for (var i = 0; i < deps.length; i++) {
+          if (typeof globalThis[deps[i].check] === 'undefined') {
+            await loadScript(deps[i].file);
+          }
+        }
+        if (typeof LunoLoader !== 'undefined' && typeof LunoLoader.ensureCommentsLoaded === 'function') {
+          try { await LunoLoader.ensureCommentsLoaded(); } catch (e) {}
+        }
+        if (typeof LunoLoader !== 'undefined' && typeof LunoLoader.ensurePartialEngineLoaded === 'function') {
+          try { await LunoLoader.ensurePartialEngineLoaded(); } catch (e) {}
+        }
+        return typeof DocumentReader !== 'undefined';
+      })();
+
+      return LunoDocs._depsLoadingPromise;
     }
 }
 

@@ -2,54 +2,61 @@ class LunoClassPatcher {
   constructor() {}
 
   static parseAST(sourceText) {
-      if (!sourceText || typeof sourceText !== 'string' || !sourceText.trim()) {
-        throw new Error('[Luno AST Guard] parseAST received empty source text.');
-      }
-  
-      var acornObj = (typeof window !== 'undefined' && window.acorn) || (typeof globalThis !== 'undefined' && globalThis.acorn);
-      if (!acornObj && typeof require !== 'undefined') {
-        try { acornObj = require('acorn'); } catch (e) {}
-        if (!acornObj) {
-          try {
-            var p = require('path');
-            var root = (typeof LunoServer !== 'undefined' && LunoServer.getRootDir) ? LunoServer.getRootDir() : process.cwd();
-            } catch(e2) {}
-        }
-        if (!acornObj) {
-          try {
-            var p = require('path');
-            var root = (typeof LunoServer !== 'undefined' && LunoServer.getRootDir) ? LunoServer.getRootDir() : process.cwd();
-            acornObj = require(p.join(root, 'node_modules', 'acorn'));
-          } catch (e3) {}
-        }
-      }
-  
-      if (!acornObj || typeof acornObj.parse !== 'function') {
-        throw new Error('[Luno AST Guard] Acorn AST parser is not loaded in memory.');
-      }
-  
-      var parseOpts = {
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-        allowReturnOutsideFunction: true,
-        allowImportExportEverywhere: true,
-        allowHashBang: true,
-        ranges: true,
-        locations: true
-      };
-  
-      try {
-        return acornObj.parse(sourceText, parseOpts);
-      } catch (e) {
+    if (!sourceText || typeof sourceText !== 'string' || !sourceText.trim()) {
+      throw new Error('[Luno AST Guard] parseAST received empty source text.');
+    }
+
+    var acornObj = (typeof window !== 'undefined' && window.acorn) || (typeof globalThis !== 'undefined' && globalThis.acorn);
+    if (!acornObj && typeof require !== 'undefined') {
+      var p = require('path');
+      var root = (typeof LunoServer !== 'undefined' && LunoServer.getRootDir) ? LunoServer.getRootDir() : process.cwd();
+      var webRoot = (typeof LunoServer !== 'undefined' && LunoServer.getWebRootDir) ? LunoServer.getWebRootDir() : p.dirname(root);
+      var candidates = [
+        'acorn',
+        p.join(__dirname, '..', 'node_modules', 'acorn'),
+        p.join(__dirname, '..', 'vendor', 'acorn.js'),
+        p.join(root, 'node_modules', 'acorn'),
+        p.join(root, 'vendor', 'acorn.js'),
+        p.join(webRoot, 'Luno', 'node_modules', 'acorn'),
+        p.join(webRoot, 'Luno', 'vendor', 'acorn.js')
+      ];
+      for (var i = 0; i < candidates.length; i++) {
         try {
-          parseOpts.sourceType = 'script';
-          return acornObj.parse(sourceText, parseOpts);
-        } catch (e2) {
-          throw new Error('[Luno AST Guard] Acorn failed to parse source AST: ' + e2.message);
-        }
+          var mod = require(candidates[i]);
+          if (mod && typeof mod.parse === 'function') {
+            acornObj = mod;
+            globalThis.acorn = acornObj;
+            break;
+          }
+        } catch (e) {}
       }
     }
 
+    if (!acornObj || typeof acornObj.parse !== 'function') {
+      throw new Error('[Luno AST Guard] Acorn AST parser is not loaded in memory.');
+    }
+
+    var parseOpts = {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      allowReturnOutsideFunction: true,
+      allowImportExportEverywhere: true,
+      allowHashBang: true,
+      ranges: true,
+      locations: true
+    };
+
+    try {
+      return acornObj.parse(sourceText, parseOpts);
+    } catch (e) {
+      try {
+        parseOpts.sourceType = 'script';
+        return acornObj.parse(sourceText, parseOpts);
+      } catch (e2) {
+        throw new Error('[Luno AST Guard] Acorn failed to parse source AST: ' + e2.message);
+      }
+    }
+  }
   static parseSpec(targetSpec) {
         if (!targetSpec || typeof targetSpec !== 'string' || !targetSpec.trim()) {
           throw new Error('[Luno AST Guard] Cannot parse targetSpec: targetSpec is empty.');

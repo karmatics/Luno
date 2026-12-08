@@ -1,0 +1,135 @@
+<article class="tp-doc">
+  <h1>📡 Luno Teleport — Transport Protocol, DOM DSL &amp; Extensions</h1>
+  <p class="tp-lead">
+    Wire protocol between a remote webpage (<strong>Agent</strong>) and Luno Workspace (<strong>Host</strong>),
+    plus the CSP-safe DOM Query &amp; Action Language (DSL) and secondary bookmarklet extension registry.
+  </p>
+
+  <h2>1. Connection Topology</h2>
+  <pre>[ Remote Site Tab: quora.com / aistudio.google.com ]
+   │  Runs: LunoTeleportAgent (🌙 Luno Link bookmarklet OR Chrome Extension)
+   │
+   ├── Mode A (Direct Window): Agent opens Luno via window.open(LUNO_URL + '#tp=...')
+   │   and exchanges window.postMessage directly with Luno's window.
+   │
+   ├── Mode B (Sliver Handoff Relay): Agent opens LUNO_URL + '/?tp-relay=1&amp;sid=...'
+   │   If your main Luno sliver tab is ALREADY open on the same origin, the relay
+   │   bridges postMessage &lt;-&gt; BroadcastChannel('luno_teleport_v1') &lt;-&gt; Main Luno!
+   │   (If no Luno tab answers within 250ms, the relay redirects into full Luno.)
+   │
+   └── Mode C (Future Chrome Extension): Content script loads the exact same Agent
+       and swaps only the tiny transport adapter (chrome.runtime / postMessage).</pre>
+
+  <h3>Multi-Tab Sessions</h3>
+  <ul>
+    <li><code>LunoTeleportHost</code> tracks multiple connected remote tabs simultaneously (e.g., Quora + AI Studio open side by side).</li>
+    <li>Each session stores <code>{ sid, url, origin, host, title, viewport, connectedAt, lastSeen, extensions }</code>.</li>
+    <li>Commands target <code>activeSid</code> by default, or any specific tab via <code>{ sid }</code> or <code>{ match: 'quora.com' }</code>.</li>
+  </ul>
+
+  <h2>2. Wire Envelope (<code>window.postMessage</code>)</h2>
+  <pre>{
+  "__lunoTp": 1,
+  "sid": "tp_8f3a1c",
+  "id": "req_42",
+  "type": "TP_CMD",
+  "ts": 1765150000000,
+  "payload": { "op": "outline", "depth": 3 }
+}</pre>
+
+  <table>
+    <thead>
+      <tr><th>Direction</th><th>Type</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Agent → Host</td><td><code>TP_HELLO</code></td><td>Handshake: <code>{ url, origin, title, agentVersion, viewport, extensions }</code></td></tr>
+      <tr><td>Host → Agent</td><td><code>TP_WELCOME</code></td><td>Confirms pairing: <code>{ hostVersion, assignedName }</code></td></tr>
+      <tr><td>Host → Agent</td><td><code>TP_CMD</code></td><td>Run a DSL op or pipeline (correlated by <code>id</code>)</td></tr>
+      <tr><td>Agent → Host</td><td><code>TP_RES</code></td><td>Result: <code>{ ok, data, error, ms, truncated }</code> matching <code>id</code></td></tr>
+      <tr><td>Agent → Host</td><td><code>TP_EVENT</code></td><td>Async stream from <code>watch</code>, mounted UI actions, or <code>ext-registered</code></td></tr>
+      <tr><td>Both</td><td><code>TP_PING</code> / <code>TP_PONG</code></td><td>Heartbeat (10s) to detect closed or navigated tabs</td></tr>
+      <tr><td>Agent → Host</td><td><code>TP_BYE</code></td><td>Sent on <code>pagehide</code> / <code>beforeunload</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Security Guardrails</h3>
+  <ul>
+    <li><strong>Origin Pinning:</strong> Host binds <code>sid</code> to <code>(event.origin, event.source)</code> on <code>TP_HELLO</code>; Agent pins <code>hostOrigin</code> from the bookmarklet's configured <code>LUNO_ORIGIN</code>.</li>
+    <li><strong>No Arbitrary Eval:</strong> <code>TP_CMD</code> only dispatches whitelisted DSL verbs and registered Extension commands. Zero <code>eval()</code> or <code>new Function()</code>.</li>
+  </ul>
+
+  <h2>3. DOM Query &amp; Action Language (DSL v1)</h2>
+  <p>Every <code>TP_CMD</code> payload is either a single operation <code>{ op: 'query', ... }</code> or a batched pipeline <code>{ op: 'pipe', steps: [...] }</code>.</p>
+
+  <h3>3.1 Element Refs (<code>$ref</code>)</h3>
+  <p>Query ops return short transient handles (<code>ref: "r12"</code>) stored in a per-session map. Later ops can pass <code>ref: "r12"</code> instead of fragile selectors; disconnected nodes cleanly return <code>STALE_REF</code>.</p>
+
+  <h3>3.2 Reconnaissance &amp; Inspection Verbs (Read-Only)</h3>
+  <table>
+    <thead>
+      <tr><th>Verb</th><th>Key Parameters</th><th>Compact Return Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>page</code></td><td><em>none</em></td><td><code>{ url, origin, title, viewport, scroll, activeEl, framesCount, extensions }</code></td></tr>
+      <tr><td><code>outline</code></td><td><code>root?</code>, <code>depth=4</code>, <code>maxNodes=120</code>, <code>visibleOnly=true</code></td><td>Semantic DOM skeleton of landmarks, forms, dialogs, <code>[role]</code>, <code>[contenteditable]</code>, buttons, with <code>ref</code>, short <code>sel</code>, <code>rect</code>, and text snippets.</td></tr>
+      <tr><td><code>query</code></td><td><code>sel</code>, <code>root?</code>, <code>visibleOnly=false</code>, <code>limit=40</code>, <code>fields?</code>, <code>maxText=160</code></td><td>Matches with requested fields (<code>ref, sel, tag, id, cls, role, aria, text, val, href, src, rect, attrs, editable, childCount</code>) + <code>{ totalMatched, truncated }</code>.</td></tr>
+      <tr><td><code>findText</code></td><td><code>pattern</code> (string or regex), <code>root?</code>, <code>tag?</code>, <code>visibleOnly=true</code>, <code>limit=20</code></td><td>Deepest visible elements matching text, with shortest unique <code>sel</code>, <code>ref</code>, <code>rect</code>, and 3-level ancestor breadcrumb.</td></tr>
+      <tr><td><code>tree</code></td><td><code>ref</code> or <code>sel</code>, <code>depth=3</code>, <code>maxNodes=80</code>, <code>includeText=true</code></td><td>Focused DOM subtree under one target element (ideal for dissecting a Quora editor or AI Studio turn widget).</td></tr>
+      <tr><td><code>ancestors</code></td><td><code>ref</code> or <code>sel</code>, <code>depth=6</code></td><td>Parent chain upward to pick stable container selectors.</td></tr>
+      <tr><td><code>styles</code></td><td><code>ref</code> or <code>sel</code>, <code>props</code></td><td>Selected computed CSS properties via <code>getComputedStyle</code>.</td></tr>
+      <tr><td><code>attrs</code></td><td><code>ref</code> or <code>sel</code>, <code>names?</code></td><td>Filtered attribute map (defaults to <code>id, role, type, name, placeholder, aria-*, data-*</code>).</td></tr>
+      <tr><td><code>waitFor</code></td><td><code>sel</code> or <code>text</code>, <code>root?</code>, <code>visibleOnly=true</code>, <code>timeoutMs=5000</code></td><td>Polls for SPA-rendered elements and returns <code>{ found, ref, sel, rect }</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 Interaction, Highlighting &amp; Observation Verbs</h3>
+  <table>
+    <thead>
+      <tr><th>Verb</th><th>Key Parameters</th><th>Behavior</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>highlight</code></td><td><code>sel</code> or <code>ref</code> or <code>from</code>, <code>color='#00f2fe'</code>, <code>label?</code>, <code>ms=2500</code></td><td>Draws glowing non-blocking overlay box(es) + label over matched nodes (auto-clears after <code>ms</code>).</td></tr>
+      <tr><td><code>unhighlight</code></td><td><code>id?</code></td><td>Clears one or all highlight overlays.</td></tr>
+      <tr><td><code>scroll</code></td><td><code>ref</code> / <code>sel</code> or <code>{ x, y, byY }</code>, <code>block='center'</code></td><td>Scrolls element into view or scrolls page/container.</td></tr>
+      <tr><td><code>click</code> / <code>focus</code></td><td><code>ref</code> or <code>sel</code></td><td>Focuses or triggers clean user click on matched element.</td></tr>
+      <tr><td><code>type</code></td><td><code>ref</code> or <code>sel</code>, <code>text</code>, <code>mode='append'|'replace'|'insert'</code></td><td>Updates <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, or <code>[contenteditable]</code> with framework-compatible <code>InputEvent</code> dispatch.</td></tr>
+      <tr><td><code>watch</code> / <code>unwatch</code></td><td><code>watchId</code>, <code>sel</code>, <code>root?</code>, <code>throttleMs=350</code></td><td><code>MutationObserver</code> streaming compact <code>TP_EVENT</code> updates to Luno.</td></tr>
+      <tr><td><code>mount</code> / <code>unmount</code></td><td><code>slotId</code>, <code>html</code>, <code>css?</code>, <code>anchor?</code></td><td>Mounts Shadow-DOM-isolated UI panel/button; clicks on <code>[data-tp-action]</code> emit <code>TP_EVENT</code> back to Luno.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.4 Multi-Step Pipelines (<code>pipe</code>)</h3>
+  <pre>{
+  "op": "pipe",
+  "steps": [
+    { "op": "query", "sel": "[contenteditable='true'], textarea", "visibleOnly": true, "as": "inputs" },
+    { "op": "highlight", "from": "inputs", "color": "#3fb950", "label": "Editor", "ms": 3000 },
+    { "op": "outline", "depth": 3, "maxNodes": 60, "as": "skeleton" }
+  ],
+  "return": ["inputs", "skeleton"]
+}</pre>
+  <ul>
+    <li>Steps run sequentially inside the Agent in a single round-trip.</li>
+    <li><code>as: "name"</code> saves output into pipeline variables; <code>from: "name"</code> passes refs into the next step.</li>
+    <li><code>return: [...]</code> trims response strictly to the variables you want.</li>
+  </ul>
+
+  <h2>4. Secondary Extension Bookmarklets &amp; Site Packs</h2>
+  <p>
+    The base <code>🌙 Luno Link</code> bookmarklet stays small and universal. Optional secondary bookmarklets
+    (e.g., <code>🌙+ Quora</code>, <code>🌙+ AI Studio</code>, <code>🌙+ Draw</code>) extend the live agent dynamically:
+  </p>
+  <pre>window.__LUNO_TELEPORT__?.registerExtension('quora-pack', {
+  version: '1.0.0',
+  description: 'Quora editor detection &amp; tool anchor',
+  commands: {
+    getDrafts(params, ctx) { /* uses ctx.query / ctx.makeRef */ },
+    attachToolbar(params, ctx) { /* mounts Shadow-DOM widget */ }
+  }
+});</pre>
+  <ul>
+    <li>Registration immediately emits <code>TP_EVENT</code> (<code>ext-registered</code>) to Luno.</li>
+    <li>Invoked via <code>await luno.tp.ext('quora-pack', 'getDrafts', {})</code>.</li>
+    <li>Clicking an extension bookmarklet before <code>🌙 Luno Link</code> queues it in <code>window.__LUNO_TP_PENDING_EXTS__</code> for auto-adoption on connect.</li>
+  </ul>
+</article>

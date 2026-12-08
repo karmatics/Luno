@@ -14,106 +14,62 @@ class LunoPromptInstructions {
 
   static getSystemPreamble() {
     return [
-      '================================================================================',
-      '🌙 LUNO WORKSPACE - LLM RESPONSE PROTOCOL INSTRUCTIONS',
-      '================================================================================',
-      'You are collaborating with a developer using Luno Workspace, a local file-editing',
-      'environment that processes your responses directly in browser client JavaScript.'
+      '### 🌙 LUNO WORKSPACE — LLM PROTOCOL',
+      'You are editing a live local workspace via Luno. The user copies your response and 1-tap pastes it into Luno, which parses your HTML containers and applies them directly to disk.',
+      'Note: User prompts at the top are often voice-dictated; interpret minor ASR typos from context (e.g. "Luna" -> "Luno", "clubs" -> "Claude").'
     ].join('\n');
   }
 
   static getEnglishSandwichRule() {
     return [
-      'CRITICAL FORMATTING MANDATE (ENGLISH SANDWICH RULE):',
-      '1. Always write natural English explanations BEFORE opening your markdown code fence.',
-      '2. Always return your code wrapped in a SINGLE markdown code block (```html ... ```).',
-      '3. Always write a concluding English summary AFTER closing the markdown code fence.',
-      '4. Never return bare code blocks without conversational English before and after.'
+      'RESPONSE FORMAT & STEP-BY-STEP WORKFLOW:',
+      '1. ENGLISH SANDWICH: Brief explanation BEFORE one single ```html code fence, and a concise summary + updated plan AFTER.',
+      '2. NEVER DELIVER ZIP FILES OR SEPARATE ARTIFACTS: Always output all code/requests directly inside ONE ```html block in your answer so it can be pasted into Luno.',
+      '3. STEP-BY-STEP PLANNING (DEFAULT): Unless told to do it in one step, break larger tasks into ~3-6 short, reliable steps. Outline the steps ahead and show any amended/inserted steps at the end of every response.'
     ].join('\n');
   }
 
   static getSingleCodeBlockRule() {
-      return [
-        'SINGLE CODE BLOCK REQUIREMENT:',
-        '• All modified files, new files, and method patches MUST be contained within ONE',
-        '  single html markdown code block in your response.',
-        '• Do not split multiple files across separate markdown code fences.'
-      ].join('\n');
-    }
+    var scr = 'scr' + 'ipt';
+    return [
+      'DEMAND-PAGED CONTEXT PULLING (NEVER GUESS OMITTED CODE):',
+      '• Files marked "// [LUNO-PARTIAL: ...]" have trimmed methods (often internal "_" methods or bodies) to keep bundles lean.',
+      '• NEVER guess omitted implementations or patch unseen methods. Instead, pull what you need inside your ```html block — Luno auto-stages the result into the user\'s Outbox and flashes it for them to send back:',
+      '  - Full file:       <' + scr + ' type="application/luno-request" data-kind="FILE" data-file="Proj/path.js"></' + scr + '>',
+      '  - Method(s):       <' + scr + ' type="application/luno-request" data-kind="METHOD" data-file="Proj/path.js" data-method="Class.m1, Class.m2"></' + scr + '>',
+      '  - Public/Internal: <' + scr + ' type="application/luno-request" data-kind="PUBLIC" data-file="Proj/path.js"></' + scr + '> (or data-kind="INTERNAL" for _methods; optional data-exclude="m1,m2")',
+      '  - Skeleton/Lines:  data-kind="SKELETON" or data-kind="LINES" data-lines="10-80"'
+    ].join('\n');
+  }
 
   static getContainerDirectivesSpec() {
       var scr = 'scr' + 'ipt';
       return [
-        'HTML CONTAINER PROTOCOL DIRECTIVES & STRICT PATCH PRIORITY:',
-        '• MANDATE: ALWAYS DEFAULT TO SURGICAL METHOD PATCHES for modifying code or adding new methods.',
-        '  Full-file rewrites waste substantial time and tokens; only use full-file writes for BRAND NEW files',
-        '  or when rewriting >80% of an entire file.',
-        '',
-        '• STRICT PATH ANCHORING: Every data-file attribute MUST include the full path up',
-        '  to the workspace root (e.g. data-file="ProjectName/src/App.js", data-file="Luno/app/ClientApp.js",',
-        '  or data-file="Library/DomBasics.js"). Never write ambiguous bare relative paths like data-file="src/App.js".',
-        '',
-        '• 1. Surgical ES6 Class Method Patch (INSTANCE METHOD):',
-        '  <' + scr + ' data-file="ProjectName/path/to/file.js" data-method="ClassName.methodName" data-action="patch">',
-        '  methodName(args) {',
-        '    // Complete updated or new method code only...',
-        '  }',
+        'HTML CONTAINERS (ALL IN ONE ```html BLOCK, ANCHORED FROM WORKSPACE ROOT):',
+        '• Always anchor data-file from root: "ProjectName/path/file.js", "Luno/app/...", or "Library/...".',
+        '• Default to SURGICAL METHOD PATCHES (full-file writes only for brand-new files or >80% rewrites):',
+        '  <' + scr + ' data-file="Proj/file.js" data-method="Class.method" data-action="patch">',
+        '  static async method(args) { /* complete method body, no "// ..." omissions */ }',
         '  </' + scr + '>',
-        '',
-        '• 2. Static & Async Methods (Include static/async directly in signature):',
-        '  <' + scr + ' data-file="ProjectName/path/to/file.js" data-method="ClassName.staticMethod" data-action="patch">',
-        '  static async staticMethod(args) {',
-        '    // Complete static async method code...',
-        '  }',
+        '• Full new file: <' + scr + ' data-file="Proj/NewFile.js">...</' + scr + '> (also <style>, <template> for HTML/docs, <svg>).',
+        '• RUN ON SERVER (local Node.js recon/transforms; NEVER guess OS paths like ~/src vs ~/source or assume node_modules packages—always use env.rootDir [active project], env.webRootDir [parent workspace with all sibling projects + Luno/ + Library/], env.lunoRootDir, LunoServer.resolveProjectBaseDir("Proj"), env.input, and Node built-ins like fs/path/new Function):',
+        '  <' + scr + ' data-file="RUN: SERVER" data-action="run-server" data-outbox="on-data">',
+        '  const fs = require("fs"); return { root: env.rootDir };',
         '  </' + scr + '>',
-        '',
-        '• 3. Getters & Setters:',
-        '  <' + scr + ' data-file="ProjectName/path/to/file.js" data-method="ClassName.propName" data-action="patch">',
-        '  get propName() { return this._val; }',
-        '  </' + scr + '>',
-        '',
-        '• 4. Multiple Patches in One Response (Group all patches in the single html code fence):',
-        '  <' + scr + ' data-file="ProjectName/path/to/FileA.js" data-method="ClassA.methodOne" data-action="patch">',
-        '  methodOne() { ... }',
-        '  </' + scr + '>',
-        '  <' + scr + ' data-file="ProjectName/path/to/FileA.js" data-method="ClassA.methodTwo" data-action="patch">',
-        '  methodTwo() { ... }',
-        '  </' + scr + '>',
-        '',
-        '• 5. Full File Write / Replacement (ONLY FOR BRAND NEW FILES):',
-        '  <' + scr + ' data-file="ProjectName/path/to/NewFile.js">',
-        '  // Full file source code here...',
-        '  </' + scr + '>',
-        '',
-        '• 6. Privileged Server Script Execution (Runs in Node.js server process):',
-        '  <' + scr + ' data-file="RUN: SERVER" data-action="run-server">',
-        '  // Node.js code with fs, path, process, require, and LunoServer access...',
-        '  const fs = require("fs");',
-        '  return { success: true };',
-        '  </' + scr + '>',
-        '',
-        '• 7. Client Script Execution (Runs live in browser client process):',
-        '  <' + scr + ' data-file="RUN: CLIENT" data-action="run-client">',
-        '  // Browser JavaScript with window, document, DOM, and UITools access...',
-        '  return { status: "ready" };',
-        '  </' + scr + '>',
-        '',
-        '• Stylesheets (<' + 'style data-file="ProjectName/css/style.css">) and Templates (<' + 'template data-file="ProjectName/view.html">).'
+        '• RUN ON CLIENT (live browser execution; receives (UITools, ClientApp, luno) where luno.tp = Teleport DOM bridge, luno.server(code, input) chains into Node, luno.outbox(title, data) stages directly to Outbox, luno.fs = local/IndexedDB storage; optional data-outbox="always|on-data|on-error|never"):',
+        '  <' + scr + ' data-file="RUN: CLIENT" data-action="run-client">...</' + scr + '>'
       ].join('\n');
-  }
-  static getSyntaxSafetyRules() {
-    return [
-      'SYNTAX & PARSER SAFETY RULES:',
-      '1. SCRIPT TAG COLLISION: Inside JS strings, never write closing script tags together.',
-      '   Always concatenate or escape: "</" + "script>" or "<\\/script>".',
-      '2. CLEAN ES6 EXPORTS: All classes must export to globalThis and module.exports:',
-      '   globalThis.ClassName = ClassName;',
-      '   if (typeof module !== "undefined" && module.exports) module.exports = ClassName;',
-      '3. AVOID FRAGILE REGEX: Prefer deterministic string scanning (indexOf, slice) over',
-      '   complex regular expressions for parsing operations.'
-    ].join('\n');
-  }
+    }
 
+  static getSyntaxSafetyRules() {
+      return [
+        'SAFETY RULES:',
+        '1. Never write a literal closing script tag inside JS strings — split it: "</" + "script>".',
+        '2. Never place nested triple backticks inside the ```html response block (breaks AI Studio markdown rendering); write documentation files as clean HTML (<template data-file="...html">) rather than markdown with fenced code blocks.',
+        '3. Export ES6 classes to globalThis.ClassName and module.exports.',
+        '4. Keep responses concise; do reconnaissance via RUN: SERVER (using env.rootDir / env.webRootDir) or luno-request before editing unfamiliar code.'
+      ].join('\n');
+    }
   static getAiStudioSpecificRules() {
     return [
       'GOOGLE AI STUDIO & GEMINI STREAMING RULES:',
@@ -124,16 +80,8 @@ class LunoPromptInstructions {
   }
 
   static getClaudeSpecificRules() {
-      var scr = 'scr' + 'ipt';
-      return [
-        'ANTHROPIC CLAUDE SPECIFIC RULES:',
-        '• Always use surgical method patches (<' + scr + ' data-method="ClassName.methodName" data-action="patch">) for class edits.',
-        '• Do not output artifacts or multi-block commentary inside code blocks.',
-        '• Ensure all file updates are encapsulated in a single html code fence.',
-        '• Maintain complete method bodies inside surgical patch containers without ellipses (// ...).'
-      ].join('\n');
-    }
-
+    return '• No downloadable zip files, artifacts, or split code blocks — emit ONE ```html block directly in the reply.';
+  }
   static getChatGptSpecificRules() {
       return [
         'OPENAI CHATGPT SPECIFIC RULES:',
@@ -146,38 +94,20 @@ class LunoPromptInstructions {
 
   static assembleFullInstructions(flavorOverride) {
     var flavor = flavorOverride || LunoPromptInstructions.activeModelTarget || 'universal';
+    var extra = '';
+    if (flavor === 'claude') extra = LunoPromptInstructions.getClaudeSpecificRules();
+    else if (flavor === 'chatgpt') extra = LunoPromptInstructions.getChatGptSpecificRules();
 
-    var specificRules = '';
-    if (flavor === 'aistudio') {
-      specificRules = LunoPromptInstructions.getAiStudioSpecificRules();
-    } else if (flavor === 'claude') {
-      specificRules = LunoPromptInstructions.getClaudeSpecificRules();
-    } else if (flavor === 'chatgpt') {
-      specificRules = LunoPromptInstructions.getChatGptSpecificRules();
-    } else {
-      specificRules = [
-        LunoPromptInstructions.getAiStudioSpecificRules(),
-        '',
-        LunoPromptInstructions.getClaudeSpecificRules()
-      ].join('\n');
-    }
-
-    return [
+    var parts = [
       LunoPromptInstructions.getSystemPreamble(),
-      '',
       LunoPromptInstructions.getEnglishSandwichRule(),
-      '',
       LunoPromptInstructions.getSingleCodeBlockRule(),
-      '',
       LunoPromptInstructions.getContainerDirectivesSpec(),
-      '',
-      LunoPromptInstructions.getSyntaxSafetyRules(),
-      '',
-      specificRules,
-      '================================================================================\n'
-    ].join('\n');
+      LunoPromptInstructions.getSyntaxSafetyRules()
+    ];
+    if (extra) parts.push(extra);
+    return parts.join('\n\n') + '\n';
   }
-
   static mountUI(container) {
     if (!container) return;
     container.innerHTML = '';

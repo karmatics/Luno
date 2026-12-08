@@ -3,19 +3,26 @@ class OutboxWidgetRenderer {
 
   static renderQueueItemRow(item) {
     if (!item || typeof item !== 'object') return null;
+    var isFromLlm = Boolean(item.type === 'llm-request' || (item.meta && item.meta.fromLlm));
+    var isUnreadLlm = isFromLlm && (!item.meta || item.meta.unread !== false);
     var isHigh = item.priority === 'high';
     var targetQueue = typeof OutboxQueue !== 'undefined' ? OutboxQueue : null;
     var isExpanded = targetQueue && targetQueue.activeExpandedId === item.id;
     var rawPayload = String(item.payload || '');
 
     var itemWrapper = document.createElement('div');
-    itemWrapper.className = 'outbox-item-row';
-    itemWrapper.style.cssText = 'display:flex; flex-direction:column; border-radius:6px; background:' + (isHigh ? '#2a0826' : '#0d1117') + '; border:1px solid ' + (isExpanded ? '#00f2fe' : (isHigh ? '#ff007f' : '#21262d')) + '; overflow:hidden; transition:border-color 0.15s ease;';
+    itemWrapper.className = 'outbox-item-row' + (isUnreadLlm ? ' luno-llm-flash-item' : '');
+    var bgCol = isFromLlm ? '#0d1520' : (isHigh ? '#2a0826' : '#0d1117');
+    var borderCol = isFromLlm ? '#38bdf8' : (isExpanded ? '#00f2fe' : (isHigh ? '#ff007f' : '#21262d'));
+    itemWrapper.style.cssText = 'display:flex; flex-direction:column; border-radius:6px; background:' + bgCol + '; border:1px solid ' + borderCol + '; overflow:hidden; transition:border-color 0.15s ease;';
 
     var row = document.createElement('div');
     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:0.45rem 0.65rem; font-size:0.75rem; font-family:monospace; cursor:pointer;';
     row.onclick = function() {
       if (targetQueue) {
+        if (isUnreadLlm && targetQueue.markLlmItemsRead) {
+          targetQueue.markLlmItemsRead(item.id);
+        }
         targetQueue.activeExpandedId = isExpanded ? null : item.id;
         if (typeof targetQueue.renderWidget === 'function') {
           targetQueue.renderWidget();
@@ -25,10 +32,14 @@ class OutboxWidgetRenderer {
 
     var containerMatches = (rawPayload.match(/<(script|style|template|svg)\b/gi) || []).length;
     var fileCountLabel = (item.files && item.files.length) ? item.files.length : (containerMatches || 1);
+    var titleColor = isFromLlm ? '#7dd3fc' : (isHigh ? '#ff66cc' : '#a371f7');
+    var llmBadge = isFromLlm
+      ? ' <span style="font-size:0.64rem; color:#7dd3fc; background:#111c2d; border:1px solid #38bdf855; padding:0.05rem 0.35rem; border-radius:4px; margin-left:0.25rem; font-weight:normal;">' + (isUnreadLlm ? 'LLM added' : 'LLM') + '</span>'
+      : '';
 
     var info = document.createElement('div');
     info.style.cssText = 'flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:0.5rem;';
-    info.innerHTML = '<div style="font-weight:bold; color:' + (isHigh ? '#ff66cc' : '#a371f7') + ';">' + (isExpanded ? '▼ ' : '▶ ') + (item.title || 'Outbox Item') + ' <span style="color:#8b949e; font-weight:normal; font-size:0.7rem;">(' + (item.timestamp || '') + ')</span></div>' +
+    info.innerHTML = '<div style="font-weight:bold; color:' + titleColor + ';">' + (isExpanded ? '▼ ' : '▶ ') + (item.title || 'Outbox Item') + llmBadge + ' <span style="color:#8b949e; font-weight:normal; font-size:0.7rem;">(' + (item.timestamp || '') + ')</span></div>' +
       '<div style="color:#7ee787; font-size:0.7rem;">' + fileCountLabel + ' item(s) • ~' + (item.lines || 1) + ' lines (~' + (item.estTokens || 500) + ' tokens)</div>';
 
     var actions = document.createElement('div');
@@ -191,7 +202,7 @@ class OutboxWidgetRenderer {
 
       var btnCopySingle = document.createElement('button');
       btnCopySingle.style.cssText = 'padding:0.25rem 0.6rem; background:#271052; color:#d2a8ff; border:1px solid #8257e5; border-radius:4px; font-size:0.7rem; font-weight:bold; cursor:pointer; font-family:monospace;';
-      btnCopySingle.textContent = '📋 Copy Single Item';
+      btnCopySingle.textContent = '📋 Copy Item';
       btnCopySingle.onclick = function(e) {
         e.stopPropagation();
         if (targetQueue && targetQueue.copyPackageToClipboard) {
@@ -221,10 +232,16 @@ class OutboxWidgetRenderer {
     }
 
     try {
+      OutboxWidgetRenderer.ensureFlashStyles();
       container.innerHTML = '';
       var targetQueue = typeof OutboxQueue !== 'undefined' ? OutboxQueue : null;
       var queue = (targetQueue && targetQueue.queue) || [];
       var itemCount = queue.length;
+
+      var unreadLlmItems = queue.filter(function(it) {
+        return it && (it.type === 'llm-request' || (it.meta && it.meta.fromLlm)) && (!it.meta || it.meta.unread !== false);
+      });
+      var hasUnreadLlm = unreadLlmItems.length > 0;
 
       var actionRow = document.createElement('div');
       actionRow.style.cssText = 'display:flex; gap:0.4rem; margin-bottom:0.6rem; flex-wrap:wrap; width:100%;';
@@ -257,11 +274,15 @@ class OutboxWidgetRenderer {
 
       actionRow.appendChild(bundleBtn);
       actionRow.appendChild(writePromptBtn);
+      container.appendChild(actionRow);
 
       var mainCopyBtn = document.createElement('button');
       mainCopyBtn.id = 'btn-main-copy-outbox';
-      mainCopyBtn.style.cssText = 'width:100%; padding:0.75rem; font-weight:bold; border-radius:8px; font-size:0.9rem; cursor:pointer; font-family:monospace; margin-bottom:0.5rem; background:' + (itemCount > 0 ? 'var(--accent-secondary, #8257e5)' : 'var(--bg-secondary, #21262d)') + '; color:' + (itemCount > 0 ? '#fff' : 'var(--text-secondary, #8b949e)') + '; border:1px solid ' + (itemCount > 0 ? 'var(--accent-secondary, #8257e5)' : 'var(--border-color, #30363d)') + '; box-shadow:' + (itemCount > 0 ? '0 4px 12px rgba(130,87,229,0.35)' : 'none') + ';';
-      mainCopyBtn.textContent = itemCount > 0 ? ('📋 Copy Outbox Package (' + itemCount + ' item' + (itemCount === 1 ? '' : 's') + ')') : '📋 Copy Outbox (Empty)';
+      if (hasUnreadLlm) mainCopyBtn.className = 'luno-copy-reminder-pulse';
+      mainCopyBtn.style.cssText = 'width:100%; padding:0.75rem; font-weight:bold; border-radius:8px; font-size:0.9rem; cursor:pointer; font-family:monospace; margin-bottom:0.45rem; background:' + (itemCount > 0 ? 'var(--accent-secondary, #8257e5)' : 'var(--bg-secondary, #21262d)') + '; color:' + (itemCount > 0 ? '#fff' : 'var(--text-secondary, #8b949e)') + '; border:1px solid ' + (hasUnreadLlm ? '#38bdf8' : (itemCount > 0 ? 'var(--accent-secondary, #8257e5)' : 'var(--border-color, #30363d)')) + '; box-shadow:' + (itemCount > 0 ? '0 4px 12px rgba(130,87,229,0.35)' : 'none') + ';';
+      mainCopyBtn.textContent = itemCount > 0
+        ? ('📋 Copy to Clipboard (' + itemCount + ' item' + (itemCount === 1 ? '' : 's') + ')')
+        : '📋 Copy to Clipboard (Empty)';
       mainCopyBtn.onclick = function(e) {
         if (typeof LunoAnimationEngine !== 'undefined') {
           var outboxCard = document.querySelector('.outbox-card');
@@ -279,12 +300,51 @@ class OutboxWidgetRenderer {
         }
       };
 
-      container.appendChild(actionRow);
       container.appendChild(mainCopyBtn);
+
+      if (hasUnreadLlm) {
+        var reqTotal = unreadLlmItems.reduce(function(sum, it) {
+          return sum + ((it.meta && it.meta.requestCount) || (it.files && it.files.length) || 1);
+        }, 0);
+        var quietNote = document.createElement('div');
+        quietNote.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:0.4rem; font-size:0.7rem; color:#7dd3fc; background:#0d1520; border:1px solid #38bdf844; border-radius:6px; padding:0.28rem 0.55rem; margin-bottom:0.45rem; font-family:monospace;';
+        var qTxt = document.createElement('span');
+        qTxt.textContent = '🤖 LLM added ' + reqTotal + ' requested item(s) below — copy to clipboard when ready.';
+        var qAck = document.createElement('button');
+        qAck.style.cssText = 'background:none; border:none; color:#8b949e; cursor:pointer; font-size:0.72rem; padding:0 0.2rem;';
+        qAck.textContent = '×';
+        qAck.title = 'Stop subtle highlight';
+        qAck.onclick = function(e) {
+          e.stopPropagation();
+          if (targetQueue && targetQueue.markLlmItemsRead) targetQueue.markLlmItemsRead(null);
+        };
+        quietNote.appendChild(qTxt);
+        quietNote.appendChild(qAck);
+        container.appendChild(quietNote);
+      }
+
+      if (targetQueue && targetQueue._lastBundleNotice && targetQueue._lastBundleNotice.text) {
+        var subtleNote = document.createElement('div');
+        subtleNote.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:0.4rem; font-size:0.68rem; color:#8b949e; background:rgba(255,255,255,0.03); border:1px solid #21262d; border-radius:6px; padding:0.28rem 0.55rem; margin-bottom:0.45rem; font-family:monospace;';
+        var noteTxt = document.createElement('span');
+        noteTxt.textContent = '🛡️ ' + targetQueue._lastBundleNotice.text;
+        var noteClose = document.createElement('button');
+        noteClose.style.cssText = 'background:none; border:none; color:#6e7681; cursor:pointer; font-size:0.7rem; padding:0 0.15rem;';
+        noteClose.textContent = '×';
+        noteClose.title = 'Dismiss notice';
+        noteClose.onclick = function(e) {
+          e.stopPropagation();
+          targetQueue._lastBundleNotice = null;
+          OutboxWidgetRenderer.renderWidget(targetId);
+        };
+        subtleNote.appendChild(noteTxt);
+        subtleNote.appendChild(noteClose);
+        container.appendChild(subtleNote);
+      }
 
       if (itemCount > 0) {
         var listContainer = document.createElement('div');
-        listContainer.style.cssText = 'display:flex; flex-direction:column; gap:0.35rem; margin-top:0.5rem; width:100%;';
+        listContainer.style.cssText = 'display:flex; flex-direction:column; gap:0.35rem; margin-top:0.4rem; width:100%;';
         queue.forEach(function(item) {
           if (item) {
             var row = OutboxWidgetRenderer.renderQueueItemRow(item);
@@ -298,6 +358,27 @@ class OutboxWidgetRenderer {
         '<strong>Outbox Widget Exception:</strong><br>' + (err.stack || err.message || String(err)) +
         '</div>';
     }
+  }
+  static ensureFlashStyles() {
+    if (typeof document === 'undefined') return;
+    var st = document.getElementById('luno-outbox-llm-flash-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'luno-outbox-llm-flash-style';
+      document.head.appendChild(st);
+    }
+    st.textContent = [
+      '@keyframes lunoLlmItemFlash {',
+      '  0%, 100% { border-color: #30363d; box-shadow: none; }',
+      '  50% { border-color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.35); }',
+      '}',
+      '@keyframes lunoCopyReminderPulse {',
+      '  0%, 100% { border-color: #8257e5; box-shadow: 0 2px 8px rgba(130, 87, 229, 0.25); }',
+      '  50% { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }',
+      '}',
+      '.luno-llm-flash-item { animation: lunoLlmItemFlash 2s ease-in-out infinite !important; }',
+      '.luno-copy-reminder-pulse { animation: lunoCopyReminderPulse 2s ease-in-out infinite !important; }'
+    ].join('\n');
   }
 }
 

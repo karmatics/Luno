@@ -38,181 +38,249 @@ class LunoPayloadParser {
   }
 
   static parse(text) {
-        if (!text || typeof text !== 'string') {
-          return { files: [], serverScript: '', clientScript: '', peerServerScripts: [], requests: [], debugLogs: ['Input text is empty'] };
+      if (!text || typeof text !== 'string') {
+        return { files: [], serverScript: '', clientScript: '', serverOutbox: '', clientOutbox: '', peerServerScripts: [], requests: [], debugLogs: ['Input text is empty'] };
+      }
+
+      var cleaned = LunoPayloadParser.stripMarkdownFences(text);
+
+      var files = [];
+      var serverScript = '';
+      var clientScript = '';
+      var serverOutbox = '';
+      var clientOutbox = '';
+      var peerServerScripts = [];
+      var requests = [];
+      var debugLogs = [];
+      var pos = 0;
+      var len = cleaned.length;
+
+      var SCRIPT_WORD = 'scr' + 'ipt';
+      var STYLE_WORD = 'sty' + 'le';
+      var TEMPLATE_WORD = 'temp' + 'late';
+      var SVG_WORD = 'sv' + 'g';
+
+      while (pos < len) {
+        var openIdx = cleaned.indexOf('<', pos);
+        if (openIdx === -1) break;
+
+        var isClose = cleaned.substring(openIdx, openIdx + 2) === '</';
+        if (isClose) {
+          pos = openIdx + 2;
+          continue;
         }
 
-        var cleaned = LunoPayloadParser.stripMarkdownFences(text);
+        var tickCheck = LunoPayloadParser._isInsideInlineBacktick(cleaned, openIdx);
+        if (tickCheck.inside) {
+          pos = tickCheck.closeEnd;
+          continue;
+        }
 
-        var files = [];
-        var serverScript = '';
-        var clientScript = '';
-        var peerServerScripts = [];
-        var requests = [];
-        var debugLogs = [];
-        var pos = 0;
-        var len = cleaned.length;
+        var tagWord = null;
+        var rest = cleaned.substring(openIdx + 1);
 
-        var SCRIPT_WORD = 'scr' + 'ipt';
-        var STYLE_WORD = 'sty' + 'le';
-        var TEMPLATE_WORD = 'temp' + 'late';
-        var SVG_WORD = 'sv' + 'g';
+        if (rest.indexOf(SCRIPT_WORD) === 0) tagWord = SCRIPT_WORD;
+        else if (rest.indexOf(STYLE_WORD) === 0) tagWord = STYLE_WORD;
+        else if (rest.indexOf(TEMPLATE_WORD) === 0) tagWord = TEMPLATE_WORD;
+        else if (rest.indexOf(SVG_WORD) === 0) tagWord = SVG_WORD;
 
-        while (pos < len) {
-          var openIdx = cleaned.indexOf('<', pos);
-          if (openIdx === -1) break;
+        if (!tagWord) {
+          pos = openIdx + 1;
+          continue;
+        }
 
-          var isClose = cleaned.substring(openIdx, openIdx + 2) === '</';
-          if (isClose) {
-            pos = openIdx + 2;
-            continue;
-          }
+        var nextChar = cleaned.charAt(openIdx + 1 + tagWord.length);
+        if (nextChar && nextChar !== ' ' && nextChar !== '\t' && nextChar !== '\n' && nextChar !== '\r' && nextChar !== '>') {
+          pos = openIdx + 1;
+          continue;
+        }
 
-          var tickCheck = LunoPayloadParser._isInsideInlineBacktick(cleaned, openIdx);
-          if (tickCheck.inside) {
-            pos = tickCheck.closeEnd;
-            continue;
-          }
+        var headerEndIdx = LunoPayloadParser._findHeaderEnd(cleaned, openIdx + 1 + tagWord.length);
+        if (headerEndIdx === -1) break;
 
-          var tagWord = null;
-          var rest = cleaned.substring(openIdx + 1);
+        var headerStr = cleaned.substring(openIdx + 1 + tagWord.length, headerEndIdx);
 
-          if (rest.indexOf(SCRIPT_WORD) === 0) tagWord = SCRIPT_WORD;
-          else if (rest.indexOf(STYLE_WORD) === 0) tagWord = STYLE_WORD;
-          else if (rest.indexOf(TEMPLATE_WORD) === 0) tagWord = TEMPLATE_WORD;
-          else if (rest.indexOf(SVG_WORD) === 0) tagWord = SVG_WORD;
+        if (!LunoPayloadParser._isContainerHeader(headerStr)) {
+          pos = openIdx + 1;
+          continue;
+        }
 
-          if (!tagWord) {
-            pos = openIdx + 1;
-            continue;
-          }
+        var closeInfo = LunoPayloadParser._findClosingTag(cleaned, headerEndIdx, tagWord);
+        if (!closeInfo) {
+          pos = headerEndIdx + 1;
+          continue;
+        }
 
-          var nextChar = cleaned.charAt(openIdx + 1 + tagWord.length);
-          if (nextChar && nextChar !== ' ' && nextChar !== '\t' && nextChar !== '\n' && nextChar !== '\r' && nextChar !== '>') {
-            pos = openIdx + 1;
-            continue;
-          }
+        var closeSearchIdx = closeInfo.closeSearchIdx;
+        var closeEndIdx = closeInfo.closeEndIdx;
+        var closeTag = '</' + tagWord;
+        var isScript = (tagWord === SCRIPT_WORD);
 
-          var headerEndIdx = LunoPayloadParser._findHeaderEnd(cleaned, openIdx + 1 + tagWord.length);
-          if (headerEndIdx === -1) break;
+        var innerContent = cleaned.substring(headerEndIdx + 1, closeSearchIdx).trim();
+        var rawFilePath = LunoPayloadParser.getAttrValue(headerStr, 'data-file');
+        var filePath = rawFilePath ? rawFilePath.replace(/\\/g, '/').replace(/^\/+/, '').trim() : '';
+        var methodSpec = LunoPayloadParser.getAttrValue(headerStr, 'data-method') || LunoPayloadParser.getAttrValue(headerStr, 'data-block');
+        var action = (LunoPayloadParser.getAttrValue(headerStr, 'data-action') || 'write').toLowerCase();
+        var outboxAttr = (LunoPayloadParser.getAttrValue(headerStr, 'data-outbox') || '').toLowerCase().trim();
+        var typeAttr = LunoPayloadParser.getAttrValue(headerStr, 'type').toLowerCase();
+        var hostAttr = LunoPayloadParser.getAttrValue(headerStr, 'data-host').trim();
+        var kindAttr = (LunoPayloadParser.getAttrValue(headerStr, 'data-kind') || '').toUpperCase().trim();
+        var linesAttr = (LunoPayloadParser.getAttrValue(headerStr, 'data-lines') || '').trim();
+        var excludeAttr = (LunoPayloadParser.getAttrValue(headerStr, 'data-exclude') || '').trim();
+        var classAttr = (LunoPayloadParser.getAttrValue(headerStr, 'data-class') || '').trim();
 
-          var headerStr = cleaned.substring(openIdx + 1 + tagWord.length, headerEndIdx);
+        var isJsScript = isScript && typeAttr !== 'application/json' && typeAttr !== 'text/plain' && typeAttr !== 'application/luno-request' && action !== 'request';
 
-          if (!LunoPayloadParser._isContainerHeader(headerStr)) {
-            pos = openIdx + 1;
-            continue;
-          }
-
-          var closeInfo = LunoPayloadParser._findClosingTag(cleaned, headerEndIdx, tagWord);
-          if (!closeInfo) {
+        if (!isJsScript) {
+          var innerFenceThenContainer = /\r?\n[ \t]*(?:`{2,}|~{2,})[^\n]*\r?\n[\s\S]*?<(?:script|style|template|svg)\b[^>]*\b(?:data-file|data-action|type)\s*=/i.test(innerContent);
+          if (innerFenceThenContainer) {
             pos = headerEndIdx + 1;
             continue;
           }
+        }
 
-          var closeSearchIdx = closeInfo.closeSearchIdx;
-          var closeEndIdx = closeInfo.closeEndIdx;
-          var closeTag = '</' + tagWord;
-          var isScript = (tagWord === SCRIPT_WORD);
+        if (isJsScript && innerContent) {
+          var validateJs = function(code, isMethod) {
+            var acornObj = (typeof window !== 'undefined' && window.acorn) || (typeof globalThis !== 'undefined' && globalThis.acorn);
+            if (!acornObj && typeof require !== 'undefined') {
+              try { acornObj = require('acorn'); } catch (e) {}
+            }
+            if (!acornObj || typeof acornObj.parse !== 'function') return true;
 
-          var innerContent = cleaned.substring(headerEndIdx + 1, closeSearchIdx).trim();
-          var rawFilePath = LunoPayloadParser.getAttrValue(headerStr, 'data-file');
-          var filePath = rawFilePath ? rawFilePath.replace(/\\/g, '/').replace(/^\/+/, '').trim() : '';
-          var methodSpec = LunoPayloadParser.getAttrValue(headerStr, 'data-method') || LunoPayloadParser.getAttrValue(headerStr, 'data-block');
-          var action = (LunoPayloadParser.getAttrValue(headerStr, 'data-action') || 'write').toLowerCase();
-          var typeAttr = LunoPayloadParser.getAttrValue(headerStr, 'type').toLowerCase();
-          var hostAttr = LunoPayloadParser.getAttrValue(headerStr, 'data-host').trim();
+            var testCode = isMethod ? ('class __ValidationWrapper__ {\n' + code + '\n}') : code;
+            var opts = { ecmaVersion: 'latest', sourceType: 'module', allowReturnOutsideFunction: true, allowImportExportEverywhere: true };
+            try {
+              acornObj.parse(testCode, opts);
+              return true;
+            } catch (e) {
+              try {
+                opts.sourceType = 'script';
+                acornObj.parse(testCode, opts);
+                return true;
+              } catch (e2) {
+                return false;
+              }
+            }
+          };
 
-          var isJsScript = isScript && typeAttr !== 'application/json' && typeAttr !== 'text/plain' && typeAttr !== 'application/luno-request' && action !== 'request';
+          var isMethodPatch = Boolean(methodSpec || action === 'patch');
+          var isValid = validateJs(innerContent, isMethodPatch);
 
-          if (!isJsScript) {
-            var innerFenceThenContainer = /\r?\n[ \t]*(?:`{2,}|~{2,})[^\n]*\r?\n[\s\S]*?<(?:script|style|template|svg)\b[^>]*\b(?:data-file|data-action|type)\s*=/i.test(innerContent);
-            if (innerFenceThenContainer) {
+          if (!isValid) {
+            var hasInnerContainer = /<(?:script|style|template|svg)\b[^>]*\b(?:data-file|data-action|type)\s*=/i.test(innerContent);
+            if (hasInnerContainer) {
               pos = headerEndIdx + 1;
               continue;
             }
-          }
 
-          if (isJsScript && innerContent) {
-            var validateJs = function(code, isMethod) {
-              var acornObj = (typeof window !== 'undefined' && window.acorn) || (typeof globalThis !== 'undefined' && globalThis.acorn);
-              if (!acornObj && typeof require !== 'undefined') {
-                try { acornObj = require('acorn'); } catch (e) {}
-              }
-              if (!acornObj || typeof acornObj.parse !== 'function') return true;
-
-              var testCode = isMethod ? ('class __ValidationWrapper__ {\n' + code + '\n}') : code;
-              var opts = { ecmaVersion: 'latest', sourceType: 'module', allowReturnOutsideFunction: true, allowImportExportEverywhere: true };
-              try {
-                acornObj.parse(testCode, opts);
-                return true;
-              } catch (e) {
-                try {
-                  opts.sourceType = 'script';
-                  acornObj.parse(testCode, opts);
-                  return true;
-                } catch (e2) {
-                  return false;
+            var nextCloseIdx = cleaned.indexOf(closeTag, closeEndIdx + 1);
+            while (!isValid && nextCloseIdx !== -1) {
+              var afterNext = nextCloseIdx + closeTag.length;
+              while (afterNext < len && (cleaned.charAt(afterNext) === ' ' || cleaned.charAt(afterNext) === '\t' || cleaned.charAt(afterNext) === '\r' || cleaned.charAt(afterNext) === '\n')) afterNext++;
+              if (afterNext < len && cleaned.charAt(afterNext) === '>') {
+                var candidateContent = cleaned.substring(headerEndIdx + 1, nextCloseIdx).trim();
+                if (validateJs(candidateContent, isMethodPatch)) {
+                  innerContent = candidateContent;
+                  closeSearchIdx = nextCloseIdx;
+                  closeEndIdx = afterNext;
+                  isValid = true;
+                  var warnMsg = 'Recovered boundary for <' + SCRIPT_WORD + ' data-file="' + filePath + '"> by advancing to boundary offset ' + nextCloseIdx;
+                  debugLogs.push(warnMsg);
+                  if (typeof LunoPlaybackLogger !== 'undefined' && typeof LunoPlaybackLogger.warn === 'function') {
+                    LunoPlaybackLogger.warn('Parser Boundary Recovery', warnMsg);
+                  }
+                  break;
                 }
               }
-            };
-
-            var isMethodPatch = Boolean(methodSpec || action === 'patch');
-            var isValid = validateJs(innerContent, isMethodPatch);
+              nextCloseIdx = cleaned.indexOf(closeTag, nextCloseIdx + closeTag.length);
+            }
 
             if (!isValid) {
-              var hasInnerContainer = /<(?:script|style|template|svg)\b[^>]*\b(?:data-file|data-action|type)\s*=/i.test(innerContent);
-              if (hasInnerContainer) {
-                pos = headerEndIdx + 1;
-                continue;
-              }
-
-              var nextCloseIdx = cleaned.indexOf(closeTag, closeEndIdx + 1);
-              while (!isValid && nextCloseIdx !== -1) {
-                var afterNext = nextCloseIdx + closeTag.length;
-                while (afterNext < len && (cleaned.charAt(afterNext) === ' ' || cleaned.charAt(afterNext) === '\t' || cleaned.charAt(afterNext) === '\r' || cleaned.charAt(afterNext) === '\n')) afterNext++;
-                if (afterNext < len && cleaned.charAt(afterNext) === '>') {
-                  var candidateContent = cleaned.substring(headerEndIdx + 1, nextCloseIdx).trim();
-                  if (validateJs(candidateContent, isMethodPatch)) {
-                    innerContent = candidateContent;
-                    closeSearchIdx = nextCloseIdx;
-                    closeEndIdx = afterNext;
-                    isValid = true;
-                    var warnMsg = 'Recovered boundary for <' + SCRIPT_WORD + ' data-file="' + filePath + '"> by advancing to boundary offset ' + nextCloseIdx;
-                    debugLogs.push(warnMsg);
-                    if (typeof LunoPlaybackLogger !== 'undefined' && typeof LunoPlaybackLogger.warn === 'function') {
-                      LunoPlaybackLogger.warn('Parser Boundary Recovery', warnMsg);
-                    }
-                    break;
-                  }
-                }
-                nextCloseIdx = cleaned.indexOf(closeTag, nextCloseIdx + closeTag.length);
-              }
-
-              if (!isValid) {
-                debugLogs.push('Script container for "' + (filePath || 'anonymous') + '" generated AST syntax warnings during boundary scan');
-              }
+              debugLogs.push('Script container for "' + (filePath || 'anonymous') + '" generated AST syntax warnings during boundary scan');
             }
           }
-
-          if (typeAttr === 'application/luno-request' || action === 'request') {
-            requests.push({ tagName: tagWord, filePath: filePath, methodSpec: methodSpec, content: innerContent });
-          } else if (action === 'run-server' || filePath === 'RUN: SERVER') {
-            if (hostAttr && hostAttr.toLowerCase() !== 'local' && hostAttr.toLowerCase() !== 'self') {
-              peerServerScripts.push({ host: hostAttr, code: innerContent });
-            } else {
-              serverScript += (serverScript ? '\n\n' : '') + innerContent;
-            }
-          } else if (action === 'run-client' || filePath === 'RUN: CLIENT') {
-            clientScript += (clientScript ? '\n\n' : '') + innerContent;
-          } else if (filePath && filePath !== '...') {
-            files.push({ tagName: tagWord, filePath: filePath, methodSpec: methodSpec, action: action, host: hostAttr || '', content: innerContent });
-          }
-
-          pos = closeEndIdx + 1;
         }
 
-        return { files: files, serverScript: serverScript, clientScript: clientScript, peerServerScripts: peerServerScripts, requests: requests, debugLogs: debugLogs };
+        if (typeAttr === 'application/luno-request' || action === 'request') {
+          var resolvedKind = kindAttr || (methodSpec ? 'METHOD' : (linesAttr ? 'LINES' : 'FILE'));
+          var startLine = null;
+          var endLine = null;
+          if (linesAttr) {
+            var lm = linesAttr.match(/L?(\d+)\s*[-:]\s*L?(\d+)/i);
+            if (lm) {
+              startLine = parseInt(lm[1], 10);
+              endLine = parseInt(lm[2], 10);
+            }
+          }
+
+          if (!filePath && innerContent && (innerContent.startsWith('[') || innerContent.startsWith('{'))) {
+            try {
+              var parsedReq = JSON.parse(innerContent);
+              var list = Array.isArray(parsedReq) ? parsedReq : [parsedReq];
+              list.forEach(function(item) {
+                if (typeof item === 'string') {
+                  requests.push({ tagName: tagWord, kind: 'FILE', filePath: item.replace(/\\/g, '/').replace(/^\/+/, '').trim() });
+                } else if (item && (item.filePath || item.file || item.path)) {
+                  requests.push({
+                    tagName: tagWord,
+                    kind: String(item.kind || (item.method || item.targetSpec ? 'METHOD' : (item.lines ? 'LINES' : 'FILE'))).toUpperCase(),
+                    filePath: String(item.filePath || item.file || item.path).replace(/\\/g, '/').replace(/^\/+/, '').trim(),
+                    methodSpec: item.methodSpec || item.targetSpec || item.method || '',
+                    targetSpec: item.targetSpec || item.methodSpec || item.method || '',
+                    targetClass: item.targetClass || item.className || '',
+                    exclude: item.exclude || '',
+                    lines: item.lines || '',
+                    startLine: item.startLine || null,
+                    endLine: item.endLine || null
+                  });
+                }
+              });
+            } catch (jsonErr) {
+              requests.push({ tagName: tagWord, kind: resolvedKind, filePath: filePath, methodSpec: methodSpec, targetSpec: methodSpec, targetClass: classAttr, exclude: excludeAttr, lines: linesAttr, startLine: startLine, endLine: endLine, content: innerContent });
+            }
+          } else {
+            requests.push({
+              tagName: tagWord,
+              kind: resolvedKind,
+              filePath: filePath,
+              methodSpec: methodSpec,
+              targetSpec: methodSpec,
+              targetClass: classAttr,
+              exclude: excludeAttr,
+              lines: linesAttr,
+              startLine: startLine,
+              endLine: endLine,
+              content: innerContent
+            });
+          }
+        } else if (action === 'run-server' || filePath === 'RUN: SERVER') {
+          if (hostAttr && hostAttr.toLowerCase() !== 'local' && hostAttr.toLowerCase() !== 'self') {
+            peerServerScripts.push({ host: hostAttr, code: innerContent, outbox: outboxAttr });
+          } else {
+            serverScript += (serverScript ? '\n\n' : '') + innerContent;
+            if (outboxAttr) serverOutbox = outboxAttr;
+          }
+        } else if (action === 'run-client' || filePath === 'RUN: CLIENT') {
+          clientScript += (clientScript ? '\n\n' : '') + innerContent;
+          if (outboxAttr) clientOutbox = outboxAttr;
+        } else if (filePath && filePath !== '...') {
+          files.push({ tagName: tagWord, filePath: filePath, methodSpec: methodSpec, action: action, host: hostAttr || '', content: innerContent });
+        }
+
+        pos = closeEndIdx + 1;
       }
+
+      return {
+        files: files,
+        serverScript: serverScript,
+        clientScript: clientScript,
+        serverOutbox: serverOutbox,
+        clientOutbox: clientOutbox,
+        peerServerScripts: peerServerScripts,
+        requests: requests,
+        debugLogs: debugLogs
+      };
+    }
   static parsePatchLog(patchLogHtml) {
     return LunoPayloadParser.parse(patchLogHtml);
   }

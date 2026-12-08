@@ -1,0 +1,123 @@
+<article class="tp-doc">
+  <h1>🚀 Luno Teleport — Wrap-Up Dossier, Meta-Powers &amp; Next-Thread Handoff</h1>
+  <p class="tp-lead">
+    <strong>Note to the Next LLM:</strong> You are stepping into one of the coolest meta-tooling systems in Luno Workspace.
+    <strong>Luno Teleport</strong> turns Luno into a live cross-site DOM explorer, scriptable scraper, and UI-injection cockpit
+    that bridges into external websites (starting with <strong>Quora</strong> and <strong>Google AI Studio</strong>) via
+    <code>postMessage</code>—fluidly via draggable bookmarklets today, and seamlessly inside a Chrome Extension tomorrow.
+  </p>
+
+  <h2>1. The Philosophy &amp; Meta-Power Flywheel</h2>
+  <ul>
+    <li><strong>Why This Is Magical:</strong> Adding rich features to someone else's web app (dictation, drawing/image markup tools, code-block collapsers, archive trackers) is nearly blind unless you truly understand their live DOM. Luno Teleport gives you <em>live DevTools-like eyes and hands</em> driven programmatically by Luno client scripts—turning DOM exploration into a fast, repeatable, shareable party trick (and YouTube-worthy workflow!).</li>
+    <li><strong>Client-Driven Back-and-Forth (Not Slow LLM Ping-Pong):</strong> You don't ask the user to paste 20 screenshots. You write a single concise <code>RUN: CLIENT</code> script that loops against the remote tab via <code>luno.tp</code>, optionally hands scraped data to local Node via <code>luno.server(code, input)</code>, and stages one crisp digest straight into Outbox via <code>luno.outbox(title, data)</code>.</li>
+    <li><strong>Fluid Bookmarklets + Chrome Extension Synergy:</strong>
+      <ul>
+        <li><em>Bookmarklets</em> let us iterate at lightspeed—tweak a command or drop a new extension pack (<code>🌙+ Quora</code>, <code>🌙+ AI Studio</code>) without reinstalling anything.</li>
+        <li><em>Chrome Extension</em> (unpacked in dev, shippable to Quora users later) runs the <strong>exact same Agent &amp; DOM DSL</strong> behind a tiny transport swap—bypassing strict COOP/CSP restrictions AND embedding meta-recon powers right inside the extension to help build the next user feature!</li>
+      </ul>
+    </li>
+    <li><strong>Transparent, Non-Evil, DOM-Only:</strong> We never hack private site JS internals or bypass auth—we only inspect and augment standard DOM elements inside the user's own authenticated browser session, just like Browser DevTools.</li>
+    <li><strong>Toolbar Hygiene Rule:</strong> NEVER name a bookmarklet link "Drag me to toolbar" (it lives forever on the bookmarks bar with a goofy name). Always give bookmarklets clean names like <code>🌙 Luno Link</code>, <code>🌙+ Page Kit</code>, <code>🌙+ Quora</code>, <code>🌙+ AI Studio</code>, and explain dragging in prose beside them.</li>
+  </ul>
+
+  <h2>2. Exact Current State (Verified Working on Disk)</h2>
+  <table>
+    <thead>
+      <tr><th>Component</th><th>Path</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Remote Agent + CSP-Safe DOM DSL + Bookmarklet Compiler</td><td><code>Luno/teleport/LunoTeleportAgentSrc.js</code></td><td>✅ Built &amp; syntax-verified (<code>new Function</code> OK; ~32 KB JS / 48 KB href — candidate to slim to ~12–15 KB).</td></tr>
+      <tr><td>Multi-Tab Host + Sliver <code>BroadcastChannel</code> Relay</td><td><code>Luno/teleport/LunoTeleportHost.js</code></td><td>✅ Built &amp; wired into <code>ClientApp.init()</code> (handles direct window + <code>?tp_relay=1</code> sliver handoff).</td></tr>
+      <tr><td>Interactive Teleport Hub &amp; Draggable Bookmarklets</td><td><code>Luno/docs/LunoTeleportDocsTab.js</code></td><td>✅ Built — renders <code>🌙 Luno Link</code>, <code>🌙+ Page Kit</code>, live sessions list, events log, and DSL console.</td></tr>
+      <tr><td>Unified Living Docs inside Luno (<code>DocumentReader</code>)</td><td><code>Luno/docs/LunoDocChapters.js</code> &amp; <code>Luno/docs/LunoDocs.js</code></td><td>✅ Built &amp; verified (6 chapters, lazy-loads <code>DocumentReader</code>/<code>SidePanel</code>/<code>Aardvark</code>/Comments on demand, cleans up on tab switch in <code>LunoSpaDock.js</code>).</td></tr>
+      <tr><td>Client↔Server Chaining &amp; Smart Outbox Routing</td><td><code>ClientAppPaster.js</code>, <code>LunoPayloadParser.js</code>, <code>LunoSettings.js</code>, <code>LunoServer.js</code>, <code>ClientApp.js</code></td><td>✅ Built &amp; verified live! <code>RUN: CLIENT</code> receives <code>(UITools, ClientApp, luno)</code> with <code>luno.tp</code>, <code>luno.server(code, input)</code> (<code>env.input</code>), <code>luno.outbox(title, data)</code>, <code>luno.fs</code>; <code>smart</code> Auto-Outbox stages errors &amp; data while keeping trivial <code>{ ok: true }</code> acks quiet.</td></tr>
+      <tr><td>Hardened Protocol Instructions</td><td><code>Luno/app/LunoPromptInstructions.js</code></td><td>✅ Updated with machine-agnostic path rules (<code>env.rootDir</code>, <code>env.webRootDir</code>, <code>env.lunoRootDir</code>), zero-nested-backticks HTML doc rule, and <code>luno</code> client API.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Critical Live-Site Recon Intel (COOP, CSP &amp; Trusted Types)</h2>
+  <p>We probed live response headers for both primary target sites. Keep these hard facts front-of-mind when building Phase 7:</p>
+  <ul>
+    <li><strong>Google AI Studio (<code>https://aistudio.google.com/</code>):</strong>
+      <ul>
+        <li><code>Cross-Origin-Opener-Policy: same-origin-allow-popups</code> → <strong><code>window.open()</code> + <code>postMessage</code> WORKS cleanly!</strong></li>
+        <li><code>Content-Security-Policy: require-trusted-types-for 'script'</code> → <strong>Trusted Types is enforced!</strong> Never assign <code>element.innerHTML = ...</code> on AI Studio. Our <code>showToast</code> already uses safe <code>textContent</code>/<code>createElement</code>; upgrade <code>opMount</code> in <code>LunoTeleportAgentSrc.js</code> to accept a declarative JSON DOM tree (<code>tree: [{ tag, attrs, style, text, children }]</code>) instead of raw <code>html</code> string so mounted Shadow-DOM widgets work on AI Studio with zero Trusted Types violations!</li>
+      </ul>
+    </li>
+    <li><strong>Quora (<code>https://www.quora.com/</code>):</strong>
+      <ul>
+        <li>Server-side <code>fetch</code> hits Cloudflare bot challenge (403), which is why running inside the user's real authenticated browser tab via Teleport bookmarklet / extension is the winning approach.</li>
+        <li>When testing live on logged-in Quora, verify whether logged-in Quora sets <code>COOP: same-origin</code>. If it severs <code>window.opener</code>, immediately add either: (a) a zero-popup <code>&lt;iframe&gt;</code> relay mode (when CSP <code>frame-src</code> allows), or (b) the Chrome Extension content-script transport adapter (which bypasses COOP/CSP completely while speaking the exact same Teleport DSL!).</li>
+      </ul>
+    </li>
+    <li><strong>Bookmarklet Size Optimization:</strong> <code>LunoTeleportAgentSrc.js</code> currently compiles to ~48 KB href (1,026 lines on disk—check why lines expanded and tighten/minify cleanly to ~10–15 KB so dragging to any browser toolbar is instantaneous and rock-solid).</li>
+  </ul>
+
+  <h2>4. Next-Wave Radical Powers to Build (Phases 7–9)</h2>
+
+  <h3>Phase 7 — Live Pairing Polish + Trusted-Types-Safe Mounting</h3>
+  <ol>
+    <li>Slim <code>LunoTeleportAgentSrc.js</code> bookmarklet payload (&lt;18 KB encoded) and make <code>opMount</code> 100% <strong>Trusted-Types-safe</strong> (declarative JSON DOM builder via <code>createElement</code> + <code>textContent</code>, zero <code>innerHTML</code>).</li>
+    <li>Add live diagnostic feedback inside the bookmarklet toast &amp; Relay popup (clearly reporting if <code>window.opener</code> was severed by COOP or if popup was blocked).</li>
+    <li>Test <code>🌙 Luno Link</code> live on <strong>Google AI Studio</strong> and <strong>Quora</strong>, running our first scripted DOM outline + editor highlight + saving selector maps to <code>Luno/docs/teleport/sites/</code>.</li>
+  </ol>
+
+  <h3>Phase 8 — Virtualized / Infinite-Scroll DOM Archiver (React &amp; Lit/Angular)</h3>
+  <p>
+    Both <strong>Google AI Studio</strong> (Lit/Angular virtualized chat scroll) and <strong>Quora</strong> (React infinite feed)
+    <em>unmount off-screen DOM nodes</em> as you scroll! To scrape or track an entire thread/feed without losing scrolled-away items, add two powerhouse DSL verbs:
+  </p>
+  <ul>
+    <li><code>trackVirtual</code> (<code>{ trackId, sel, keyFields, extractFields, root?, throttleMs }</code>): Combines <code>MutationObserver</code> + scroll listener + stable content fingerprinting (<code>fp_tag_len_head_tail</code> or <code>data-*</code> IDs) into an in-page ordered archive (<code>window.__LUNO_TP_ARCHIVES__[trackId]</code>) that remembers every code block, chat turn, or feed card even after React/Angular unmounts it from the DOM!</li>
+    <li><code>scanScroll</code> (<code>{ trackId, containerSel?, stepPx, pauseMs, maxSteps, direction: 'up'|'down' }</code>): Smoothly walks a virtualized scroll container step-by-step while feeding <code>trackVirtual</code>, then returns the complete deduplicated archive (or streams diffs) back to Luno in one payload!</li>
+    <li><code>archive.get</code> / <code>archive.clear</code>: Pull slices, stats, or full deduplicated captures on demand.</li>
+  </ul>
+
+  <h3>Phase 9 — Chrome Extension Transport Adapter &amp; Site Extension Packs</h3>
+  <ul>
+    <li><strong>Extension Transport Adapter:</strong> Drop the identical <code>LunoTeleportAgent</code> core into a Chrome Extension content script (e.g., <code>QuoraToysExtension</code> or a dedicated <code>LunoTeleportExtension</code>) bridging via <code>chrome.runtime</code> / background relay to Luno's localhost/Pages origin—zero COOP/CSP friction, auto-attach on matching domains, and instant reload via Chrome's <em>Load Unpacked</em>.</li>
+    <li><strong>Site Extension Packs (Bookmarklet + Extension Shared):</strong>
+      <ul>
+        <li><code>🌙+ AI Studio</code>: Track all turns &amp; code blocks across virtualized scroll, detect streaming completion, collapse bulky prompts, and send code directly to Luno Inbox.</li>
+        <li><code>🌙+ Quora</code>: Locate question/answer editors, hook in Rob's <strong>DictationComposer</strong> voice system and <strong>image markup / drawing tools</strong> right inside Quora's UI, and keep a dev-mode DOM scout built in for designing future Quora user features.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>5. Shared Living Documentation System — Verified Workspace Map</h2>
+  <p>
+    Across this workspace (<code>env.webRootDir</code>), ~20 sibling apps (<code>HomeSetup</code>, <code>CadPlan</code>, <code>Opus</code>, <code>Portal</code>, <code>QuoraToys</code>, etc.) share one unified <strong>Living Documentation Engine</strong>. Luno's own <strong>📖 Docs</strong> tab now runs on this same system (lazy-loaded on demand so Luno Home stays fast). All paths below are anchored from <code>env.webRootDir</code>—use <code>application/luno-request</code> (<code>SKELETON</code> or <code>METHOD</code>) whenever you need details from any of them:
+  </p>
+
+  <h3>5.1 Shared Documentation, Comments &amp; Editing Core (<code>Library/</code>)</h3>
+  <ul>
+    <li><code>Library/DocumentReader.js</code> (~3,815L) — Multi-chapter reader, themes, Markdown export, <code>type: 'component'</code> interactive widgets (<code>ComponentClass.render(el)</code>), inline comment slots, and Central Comments Hub.</li>
+    <li><code>Library/SidePanel.js</code> (~235L) — Collapsible chapter/TOC sidebar.</li>
+    <li><code>Library/LunoLoader.js</code> (~498L) — App loader + lazy <code>ensureCommentsLoaded()</code> &amp; <code>ensurePartialEngineLoaded()</code>.</li>
+    <li><code>Library/UniversalCommentsOverlay.js</code> (~304L) — Hover-anywhere <code>💬</code> inline comment threads.</li>
+    <li><code>Library/PartialDocumentEngine.js</code> (~352L) — 4-level partial document slicer (Project → Chapter → Section → Block).</li>
+    <li><code>Library/CadPlanDocumentEditor.js</code> (~419L) — Double-click in-situ text editor &amp; surgical patch generator.</li>
+    <li><code>Library/CadPlanItemNotes.js</code> (~1,147L) — Element locators, living directives &amp; prompt compiler.</li>
+    <li><code>Library/CadPlanAardvark.js</code> (~754L) — Hover/touch element inspector.</li>
+    <li><code>Library/CadPlanDataRegistry.js</code> (~97L) &amp; <code>Library/SupabaseCommentsAdapter.js</code> (~209L) — Context lookup &amp; comment persistence.</li>
+    <li><code>Library/DomBasics.js</code> (~73L) &amp; <code>Library/UITools.js</code> (~850L) — <code>makeElement</code>, <code>applyCss</code>, floating dialogs.</li>
+  </ul>
+
+  <h3>5.2 Inline Comments Runtime (<code>Comments/</code>)</h3>
+  <p>Runtime modules (excluding test harness): <code>Comments/js/Comments.js</code>, <code>CommentThreadView.js</code>, <code>CommentNode.js</code>, <code>MockServerAPI.js</code>, <code>ServerAPI.js</code>, <code>CommentToolbar.js</code>, <code>UserManager.js</code>.</p>
+
+  <h3>5.3 Minimal Reference App &amp; Optional Portal Layer</h3>
+  <ul>
+    <li><strong>Reference Consumer:</strong> <code>HomeSetup/luno.json</code>, <code>HomeSetup/HomeSetup.js</code>, <code>HomeSetup/js/HomeTopologyContent.js</code> (shows clean <code>getMeta()</code>, <code>manifest()</code>, static block methods).</li>
+    <li><strong>Portal Integration (optional):</strong> <code>Portal/js/PortalContentExtractor.js</code>, <code>PortalPromptBuilder.js</code>, <code>PortalSummaryEngine.js</code>.</li>
+    <li><strong>Luno's Own Docs:</strong> <code>Luno/docs/LunoDocs.js</code>, <code>LunoDocChapters.js</code>, <code>LunoTeleportDocsTab.js</code>, <code>LunoDocsWidgets.js</code>, <code>LunoMetricsAnalyzer.js</code>, <code>LunoEcosystemCleanupDoc.js</code>, and <code>Luno/docs/teleport/00..03-*.html</code>.</li>
+  </ul>
+
+  <h2>6. How to Pick Up Instantly in the Next Thread</h2>
+  <ol>
+    <li>Target <strong>Luno</strong> and bundle using either the <strong>🎯 teleport</strong> visibility set (leanest!) or <strong>core</strong> / <strong>Full</strong>.</li>
+    <li>Tell the LLM: <em>"Read <code>Luno/docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html</code> and let's start Phase 7 (slim the bookmarklet, make <code>opMount</code> Trusted-Types-safe, and test live on AI Studio &amp; Quora)!"</em></li>
+    <li>If you need any method from a large file (like <code>DocumentReader.js</code> or <code>LunoTeleportAgentSrc.js</code>), pull just that slice via <code>application/luno-request</code> or inspect via <code>RUN: SERVER</code> using <code>env.lunoRootDir</code> / <code>env.webRootDir</code>.</li>
+  </ol>
+</article>

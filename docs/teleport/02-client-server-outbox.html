@@ -1,0 +1,88 @@
+<article class="tp-doc">
+  <h1>🔄 Client ↔ Server Chaining &amp; Explicit Outbox Routing</h1>
+  <p class="tp-lead">
+    Upgrades to Luno's execution loop so <code>RUN: CLIENT</code> scripts can query remote tabs via Teleport,
+    pass results to <code>RUN: SERVER</code>, and route substantive output (or errors) straight into Outbox—without
+    cluttering Outbox with trivial "it worked" chatter.
+  </p>
+
+  <h2>1. Current Gap (Before Phase 5)</h2>
+  <ul>
+    <li><code>ClientAppPaster.executeSave</code> runs <code>serverScript</code> first and <code>clientScript</code> second, with no way for client code to await a Teleport query and then pass the result to Node.</li>
+    <li>Execution outputs only appear in <code>#feedback</code>, requiring a manual tap on <strong>📤 Send to Outbox</strong>.</li>
+  </ul>
+
+  <h2>2. The <code>luno</code> Runtime Context for <code>RUN: CLIENT</code></h2>
+  <p>Phase 5 injects a third parameter <code>luno</code> into <code>RUN: CLIENT</code> (preserving backwards compatibility with <code>(UITools, ClientApp)</code>):</p>
+  <pre>// Example RUN: CLIENT script chaining Teleport -&gt; Server -&gt; Outbox
+const res = await luno.tp.run({
+  op: 'pipe',
+  steps: [
+    { op: 'page', as: 'info' },
+    { op: 'outline', depth: 3, maxNodes: 50, as: 'outline' }
+  ],
+  return: ['info', 'outline']
+});
+
+// Optional: hand scraped data to local Node server
+const saved = await luno.server(`
+  const fs = require('fs');
+  const path = require('path');
+  const p = path.join(env.rootDir, 'docs/teleport/last_recon.json');
+  fs.writeFileSync(p, JSON.stringify(env.input, null, 2), 'utf8');
+  return { savedTo: p, bytes: JSON.stringify(env.input).length };
+`, res.data);
+
+// Explicitly stage a clean digest into Outbox for the LLM
+luno.outbox('🌀 Teleport Recon: ' + res.data.info.title, {
+  page: res.data.info,
+  outline: res.data.outline,
+  saved
+});
+
+return { ok: true }; // Quiet confirmation — does NOT duplicate into Outbox</pre>
+
+  <table>
+    <thead>
+      <tr><th>API</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>luno.tp</code></td><td>Shortcut to <code>LunoTeleportHost</code> (<code>run</code>, <code>send</code>, <code>query</code>, <code>outline</code>, <code>highlight</code>, <code>watch</code>, <code>ext</code>, <code>listSessions</code>, <code>setActive</code>).</td></tr>
+      <tr><td><code>luno.server(code, input)</code></td><td>Calls <code>/api/save</code> with <code>{ serverScript: code, serverInput: input }</code>; Node receives <code>env.input</code> and returns <code>{ ok, result, feedback }</code>. Returns a clean static-mode notice when hosted without Node.</td></tr>
+      <tr><td><code>luno.outbox(title, data, opts)</code></td><td>Explicitly queues an item into <code>OutboxQueue</code> (with subtle unread pulse) and marks the run as already staged so auto-routing won't double-stage it.</td></tr>
+      <tr><td><code>luno.fs</code></td><td>Unified <code>{ read, write, list }</code> over <code>LunoApiClient</code> / <code>LunoFileSystem</code> — works in both local Node mode and static browser IndexedDB mode.</td></tr>
+      <tr><td><code>luno.log(...)</code></td><td>Appends lines to the client execution transcript.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Explicit Outbox Routing (<code>data-outbox</code> &amp; Preferences)</h2>
+
+  <h3>3.1 Per-Container Override</h3>
+  <p>Both <code>RUN: CLIENT</code> and <code>RUN: SERVER</code> containers support an optional <code>data-outbox</code> attribute:</p>
+  <ul>
+    <li><code>data-outbox="always"</code> — Always stage execution output to Outbox (ideal for recon).</li>
+    <li><code>data-outbox="on-data"</code> — Stage only on errors or substantive returned data (skips trivial acks).</li>
+    <li><code>data-outbox="on-error"</code> — Stage only if an error/exception occurs.</li>
+    <li><code>data-outbox="never"</code> — Keep strictly in <code>#feedback</code> / console.</li>
+  </ul>
+
+  <h3>3.2 Workspace Preference (<code>LunoSettings.getAutoOutboxMode()</code>)</h3>
+  <p>Configured under <strong>⚙️ Settings → Workflow &amp; Diffs</strong> (<code>localStorage</code> key <code>luno_auto_outbox_mode</code>):</p>
+  <table>
+    <thead>
+      <tr><th>Mode</th><th>Default Behavior (when <code>data-outbox</code> is omitted)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong><code>smart</code></strong> <em>(Default)</em></td><td>Auto-stages on: (1) explicit <code>luno.outbox(...)</code>, (2) any script/patch error, or (3) substantive returned data (non-trivial object or &gt;180 chars). Suppresses trivial <code>{ ok: true }</code> / "Saved N file(s)" confirmations.</td></tr>
+      <tr><td><strong><code>errors-only</code></strong></td><td>Auto-stages errors only (plus explicit <code>luno.outbox(...)</code> or <code>data-outbox="always"</code>).</td></tr>
+      <tr><td><strong><code>manual</code></strong></td><td>Never auto-stages unless explicitly requested via <code>luno.outbox(...)</code> or <code>data-outbox="always"</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Browser-Only / Static Mode Parity</h2>
+  <p>
+    Because <code>luno.tp</code> runs 100% client-side in the browser and <code>luno.fs</code> transparently backs onto
+    <code>IndexedDB</code> when hosted statically (e.g. GitHub Pages), Teleport DOM exploration works even without
+    running a local Node server.
+  </p>
+</article>
