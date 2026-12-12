@@ -1,0 +1,33 @@
+<article class="tp-doc">
+  <h1>🔴 Quora — Verified Live DOM &amp; Editor Architecture</h1>
+  <p class="tp-lead">
+    Empirical DOM blueprint captured live from <code>www.quora.com</code> via <code>luno.ext</code> (`SiteBridge v2.2.0`).
+  </p>
+
+  <h2>1. Proprietary Rich Editor Tree (Comments &amp; Answers)</h2>
+  <p>
+    Quora uses a custom <code>contenteditable="true"</code> editor built around <code>div.doc &gt; div.section &gt; div.span &gt; div.content</code>
+    rather than Draft.js or Lexical:
+  </p>
+  <pre>div.q-box.comment_and_ad_container
+  └─ div.q-box.qu-bg--raised &gt; div.q-flex.qu-bg--gray_light
+       └─ div.q-text &gt; div.q-box.editor_wrapper
+            └─ div.q-box.editor_inner &gt; div.q-relative
+                 ├─ div.q-box &gt; div.doc[contenteditable="true"][placeholder="Add a comment..."]
+                 │    └─ div.section &gt; div.span &gt; div.content
+                 └─ (hidden 0×0 input siblings inside .q-relative — filter by visible!)
+       (Adjacent Link/Submit bar underneath: input[placeholder="Enter URL"], input[placeholder="Text"], Add, Post)</pre>
+
+  <h2>2. Feed &amp; Modal Selectors</h2>
+  <ul>
+    <li><strong>Feed Bundles:</strong> <code>[class*="dom_annotate_multifeed_bundle_"]</code> (e.g. <code>AskQuestionPromptBundle</code>, <code>QuestionsBundle</code>, <code>PostBundle</code>, <code>AnswersBundle</code>) and <code>[role="article"]</code>.</li>
+    <li><strong>Modals (Ask / Answer / Post):</strong> <code>[role="dialog"], .ReactModal__Content</code> containing <code>div.doc[contenteditable="true"]</code>, photo/formatting toolbars, and <code>Post</code> / <code>Submit</code> buttons.</li>
+    <li><strong>Action Buttons:</strong> <code>button[aria-label="Upvote"]</code>, <code>button[aria-label="Downvote"]</code>, <code>button[aria-label="Comment"]</code>, <code>button[aria-label="Add question"]</code>, and feed <code>Ask</code> / <code>Answer</code> / <code>Post</code> / <code>Pass</code> buttons.</li>
+  </ul>
+
+  <h2>3. Dictation Integration Rules for Quora</h2>
+  <ul>
+    <li><strong>Compact Comment Boxes (<code>div.doc</code>, <code>h &lt; 64px</code>):</strong> Anchor the `AardvarkInlineDictation` takeover above the field (`r.top - h - 8`) so the <code>Add Link</code> / <code>Post</code> controls underneath stay uncovered.</li>
+    <li><strong>Rich Answer Editors (photos, links, multi-section):</strong> Use <strong>Insert-at-Caret Mode</strong> (`_isRichCaretMode`) so photos and formatting inside <code>div.doc</code> are never overwritten by full-field replacement.</li>
+  </ul>
+</article>

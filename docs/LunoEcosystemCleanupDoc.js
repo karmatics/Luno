@@ -87,6 +87,10 @@ class LunoEcosystemCleanupDoc {
     }
     container.appendChild(wrap);
   }
+
+  static render(container) {
+      return LunoEcosystemCleanupDoc.mountUI(container);
+    }
 }
 
 globalThis.LunoEcosystemCleanupDoc = LunoEcosystemCleanupDoc;

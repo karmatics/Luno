@@ -1,0 +1,263 @@
+{
+  "capturedAt": "2026-12-10T04:27:02.164Z",
+  "totalOpenTabs": 12,
+  "aiStudioTabCount": 2,
+  "perTab": [
+    {
+      "tab": {
+        "id": 427863381,
+        "title": "Systematic Piano Bug Fix Plan | Google AI Studio",
+        "active": true,
+        "url": "https://aistudio.google.com/prompts/16IKgevORb9Hu0O3NIPqHLzTdgTkAHn-g"
+      },
+      "scroller": {
+        "h": 682,
+        "sh": 51474,
+        "sy": 50792
+      },
+      "domTurnsCount": 24,
+      "scrollbarDotsCount": 8,
+      "scrollbarSample": [
+        {
+          "id": "scrollbar-item-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+          "aria": "Paste December 09, 2026 - 3:23PM",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-174DA62A-0615-4D8B-976E-98F3421277A9",
+          "aria": "🔍 CLIENT PARSER SUMMARY:\n• Target: Wor...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-6A548185-6F87-4420-93EB-5494389F1534",
+          "aria": "🔍 CLIENT PARSER SUMMARY:\n• Target: Wor...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+          "aria": "Paste December 09, 2026 - 3:29PM",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-EF8C7049-D7DC-48B4-92B9-49C349360626",
+          "aria": "Paste December 09, 2026 - 3:36PM",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-1354B58E-6E9D-4387-8214-ABEB41A960AB",
+          "aria": "<!-- ⚡ Server Output [Workshop] -->\n🔍 ...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        }
+      ],
+      "testPromptHits": [],
+      "proseLeaks": []
+    },
+    {
+      "tab": {
+        "id": 427863429,
+        "title": "Workspace Recon And Outbox Pla | Google AI Studio",
+        "active": false,
+        "url": "https://aistudio.google.com/u/2/prompts/16qoqWdMvu-8AykYHYYBfUGEx2u-39f3y?pli=1"
+      },
+      "scroller": {
+        "h": 750,
+        "sh": 17580,
+        "sy": 16830
+      },
+      "domTurnsCount": 39,
+      "scrollbarDotsCount": 12,
+      "scrollbarSample": [
+        {
+          "id": "scrollbar-item-1BCA2DD2-DFE0-41AF-A59F-C76E9A8E7080",
+          "aria": "User turn",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-2903F298-423B-4184-A92C-E037426B1CE6",
+          "aria": "<!-- ⚡ Server Output [LunoExtension] --...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-6D3BFDDA-E174-4B4F-91B3-E2DE86A12238",
+          "aria": "User turn",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-AE856904-A00A-4AB0-BC33-559DB0E9C45A",
+          "aria": "Cool carry on you know what we're aimin...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-FF6C47B3-864C-440A-AAD2-D4AAEDCF0030",
+          "aria": "🔍 CLIENT PARSER SUMMARY:\n• Target: Lun...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        },
+        {
+          "id": "scrollbar-item-2221ACAA-85E7-45F9-9E78-88E18242E400",
+          "aria": "<!-- ❌ Execution Error [LunoExtension] ...",
+          "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small"
+        }
+      ],
+      "testPromptHits": [
+        {
+          "ancestors": [
+            "ms-cmark-node",
+            "p",
+            "ms-cmark-node"
+          ],
+          "ariaLabel": null,
+          "attrs": {},
+          "cls": "",
+          "contentEditable": false,
+          "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node.user-chunk > p > ms-cmark-node > span",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 202,
+            "w": 383,
+            "x": 122,
+            "y": -658
+          },
+          "role": null,
+          "tag": "span",
+          "textSample": "Sorry and by the way I think you're looking at a different AI I have actually probably 3 of them open in different windows from different conversations so you'll have to be able to",
+          "visible": true
+        },
+        {
+          "ancestors": [
+            "ms-cmark-node",
+            "strong",
+            "ms-cmark-node"
+          ],
+          "ariaLabel": null,
+          "attrs": {},
+          "cls": "",
+          "contentEditable": false,
+          "css": "p > ms-cmark-node > strong > ms-cmark-node > span",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 18,
+            "w": 274,
+            "x": 58,
+            "y": -235
+          },
+          "role": null,
+          "tag": "span",
+          "textSample": "Prompt Bar & Auto-Pasted File Chips (",
+          "visible": true
+        },
+        {
+          "ancestors": [
+            "ms-cmark-node",
+            "p",
+            "ms-cmark-node"
+          ],
+          "ariaLabel": null,
+          "attrs": {},
+          "cls": "inline-code",
+          "contentEditable": false,
+          "css": "li > ms-cmark-node > p > ms-cmark-node > span.inline-code",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 17,
+            "w": 109,
+            "x": 89,
+            "y": 529
+          },
+          "role": null,
+          "tag": "span",
+          "textSample": "\"test prompt\"",
+          "visible": true
+        },
+        {
+          "ancestors": [
+            "ms-cmark-node",
+            "p",
+            "ms-cmark-node"
+          ],
+          "ariaLabel": null,
+          "attrs": {},
+          "cls": "",
+          "contentEditable": false,
+          "css": "li > ms-cmark-node > p > ms-cmark-node > span",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 18,
+            "w": 177,
+            "x": 198,
+            "y": 527
+          },
+          "role": null,
+          "tag": "span",
+          "textSample": "/ pasted items or leaked",
+          "visible": true
+        },
+        {
+          "ancestors": [
+            "span",
+            "code",
+            "pre"
+          ],
+          "ariaLabel": null,
+          "attrs": {},
+          "cls": "hljs-string",
+          "contentEditable": false,
+          "css": "div > pre > code > span.javascript > span.hljs-string",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 15,
+            "w": 180,
+            "x": 147,
+            "y": 1347
+          },
+          "role": null,
+          "tag": "span",
+          "textSample": "'/test prompt|pasted/i'",
+          "visible": true
+        }
+      ],
+      "proseLeaks": [
+        {
+          "ariaLabel": null,
+          "contentEditable": false,
+          "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ul > ms-cmark-node > li",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 71,
+            "w": 462,
+            "x": 58,
+            "y": 526
+          },
+          "role": null,
+          "tag": "li",
+          "textSample": "Any \"test prompt\" / pasted items or leaked <script data-file=...> outside <ms-code-block> across all open AI Studio tabs.",
+          "visible": true,
+          "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[12]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ul[1]/ms-cmark-node[1]/li[2]"
+        },
+        {
+          "ariaLabel": null,
+          "contentEditable": false,
+          "css": "ul > ms-cmark-node > li > ms-cmark-node > p",
+          "id": null,
+          "placeholder": null,
+          "rect": {
+            "h": 71,
+            "w": 462,
+            "x": 58,
+            "y": 526
+          },
+          "role": null,
+          "tag": "p",
+          "textSample": "Any \"test prompt\" / pasted items or leaked <script data-file=...> outside <ms-code-block> across all open AI Studio tabs.",
+          "visible": true,
+          "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[12]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ul[1]/ms-cmark-node[1]/li[2]/ms-cmark-node[1]/p[1]"
+        }
+      ]
+    }
+  ]
+}

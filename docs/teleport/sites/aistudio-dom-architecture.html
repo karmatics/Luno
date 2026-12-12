@@ -1,0 +1,72 @@
+<article class="tp-doc">
+  <h1>🔬 Google AI Studio — Verified Live DOM &amp; Scroll Architecture</h1>
+  <p class="tp-lead">
+    Empirical DOM &amp; scrolling blueprint captured live from <code>aistudio.google.com</code> via <code>luno.ext</code>
+    (saved raw snapshots: <code>aistudio_recon.json</code>, <code>aistudio_deep_recon.json</code>, <code>aistudio_multitab_recon.json</code>).
+  </p>
+
+  <h2>1. Framework &amp; Layout Skeleton</h2>
+  <ul>
+    <li><strong>Framework:</strong> Angular (<code>&lt;app-root ng-version&gt;</code>, <code>&lt;ms-app&gt;</code>) + Angular Material (<code>mat-expansion-panel</code>, <code>mat-mdc-*</code>) + Angular CDK (<code>cdk-textarea-autosize</code>).</li>
+    <li><strong>Multi-Account / Multi-Tab URLs:</strong> Conversations can live at <code>/prompts/&lt;id&gt;</code> or <code>/u/&lt;idx&gt;/prompts/&lt;id&gt;</code>; always match by <code>tabId</code> or title/URL when multiple AI Studio tabs are open.</li>
+    <li><strong>Main Hierarchy:</strong>
+      <pre>app-root &gt; ms-app &gt; div.banner-and-app-container &gt; div.makersuite-layout &gt; div.layout-wrapper[role="main"]
+  └─ div.layout-main &gt; span.router-outlet-wrapper &gt; ms-prompt-renderer &gt; ms-chunk-editor &gt; section.chunk-editor-main
+       ├─ ms-playground-toolbar &gt; ms-header   (70px header: menu, h1 title, ms-token-count, New chat, tune)
+       ├─ div.chat-container &gt; div.chat-view-container &gt; ms-chat-session
+       │    ├─ ms-autoscroll-container.hide-scrollbar   (PRIMARY SCROLL VIEWPORT)
+       │    │    └─ div &gt; div.chat-session-content &gt; div.chat-turn-exchange &gt; ms-chat-turn
+       │    └─ ms-items-scrollbar[role="toolbar"][aria-label="Conversation turn navigation"]
+       └─ footer
+            ├─ ms-chat-bottom-overlay
+            └─ ms-prompt-box &gt; div.prompt-box-container.composer-surface</pre>
+    </li>
+  </ul>
+
+  <h2>2. Scrolling &amp; Virtualization Behavior</h2>
+  <ul>
+    <li><strong>Primary Scroll Container:</strong> <code>ms-autoscroll-container.hide-scrollbar</code> (e.g., <code>clientHeight: 682–750px</code>, <code>scrollHeight: 17,580–51,474px</code>). The <code>window</code> itself does not scroll (<code>window.scrollY === 0</code>).</li>
+    <li><strong>All Turns Remain in DOM:</strong> Verified across 24-turn and 39-turn sessions — all <code>ms-chat-turn</code> nodes stay mounted in <code>div.chat-turn-exchange</code> inside <code>div.chat-session-content</code> (even at negative <code>y</code> offsets like <code>y: -50630</code>).</li>
+    <li><strong>Right-Rail Turn Dots:</strong> <code>ms-items-scrollbar</code> renders one <code>button#scrollbar-item-&lt;UUID&gt;</code> per <code>ms-chat-turn.user-turn#turn-&lt;UUID&gt;</code>. Its <code>aria-label</code> holds a preview of the user prompt or paste chip, and <code>.ms-button-active</code> marks the currently visible turn.</li>
+  </ul>
+
+  <h2>3. Turns &amp; Code Block Anatomy</h2>
+  <table>
+    <thead>
+      <tr><th>Component</th><th>Selector / Attributes</th><th>Key Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Chat Turn</td><td><code>ms-chat-turn#turn-&lt;UUID&gt;</code></td><td>Classes: <code>.user-turn</code>, <code>.agent-turn</code>, <code>.thought-activity-host</code>. Do NOT query <code>[data-turn-role]</code> together with <code>ms-chat-turn</code> or turns double-count.</td></tr>
+      <tr><td>Thought Trace</td><td><code>ms-agent-activity-steps button.steps-header</code></td><td><code>aria-expanded="false|true"</code></td></tr>
+      <tr><td>Prose / Markdown</td><td><code>ms-prompt-chunk.text-chunk &gt; ms-text-chunk &gt; div.markdown-wrapper &gt; ms-cmark-node</code></td><td>Holds rendered prose AND nested <code>ms-code-block</code> nodes.</td></tr>
+      <tr><td>Code Block</td><td><code>ms-code-block[data-test-language]</code></td><td>Contains <code>mat-expansion-panel.sticky-header</code>.</td></tr>
+      <tr><td>Code Header &amp; Toggle</td><td><code>mat-expansion-panel-header[aria-expanded][aria-controls]</code></td><td>Buttons: <code>button[aria-label="Show preview"]</code>, <code>button[aria-label="Download code"]</code>, <code>button[aria-label="Copy code to clipboard"]</code>, <code>button[data-test-id="expand-icon-button"]</code> (<code>aria-label="Expand code snippet"</code> / <code>"Collapse code snippet"</code>).</td></tr>
+      <tr><td>Code Body</td><td><code>#cdk-accordion-child-N &gt; div &gt; pre &gt; code</code></td><td><strong>Already in DOM when collapsed!</strong> Can be read directly even when <code>aria-expanded="false"</code> (panel height 36–38px).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Broken / Split Code-Block Symptom</h2>
+  <p>
+    When a model reply accidentally includes nested triple backticks inside an outer fence, <code>ms-cmark-node</code> closes the
+    <code>ms-code-block</code> prematurely at the inner fence. Subsequent tags (<code>&lt;script data-file="..."&gt;</code>,
+    <code>&lt;/script&gt;</code>, <code>&lt;template data-file="..."&gt;</code>) and code lines spill into sibling prose nodes
+    (<code>ms-cmark-node &gt; p</code>, <code>ul</code>, <code>li</code>) or extra fragmented <code>ms-code-block</code> nodes.
+    Smart extraction must scan all <code>ms-cmark-node</code> children within a turn and stitch split fragments together.
+  </p>
+
+  <h2>5. Prompt Composer, Pasted File Chips &amp; Run Button</h2>
+  <ul>
+    <li><strong>Prompt Textarea:</strong> <code>textarea[aria-label="Enter a prompt"]</code> (<code>.cdk-textarea-autosize</code>, placeholder: <code>"Start typing a prompt to see what our models can do"</code>).</li>
+    <li><strong>Long-Paste Attachment Chips:</strong> Large pastes auto-convert into <code>div.multi-media-row.composer-attachments-shelf &gt; ms-prompt-media</code> containing <code>span.name</code> (<code>"Paste ..."</code>), <code>button[aria-label="Inline media"]</code>, and <code>button[aria-label="Remove media"]</code>.</li>
+    <li><strong>Submit Button:</strong> <code>ms-run-button.composer-send-button &gt; button.ctrl-enter-submits.ms-button-primary</code> (<code>Run ⌘ ↵</code>).</li>
+    <li><strong>Toolbar Controls:</strong> <code>button[aria-label="Insert images, videos, audio, or files"]</code> (<code>data-test-id="add-media-button"</code>), <code>ms-paid-api-key-button button</code>, <code>button[aria-label="Open tools menu"]</code>, <code>button[aria-label="Speech to text"]</code>.</li>
+    <li><strong>Header Token Counter:</strong> <code>ms-header ms-token-count</code> (e.g., <code>"487,653 tokens"</code>).</li>
+  </ul>
+
+  <h2>6. Security Constraint (Trusted Types)</h2>
+  <p>
+    AI Studio enforces <code>Content-Security-Policy: require-trusted-types-for 'script'</code>. Any UI injected onto
+    <code>aistudio.google.com</code> must construct DOM nodes purely with <code>document.createElement</code>, <code>textContent</code>,
+    and Shadow DOM — never <code>innerHTML</code>.
+  </p>
+</article>

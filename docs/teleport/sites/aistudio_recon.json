@@ -1,0 +1,4017 @@
+{
+  "capturedAt": "2026-12-10T04:19:39.351Z",
+  "tab": {
+    "id": 427863381,
+    "title": "Systematic Piano Bug Fix Plan | Google AI Studio",
+    "url": "https://aistudio.google.com/prompts/16IKgevORb9Hu0O3NIPqHLzTdgTkAHn-g",
+    "active": true
+  },
+  "summary": {
+    "adapter": {
+      "name": "Google AI Studio",
+      "preferredSelectors": [
+        "textarea[aria-label*=\"prompt\" i]",
+        "ms-autosize-textarea textarea",
+        "textarea",
+        "[contenteditable=\"true\"]"
+      ],
+      "submitSelectors": [
+        "button[aria-label*=\"Run\" i]",
+        "button.run-button"
+      ]
+    },
+    "bridgeVersion": "2.0.0",
+    "editablesCount": 1,
+    "host": "aistudio.google.com",
+    "scroll": {
+      "h": 950,
+      "x": 0,
+      "y": 0
+    },
+    "title": "Systematic Piano Bug Fix Plan | Google AI Studio",
+    "url": "https://aistudio.google.com/prompts/16IKgevORb9Hu0O3NIPqHLzTdgTkAHn-g",
+    "viewport": {
+      "h": 950,
+      "w": 690
+    }
+  },
+  "scraped": {
+    "adapter": {
+      "name": "Google AI Studio",
+      "preferredSelectors": [
+        "textarea[aria-label*=\"prompt\" i]",
+        "ms-autosize-textarea textarea",
+        "textarea",
+        "[contenteditable=\"true\"]"
+      ],
+      "submitSelectors": [
+        "button[aria-label*=\"Run\" i]",
+        "button.run-button"
+      ]
+    },
+    "bridgeVersion": "2.0.0",
+    "buttons": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "contentEditable": false,
+        "css": "app-root > ms-app > div.banner-and-app-container > button.skip-content",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 25,
+          "w": 152,
+          "x": -500,
+          "y": 0
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "Skip to main content",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "contentEditable": false,
+        "css": "nav > div.bottom-actions > ms-navbar-promo-card.has-promo > div.promo-card-wrapper > button.promo-card",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 80,
+          "w": 185,
+          "x": -203,
+          "y": 757
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "redeem Claim monthly credits$10 monthly from the Google Developer Program.",
+        "visible": true
+      },
+      {
+        "ariaLabel": "What's new",
+        "attrs": {
+          "aria-controls": "updates-popover",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "dialog",
+          "aria-label": "What's new"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"What's new\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 30,
+          "w": 43,
+          "x": -211,
+          "y": 853
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "notifications",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Settings",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Settings",
+          "data-test-id": "settings-menu"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Settings\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 30,
+          "w": 43,
+          "x": -158,
+          "y": 853
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "settings",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Search (⌘ /)",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Search (⌘ /)"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Search (⌘ /)\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 30,
+          "w": 43,
+          "x": -106,
+          "y": 853
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "search",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Get API key",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Get API key"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Get API key\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 30,
+          "w": 43,
+          "x": -53,
+          "y": 853
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "key",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Google Account: rob brown (rjbrown@gmail.com)",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Google Account: rob brown (rjbrown@gmail.com)"
+        },
+        "contentEditable": false,
+        "css": "nav > div.bottom-actions > ms-account-switcher > div.container > button.account-switcher-button.ms-button-primary",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 44,
+          "w": 203,
+          "x": -212,
+          "y": 890
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "rjbrown@gmail.com Pro",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open navigation menu",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Open navigation menu"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open navigation menu\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 20,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "menu",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Edit prompt title and description",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-115",
+          "aria-disabled": "false",
+          "aria-label": "Edit prompt title and description"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Edit prompt title and description\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 302,
+          "y": 16
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "edit",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Make this an app",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Make this an app"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Make this an app\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 530,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "design_services",
+        "visible": true
+      },
+      {
+        "ariaLabel": "New chat",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "New chat",
+          "data-test-clear": "outside"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"New chat\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 566,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "add",
+        "visible": true
+      },
+      {
+        "ariaLabel": "View more actions",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "View more actions"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"View more actions\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 602,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Toggle run settings panel",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Toggle run settings panel"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Toggle run settings panel\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 638,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "tune",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -50637
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -50182
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -50181
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-expanded": "false"
+        },
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-agent-activity-steps > div.agent-activity-steps-container.natural-trace > div.steps-header-row > button.steps-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 26,
+          "w": 101,
+          "x": 27,
+          "y": -50122
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "auto_awesome Thought keyboard_arrow_down",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-expanded": "true"
+        },
+        "contentEditable": false,
+        "css": "div.collapsible-inner > div.steps-list > div.step-item.ais-step-in > div.step-content > button.tool-summary-row",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 26,
+          "w": 255,
+          "x": 49,
+          "y": -50094
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "psychology Analyzed User Request Details check keyboard_arrow_down",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Edit",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Edit"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Edit\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 542,
+          "y": -50099
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "edit",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -50099
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -50097
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-0",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-0",
+          "role": "button"
+        },
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-0",
+        "id": "mat-expansion-panel-header-0",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -49599
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Show preview",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-52",
+          "aria-disabled": "false",
+          "aria-label": "Show preview"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Show preview\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 499,
+          "y": -49597
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "play_circle",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Download code",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-53",
+          "aria-disabled": "false",
+          "aria-label": "Download code"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Download code\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 539,
+          "y": -49597
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "download",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Copy code to clipboard",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-54",
+          "aria-disabled": "false",
+          "aria-label": "Copy code to clipboard"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Copy code to clipboard\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 579,
+          "y": -49597
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "content_copy",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Expand code snippet",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Expand code snippet",
+          "data-test-id": "expand-icon-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Expand code snippet\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 619,
+          "y": -49597
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "expand_more",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Edit",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Edit"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Edit\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 542,
+          "y": -49467
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "edit",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -49467
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -49466
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -22923
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -22921
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-expanded": "false"
+        },
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-agent-activity-steps > div.agent-activity-steps-container.natural-trace > div.steps-header-row > button.steps-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 26,
+          "w": 101,
+          "x": 27,
+          "y": -22863
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "auto_awesome Thought keyboard_arrow_down",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-expanded": "true"
+        },
+        "contentEditable": false,
+        "css": "div.collapsible-inner > div.steps-list > div.step-item.ais-step-in > div.step-content > button.tool-summary-row",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 26,
+          "w": 314,
+          "x": 49,
+          "y": -22835
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "psychology Discovered critical asset and bridge files check keyboard_arrow_down",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Edit",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Edit"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Edit\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 542,
+          "y": -22839
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "edit",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -22839
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -22838
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-1",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-1",
+          "role": "button"
+        },
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-1",
+        "id": "mat-expansion-panel-header-1",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -22650
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Show preview",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-52",
+          "aria-disabled": "false",
+          "aria-label": "Show preview"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Show preview\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 499,
+          "y": -22648
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "play_circle",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Download code",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-53",
+          "aria-disabled": "false",
+          "aria-label": "Download code"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Download code\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 539,
+          "y": -22648
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "download",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Copy code to clipboard",
+        "attrs": {
+          "aria-describedby": "cdk-describedby-message-ng-1-54",
+          "aria-disabled": "false",
+          "aria-label": "Copy code to clipboard"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Copy code to clipboard\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 579,
+          "y": -22648
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "content_copy",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Expand code snippet",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Expand code snippet",
+          "data-test-id": "expand-icon-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Expand code snippet\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 619,
+          "y": -22648
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "expand_more",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Edit",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Edit"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Edit\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 542,
+          "y": -22519
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "edit",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -22519
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open options",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "aria-haspopup": "menu",
+          "aria-label": "Open options"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open options\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 622,
+          "y": -22517
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Rerun this turn",
+        "attrs": {
+          "aria-disabled": "false",
+          "aria-label": "Rerun this turn",
+          "name": "rerun-button"
+        },
+        "contentEditable": false,
+        "css": "button[aria-label=\"Rerun this turn\"]",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 582,
+          "y": -16128
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      }
+    ],
+    "editables": [
+      {
+        "ariaLabel": "Enter a prompt",
+        "contentEditable": false,
+        "css": "textarea[aria-label=\"Enter a prompt\"]",
+        "id": null,
+        "placeholder": "Start typing a prompt to see what our models can do",
+        "rect": {
+          "h": 32,
+          "w": 641,
+          "x": 25,
+          "y": 845
+        },
+        "role": null,
+        "tag": "textarea",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[1]/div[1]/textarea[1]"
+      }
+    ],
+    "editablesCount": 1,
+    "host": "aistudio.google.com",
+    "landmarks": [
+      {
+        "ariaLabel": null,
+        "contentEditable": false,
+        "css": "app-root > ms-app > div.banner-and-app-container > div.makersuite-layout > div.layout-wrapper",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": "main",
+        "tag": "div",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens design_servicesaddmore_ve",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "contentEditable": false,
+        "css": "section.chunk-editor-main > div.chat-container > div.chat-view-container > ms-chat-session > ms-autoscroll-container.hide-scrollbar",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 650,
+          "x": 20,
+          "y": 82
+        },
+        "role": null,
+        "scrollable": {
+          "h": 750,
+          "sh": 51474,
+          "sy": 50724
+        },
+        "tag": "ms-autoscroll-container",
+        "textSample": "more_vertmore_vert Model 3:23 PM auto_awesome Thought keyboard_arrow_down psycho",
+        "visible": true
+      }
+    ],
+    "scrapedAt": "2026-12-10T04:19:39.254Z",
+    "scroll": {
+      "h": 950,
+      "x": 0,
+      "y": 0
+    },
+    "title": "Systematic Piano Bug Fix Plan | Google AI Studio",
+    "url": "https://aistudio.google.com/prompts/16IKgevORb9Hu0O3NIPqHLzTdgTkAHn-g",
+    "viewport": {
+      "h": 950,
+      "w": 690
+    }
+  },
+  "outline": {
+    "count": 62,
+    "nodes": [
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "app-root > ms-app",
+        "d": 0,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "tag": "ms-app",
+        "textSample": "Skip to main contentExplorechat_sparkPlaygroundhistoryHistor",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "skip-content",
+        "contentEditable": false,
+        "css": "app-root > ms-app > div.banner-and-app-container > button.skip-content",
+        "d": 1,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 25,
+          "w": 152,
+          "x": -500,
+          "y": 0
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "Skip to main content",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "layout-wrapper",
+        "contentEditable": false,
+        "css": "app-root > ms-app > div.banner-and-app-container > div.makersuite-layout > div.layout-wrapper",
+        "d": 1,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": "main",
+        "tag": "div",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens desig",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.makersuite-layout > div.layout-wrapper > div.layout-main > span.router-outlet-wrapper > ms-prompt-renderer",
+        "d": 2,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "tag": "ms-prompt-renderer",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens desig",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.layout-wrapper > div.layout-main > span.router-outlet-wrapper > ms-prompt-renderer > ms-chunk-editor",
+        "d": 3,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "tag": "ms-chunk-editor",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens desig",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "chunk-editor-main",
+        "contentEditable": false,
+        "css": "div.layout-main > span.router-outlet-wrapper > ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main",
+        "d": 4,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "tag": "section",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens desig",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "span.router-outlet-wrapper > ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main > ms-playground-toolbar",
+        "d": 5,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 70,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "scrollable": {
+          "h": 70,
+          "sh": 102,
+          "sy": 0
+        },
+        "tag": "ms-playground-toolbar",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens desig",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main > ms-playground-toolbar > ms-header",
+        "d": 6,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 70,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "scrollable": {
+          "h": 70,
+          "sh": 102,
+          "sy": 0
+        },
+        "tag": "ms-header",
+        "textSample": "menu Systematic Piano Bug Fix Plan edit 487,653 tokens desig",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Open navigation menu",
+        "cls": "mat-mdc-tooltip-trigger ms-button-icon ms-button-primary",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Open navigation menu\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 20,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "menu",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "actions pointer mode-title",
+        "contentEditable": false,
+        "css": "ms-header > div.toolbar-left > div.title-tokencount-container.stacked-layout > div.page-title.can-edit > h1.actions.pointer",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 24,
+          "w": 230,
+          "x": 68,
+          "y": 18
+        },
+        "role": null,
+        "tag": "h1",
+        "textSample": "Systematic Piano Bug Fix Plan",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Edit prompt title and description",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Edit prompt title and description\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 302,
+          "y": 16
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "edit",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-header > div.toolbar-left > div.title-tokencount-container.stacked-layout > p.token-container > ms-token-count",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 18,
+          "w": 103,
+          "x": 60,
+          "y": 44
+        },
+        "role": null,
+        "tag": "ms-token-count",
+        "textSample": "487,653 tokens",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Make this an app",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Make this an app\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 530,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "design_services",
+        "visible": true
+      },
+      {
+        "ariaLabel": "New chat",
+        "cls": "mat-mdc-tooltip-trigger ng-trigger ng-trigger-slidingInOut ms-button-borderless ms-button-icon",
+        "contentEditable": false,
+        "css": "button[aria-label=\"New chat\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 566,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "add",
+        "visible": true
+      },
+      {
+        "ariaLabel": "View more actions",
+        "cls": "mat-mdc-menu-trigger mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon",
+        "contentEditable": false,
+        "css": "button[aria-label=\"View more actions\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 602,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Toggle run settings panel",
+        "cls": "runsettings-toggle-button ng-trigger ng-trigger-slidingInOut ms-button-icon ms-button-primary",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Toggle run settings panel\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 638,
+          "y": 23
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "tune",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-chunk-editor > section.chunk-editor-main > div.chat-container > div.chat-view-container > ms-chat-session",
+        "d": 5,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 650,
+          "x": 20,
+          "y": 82
+        },
+        "role": null,
+        "tag": "ms-chat-session",
+        "textSample": "more_vertmore_vert Model 3:23 PM auto_awesome Thought keyboa",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "hide-scrollbar",
+        "contentEditable": false,
+        "css": "section.chunk-editor-main > div.chat-container > div.chat-view-container > ms-chat-session > ms-autoscroll-container.hide-scrollbar",
+        "d": 6,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 650,
+          "x": 20,
+          "y": 82
+        },
+        "role": null,
+        "scrollable": {
+          "h": 750,
+          "sh": 51474,
+          "sy": 50724
+        },
+        "tag": "ms-autoscroll-container",
+        "textSample": "more_vertmore_vert Model 3:23 PM auto_awesome Thought keyboa",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "user-turn has-turn-container first-turn-with-actions followed-by-activity",
+        "contentEditable": false,
+        "css": "#turn-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+        "d": 7,
+        "id": "turn-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+        "placeholder": null,
+        "rect": {
+          "h": 447,
+          "w": 650,
+          "x": 20,
+          "y": -50630
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.agent-turn",
+        "d": 7,
+        "id": "turn-9F86B952-836E-4E8C-BEC8-2D033299B5D1",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -50175
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:23 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-69C089CA-EA74-4817-A6BA-594E3C29195F",
+        "d": 7,
+        "id": "turn-69C089CA-EA74-4817-A6BA-594E3C29195F",
+        "placeholder": null,
+        "rect": {
+          "h": 635,
+          "w": 650,
+          "x": 20,
+          "y": -50091
+        },
+        "role": null,
+        "scrollable": {
+          "h": 635,
+          "sh": 654,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertLet's tackle these systematically, one focused ",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.user-turn",
+        "d": 7,
+        "id": "turn-174DA62A-0615-4D8B-976E-98F3421277A9",
+        "placeholder": null,
+        "rect": {
+          "h": 26525,
+          "w": 650,
+          "x": 20,
+          "y": -49448
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-8C05E497-8914-48F9-AFC0-4B18C0424B66",
+        "d": 7,
+        "id": "turn-8C05E497-8914-48F9-AFC0-4B18C0424B66",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -22916
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:24 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.agent-turn",
+        "d": 7,
+        "id": "turn-9911A6DA-CFBB-4E97-9AB2-451AAF189808",
+        "placeholder": null,
+        "rect": {
+          "h": 324,
+          "w": 650,
+          "x": 20,
+          "y": -22832
+        },
+        "role": null,
+        "scrollable": {
+          "h": 324,
+          "sh": 343,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertFound the core files in Piano3D/, WorkshopAsset",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.user-turn",
+        "d": 7,
+        "id": "turn-6A548185-6F87-4420-93EB-5494389F1534",
+        "placeholder": null,
+        "rect": {
+          "h": 6371,
+          "w": 650,
+          "x": 20,
+          "y": -22500
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-560A62BB-CB61-4121-B853-7873B6D5DB1B",
+        "d": 7,
+        "id": "turn-560A62BB-CB61-4121-B853-7873B6D5DB1B",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -16121
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:26 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-DEB5D697-5E81-4884-8787-C6C3ECCB29E0",
+        "d": 7,
+        "id": "turn-DEB5D697-5E81-4884-8787-C6C3ECCB29E0",
+        "placeholder": null,
+        "rect": {
+          "h": 502,
+          "w": 650,
+          "x": 20,
+          "y": -16037
+        },
+        "role": null,
+        "scrollable": {
+          "h": 502,
+          "sh": 521,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertLooks like Luno staged those requested files in",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "user-turn has-turn-container is-pinned followed-by-activity",
+        "contentEditable": false,
+        "css": "#turn-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+        "d": 7,
+        "id": "turn-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+        "placeholder": null,
+        "rect": {
+          "h": 125,
+          "w": 650,
+          "x": 20,
+          "y": -14894
+        },
+        "role": null,
+        "scrollable": {
+          "h": 125,
+          "sh": 141,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container has-pinned-prompt thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-D0244EC4-5671-4EF4-9CB0-1851D9D03D24",
+        "d": 7,
+        "id": "turn-D0244EC4-5671-4EF4-9CB0-1851D9D03D24",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -15382
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:29 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-pinned-prompt has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-596AF8B2-9882-43E6-9748-1560B37CB307",
+        "d": 7,
+        "id": "turn-596AF8B2-9882-43E6-9748-1560B37CB307",
+        "placeholder": null,
+        "rect": {
+          "h": 530,
+          "w": 650,
+          "x": 20,
+          "y": -15299
+        },
+        "role": null,
+        "scrollable": {
+          "h": 530,
+          "sh": 549,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertI've read all four files and already spotted th",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.user-turn.has-turn-container",
+        "d": 7,
+        "id": "turn-EF8C7049-D7DC-48B4-92B9-49C349360626",
+        "placeholder": null,
+        "rect": {
+          "h": 435,
+          "w": 650,
+          "x": 20,
+          "y": -14761
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-BDA4C60A-0A12-48DE-8340-1A19C9CF992F",
+        "d": 7,
+        "id": "turn-BDA4C60A-0A12-48DE-8340-1A19C9CF992F",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -14318
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:36 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-48ED1D94-974C-4C9D-B53E-7B45B11C2262",
+        "d": 7,
+        "id": "turn-48ED1D94-974C-4C9D-B53E-7B45B11C2262",
+        "placeholder": null,
+        "rect": {
+          "h": 889,
+          "w": 650,
+          "x": 20,
+          "y": -14234
+        },
+        "role": null,
+        "scrollable": {
+          "h": 889,
+          "sh": 908,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertLet's knock out the first two fixes right now w",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "#turn-1354B58E-6E9D-4387-8214-ABEB41A960AB",
+        "d": 7,
+        "id": "turn-1354B58E-6E9D-4387-8214-ABEB41A960AB",
+        "placeholder": null,
+        "rect": {
+          "h": 9680,
+          "w": 650,
+          "x": 20,
+          "y": -13337
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-9D0E0986-2F52-4A03-BF47-2B8E8A0308FE",
+        "d": 7,
+        "id": "turn-9D0E0986-2F52-4A03-BF47-2B8E8A0308FE",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -3649
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:38 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-79D8C75E-F6D3-46B4-BE20-08AFAA9DF1E2",
+        "d": 7,
+        "id": "turn-79D8C75E-F6D3-46B4-BE20-08AFAA9DF1E2",
+        "placeholder": null,
+        "rect": {
+          "h": 582,
+          "w": 650,
+          "x": 20,
+          "y": -3565
+        },
+        "role": null,
+        "scrollable": {
+          "h": 582,
+          "sh": 601,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertHuge breakthrough on both mysteries!Look at wha",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.user-turn",
+        "d": 7,
+        "id": "turn-F45AE320-DA2A-4912-943C-F322813FCF45",
+        "placeholder": null,
+        "rect": {
+          "h": 206,
+          "w": 650,
+          "x": 20,
+          "y": -2975
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-CFB4BF4C-79EF-46E9-919C-674B852B2FFE",
+        "d": 7,
+        "id": "turn-CFB4BF4C-79EF-46E9-919C-674B852B2FFE",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -2762
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:41 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-30F9653F-E193-460C-ABBE-38C47082BFA8",
+        "d": 7,
+        "id": "turn-30F9653F-E193-460C-ABBE-38C47082BFA8",
+        "placeholder": null,
+        "rect": {
+          "h": 1390,
+          "w": 650,
+          "x": 20,
+          "y": -2678
+        },
+        "role": null,
+        "scrollable": {
+          "h": 1390,
+          "sh": 1410,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertThat explains it completely! Because the hyphen",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "#turn-87857C16-341F-40B0-91E2-3FD69A53D642",
+        "d": 7,
+        "id": "turn-87857C16-341F-40B0-91E2-3FD69A53D642",
+        "placeholder": null,
+        "rect": {
+          "h": 1292,
+          "w": 650,
+          "x": 20,
+          "y": -1280
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert User 3:43 PM🔍 CLIENT PARSER SUMMARY:• Target:",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-0881FB47-EF10-4E55-8C13-6AA9BB0F950D",
+        "d": 7,
+        "id": "turn-0881FB47-EF10-4E55-8C13-6AA9BB0F950D",
+        "placeholder": null,
+        "rect": {
+          "h": 400,
+          "w": 650,
+          "x": 20,
+          "y": 20
+        },
+        "role": null,
+        "scrollable": {
+          "h": 400,
+          "sh": 419,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 4:04 PM auto_awesome Thought keyboard_arrow_",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.agent-turn",
+        "d": 7,
+        "id": "turn-814099E3-3699-4708-8DDA-35BE708D9AF4",
+        "placeholder": null,
+        "rect": {
+          "h": 158,
+          "w": 650,
+          "x": 20,
+          "y": 422
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertthumb_upthumb_down",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "chat-hallucinations-disclaimer",
+        "contentEditable": false,
+        "css": "ms-chat-session > ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > ms-hallucinations-disclaimer.chat-hallucinations-disclaimer",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 44,
+          "w": 382,
+          "x": 20,
+          "y": 579
+        },
+        "role": null,
+        "tag": "ms-hallucinations-disclaimer",
+        "textSample": "info Google AI models may make mistakes, so double-check out",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-chat-session > ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > ms-upgrade-options-callout",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 177,
+          "w": 650,
+          "x": 20,
+          "y": 623
+        },
+        "role": null,
+        "tag": "ms-upgrade-options-callout",
+        "textSample": "Upgrade to go further with GeminiYou’ve reached your daily l",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Conversation turn navigation",
+        "cls": "is-scrolled-top is-scrolled-bottom multiple-items",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"]",
+        "d": 6,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 32,
+          "x": 658,
+          "y": 82
+        },
+        "role": "toolbar",
+        "tag": "ms-items-scrollbar",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Paste December 09, 2026 - 3:23PM",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "#scrollbar-item-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+        "d": 7,
+        "id": "scrollbar-item-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 84
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "🔍 CLIENT PARSER SUMMARY:\n• Target: Wor...",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon",
+        "d": 7,
+        "id": "scrollbar-item-174DA62A-0615-4D8B-976E-98F3421277A9",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 187
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "🔍 CLIENT PARSER SUMMARY:\n• Target: Wor...",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon",
+        "d": 7,
+        "id": "scrollbar-item-6A548185-6F87-4420-93EB-5494389F1534",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 289
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Paste December 09, 2026 - 3:29PM",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "#scrollbar-item-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+        "d": 7,
+        "id": "scrollbar-item-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 392
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Paste December 09, 2026 - 3:36PM",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Paste December 09, 2026 - 3:36PM\"]",
+        "d": 7,
+        "id": "scrollbar-item-EF8C7049-D7DC-48B4-92B9-49C349360626",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 494
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "<!-- ⚡ Server Output [Workshop] -->\n🔍 ...",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "#scrollbar-item-1354B58E-6E9D-4387-8214-ABEB41A960AB",
+        "d": 7,
+        "id": "scrollbar-item-1354B58E-6E9D-4387-8214-ABEB41A960AB",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 597
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Ah yes that was a decision I made at so...",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon",
+        "d": 7,
+        "id": "scrollbar-item-F45AE320-DA2A-4912-943C-F322813FCF45",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 699
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": "<!-- ⚡ Server Output [Workshop] -->\n🔍 ...",
+        "cls": "mat-mdc-tooltip-trigger ms-button-borderless ms-button-icon ms-button-small ms-button-active",
+        "contentEditable": false,
+        "css": "#scrollbar-item-87857C16-341F-40B0-91E2-3FD69A53D642",
+        "d": 7,
+        "id": "scrollbar-item-87857C16-341F-40B0-91E2-3FD69A53D642",
+        "placeholder": null,
+        "rect": {
+          "h": 28,
+          "w": 28,
+          "x": 660,
+          "y": 802
+        },
+        "role": null,
+        "tag": "button",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "span.router-outlet-wrapper > ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main > footer",
+        "d": 5,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 118,
+          "w": 690,
+          "x": 0,
+          "y": 832
+        },
+        "role": null,
+        "tag": "footer",
+        "textSample": "add_circle Drop files here add_circlekey_offwidgetsmic Run k",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "contentEditable": false,
+        "css": "ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main > footer > ms-chat-bottom-overlay",
+        "d": 6,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 60,
+          "w": 690,
+          "x": 0,
+          "y": 772
+        },
+        "role": null,
+        "tag": "ms-chat-bottom-overlay",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "contentEditable": false,
+        "css": "ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main > footer > ms-prompt-box",
+        "d": 6,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 118,
+          "w": 690,
+          "x": 0,
+          "y": 832
+        },
+        "role": null,
+        "tag": "ms-prompt-box",
+        "textSample": "add_circle Drop files here add_circlekey_offwidgetsmic Run k",
+        "visible": true
+      },
+      {
+        "ariaLabel": "Enter a prompt",
+        "cls": "cdk-textarea-autosize textarea ng-valid ng-touched ng-dirty",
+        "contentEditable": false,
+        "css": "textarea[aria-label=\"Enter a prompt\"]",
+        "d": 7,
+        "id": null,
+        "placeholder": "Start typing a prompt to see what our models can do",
+        "rect": {
+          "h": 32,
+          "w": 641,
+          "x": 25,
+          "y": 845
+        },
+        "role": null,
+        "tag": "textarea",
+        "textSample": "",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-add-media-button",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 25,
+          "y": 891
+        },
+        "role": null,
+        "tag": "ms-add-media-button",
+        "textSample": "add_circle",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-paid-api-key-button",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 36,
+          "x": 64,
+          "y": 891
+        },
+        "role": null,
+        "tag": "ms-paid-api-key-button",
+        "textSample": "key_off",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-prompt-box-tools",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 426,
+          "x": 108,
+          "y": 891
+        },
+        "role": null,
+        "tag": "ms-prompt-box-tools",
+        "textSample": "widgets",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-stt-button",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 534,
+          "y": 891
+        },
+        "role": null,
+        "tag": "ms-stt-button",
+        "textSample": "mic",
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "cls": "composer-send-button",
+        "contentEditable": false,
+        "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button",
+        "d": 7,
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 92,
+          "x": 574,
+          "y": 891
+        },
+        "role": null,
+        "tag": "ms-run-button",
+        "textSample": "Run keyboard_command_key keyboard_return",
+        "visible": true
+      }
+    ],
+    "rootTag": "ms-app",
+    "truncated": false
+  },
+  "scrollableNodes": [],
+  "turns": {
+    "returned": 6,
+    "totalTurnsInDom": 48,
+    "turnsReversed": [
+      {
+        "codeBlockCount": 0,
+        "codeBlocks": [],
+        "fromEndIndex": 0,
+        "id": null,
+        "proseChars": 0,
+        "prosePreview": "",
+        "proseTruncated": false,
+        "role": "Model"
+      },
+      {
+        "codeBlockCount": 0,
+        "codeBlocks": [],
+        "fromEndIndex": 1,
+        "id": "turn-814099E3-3699-4708-8DDA-35BE708D9AF4",
+        "proseChars": 0,
+        "prosePreview": "",
+        "proseTruncated": false,
+        "role": "Model"
+      },
+      {
+        "codeBlockCount": 0,
+        "codeBlocks": [],
+        "fromEndIndex": 2,
+        "id": null,
+        "proseChars": 13,
+        "prosePreview": "Model 4:04 PM",
+        "proseTruncated": false,
+        "role": "Model"
+      },
+      {
+        "codeBlockCount": 0,
+        "codeBlocks": [],
+        "fromEndIndex": 3,
+        "id": "turn-0881FB47-EF10-4E55-8C13-6AA9BB0F950D",
+        "proseChars": 13,
+        "prosePreview": "Model 4:04 PM",
+        "proseTruncated": false,
+        "role": "Model"
+      },
+      {
+        "codeBlockCount": 0,
+        "codeBlocks": [],
+        "fromEndIndex": 4,
+        "id": null,
+        "proseChars": 1086,
+        "prosePreview": "User 3:43 PM🔍 CLIENT PARSER SUMMARY:• Target: Workshop• Containers: 5• Net Diff: +360 / -201 lines (CRC: fh6ci0)• File Modifications (2):Piano3D/src/GlowTunesBridge.js: +220 / -90 LOC (+5428 B) [AST Patch]Library/PianoPerformanceKit.js: +140 / -111 LOC (+2115 B) [AST Patch]📊 EXECUTION RESPONSE:⚡ SERVER SCRIPT OUTPUT:--- Return Value ---{\"pianoSon",
+        "proseTruncated": true,
+        "role": "User"
+      },
+      {
+        "codeBlockCount": 0,
+        "codeBlocks": [],
+        "fromEndIndex": 5,
+        "id": "turn-87857C16-341F-40B0-91E2-3FD69A53D642",
+        "proseChars": 1086,
+        "prosePreview": "User 3:43 PM🔍 CLIENT PARSER SUMMARY:• Target: Workshop• Containers: 5• Net Diff: +360 / -201 lines (CRC: fh6ci0)• File Modifications (2):Piano3D/src/GlowTunesBridge.js: +220 / -90 LOC (+5428 B) [AST Patch]Library/PianoPerformanceKit.js: +140 / -111 LOC (+2115 B) [AST Patch]📊 EXECUTION RESPONSE:⚡ SERVER SCRIPT OUTPUT:--- Return Value ---{\"pianoSon",
+        "proseTruncated": true,
+        "role": "User"
+      }
+    ]
+  },
+  "componentQueries": {
+    "[ng-version]": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "contentEditable": false,
+        "css": "app-root",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "tag": "app-root",
+        "textSample": "Skip to main contentExplorechat_sparkPlaygroundhistoryHistoryBuildaddNew appwidg",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]"
+      }
+    ],
+    "ms-app": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "app-root > ms-app",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 950,
+          "w": 690,
+          "x": 0,
+          "y": 0
+        },
+        "role": null,
+        "tag": "ms-app",
+        "textSample": "Skip to main contentExplorechat_sparkPlaygroundhistoryHistoryBuildaddNew appwidg",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]"
+      }
+    ],
+    "ms-autoscroll-container": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "hide-scrollbar",
+        "contentEditable": false,
+        "css": "section.chunk-editor-main > div.chat-container > div.chat-view-container > ms-chat-session > ms-autoscroll-container.hide-scrollbar",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 650,
+          "x": 20,
+          "y": 82
+        },
+        "role": null,
+        "scrollable": {
+          "h": 750,
+          "sh": 51474,
+          "sy": 50724
+        },
+        "tag": "ms-autoscroll-container",
+        "textSample": "more_vertmore_vert Model 3:23 PM auto_awesome Thought keyboard_arrow_down psycho",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]"
+      }
+    ],
+    "ms-chat-session": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-chunk-editor > section.chunk-editor-main > div.chat-container > div.chat-view-container > ms-chat-session",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 650,
+          "x": 20,
+          "y": 82
+        },
+        "role": null,
+        "tag": "ms-chat-session",
+        "textSample": "more_vertmore_vert Model 3:23 PM auto_awesome Thought keyboard_arrow_down psycho",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]"
+      }
+    ],
+    "ms-chat-turn": [
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-8AFA446B-A44B-442E-BBA0-DDBC18F260AA"
+        },
+        "cls": "user-turn has-turn-container first-turn-with-actions followed-by-activity",
+        "contentEditable": false,
+        "css": "#turn-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+        "id": "turn-8AFA446B-A44B-442E-BBA0-DDBC18F260AA",
+        "placeholder": null,
+        "rect": {
+          "h": 447,
+          "w": 650,
+          "x": 20,
+          "y": -50630
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-9F86B952-836E-4E8C-BEC8-2D033299B5D1"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.agent-turn",
+        "id": "turn-9F86B952-836E-4E8C-BEC8-2D033299B5D1",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -50175
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:23 PM auto_awesome Thought keyboard_arrow_down psychology Anal",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[2]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-69C089CA-EA74-4817-A6BA-594E3C29195F"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-69C089CA-EA74-4817-A6BA-594E3C29195F",
+        "id": "turn-69C089CA-EA74-4817-A6BA-594E3C29195F",
+        "placeholder": null,
+        "rect": {
+          "h": 635,
+          "w": 650,
+          "x": 20,
+          "y": -50091
+        },
+        "role": null,
+        "scrollable": {
+          "h": 635,
+          "sh": 654,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertLet's tackle these systematically, one focused step at a time. Here",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[3]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-174DA62A-0615-4D8B-976E-98F3421277A9"
+        },
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.user-turn",
+        "id": "turn-174DA62A-0615-4D8B-976E-98F3421277A9",
+        "placeholder": null,
+        "rect": {
+          "h": 26525,
+          "w": 650,
+          "x": 20,
+          "y": -49448
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-8C05E497-8914-48F9-AFC0-4B18C0424B66"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-8C05E497-8914-48F9-AFC0-4B18C0424B66",
+        "id": "turn-8C05E497-8914-48F9-AFC0-4B18C0424B66",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -22916
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:24 PM auto_awesome Thought keyboard_arrow_down psychology Disc",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[2]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-9911A6DA-CFBB-4E97-9AB2-451AAF189808"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.agent-turn",
+        "id": "turn-9911A6DA-CFBB-4E97-9AB2-451AAF189808",
+        "placeholder": null,
+        "rect": {
+          "h": 324,
+          "w": 650,
+          "x": 20,
+          "y": -22832
+        },
+        "role": null,
+        "scrollable": {
+          "h": 324,
+          "sh": 343,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertFound the core files in Piano3D/, WorkshopAssets/, Library/PianoPer",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[3]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-6A548185-6F87-4420-93EB-5494389F1534"
+        },
+        "cls": "text-chunk-host user-turn has-turn-container followed-by-activity",
+        "contentEditable": false,
+        "css": "ms-autoscroll-container.hide-scrollbar > div > div.chat-session-content > div.chat-turn-exchange > ms-chat-turn.text-chunk-host.user-turn",
+        "id": "turn-6A548185-6F87-4420-93EB-5494389F1534",
+        "placeholder": null,
+        "rect": {
+          "h": 6371,
+          "w": 650,
+          "x": 20,
+          "y": -22500
+        },
+        "role": null,
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vert",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-560A62BB-CB61-4121-B853-7873B6D5DB1B"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-560A62BB-CB61-4121-B853-7873B6D5DB1B",
+        "id": "turn-560A62BB-CB61-4121-B853-7873B6D5DB1B",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -16121
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:26 PM auto_awesome Thought keyboard_arrow_down psychology Dete",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[2]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-DEB5D697-5E81-4884-8787-C6C3ECCB29E0"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-DEB5D697-5E81-4884-8787-C6C3ECCB29E0",
+        "id": "turn-DEB5D697-5E81-4884-8787-C6C3ECCB29E0",
+        "placeholder": null,
+        "rect": {
+          "h": 502,
+          "w": 650,
+          "x": 20,
+          "y": -16037
+        },
+        "role": null,
+        "scrollable": {
+          "h": 502,
+          "sh": 521,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertLooks like Luno staged those requested files into your Outbox separ",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[3]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620"
+        },
+        "cls": "user-turn has-turn-container is-pinned followed-by-activity",
+        "contentEditable": false,
+        "css": "#turn-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+        "id": "turn-9A5F2F90-E65C-44A8-8FBC-8EA7296CF620",
+        "placeholder": null,
+        "rect": {
+          "h": 125,
+          "w": 650,
+          "x": 20,
+          "y": -14894
+        },
+        "role": null,
+        "scrollable": {
+          "h": 125,
+          "sh": 141,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-D0244EC4-5671-4EF4-9CB0-1851D9D03D24"
+        },
+        "cls": "text-chunk-host agent-turn has-turn-container has-pinned-prompt thought-activity-host",
+        "contentEditable": false,
+        "css": "#turn-D0244EC4-5671-4EF4-9CB0-1851D9D03D24",
+        "id": "turn-D0244EC4-5671-4EF4-9CB0-1851D9D03D24",
+        "placeholder": null,
+        "rect": {
+          "h": 82,
+          "w": 650,
+          "x": 20,
+          "y": -15382
+        },
+        "role": null,
+        "scrollable": {
+          "h": 82,
+          "sh": 101,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "more_vert Model 3:29 PM auto_awesome Thought keyboard_arrow_down psychology Isol",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[2]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "turn-596AF8B2-9882-43E6-9748-1560B37CB307"
+        },
+        "cls": "text-chunk-host agent-turn has-pinned-prompt has-turn-container",
+        "contentEditable": false,
+        "css": "#turn-596AF8B2-9882-43E6-9748-1560B37CB307",
+        "id": "turn-596AF8B2-9882-43E6-9748-1560B37CB307",
+        "placeholder": null,
+        "rect": {
+          "h": 530,
+          "w": 650,
+          "x": 20,
+          "y": -15299
+        },
+        "role": null,
+        "scrollable": {
+          "h": 530,
+          "sh": 549,
+          "sy": 0
+        },
+        "tag": "ms-chat-turn",
+        "textSample": "editmore_vertI've read all four files and already spotted the exact causes for t",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[3]"
+      }
+    ],
+    "ms-prompt-chunk": [
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "9F86B952-836E-4E8C-BEC8-2D033299B5D1"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "ms-chat-turn.text-chunk-host.agent-turn > div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk",
+        "id": "9F86B952-836E-4E8C-BEC8-2D033299B5D1",
+        "placeholder": null,
+        "rect": {
+          "h": 22,
+          "w": 625,
+          "x": 33,
+          "y": -50120
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "auto_awesome Thought keyboard_arrow_down psychology Analyzed User Request Detail",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[2]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "69C089CA-EA74-4817-A6BA-594E3C29195F"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\36 9C089CA-EA74-4817-A6BA-594E3C29195F",
+        "id": "69C089CA-EA74-4817-A6BA-594E3C29195F",
+        "placeholder": null,
+        "rect": {
+          "h": 602,
+          "w": 625,
+          "x": 33,
+          "y": -50083
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "Let's tackle these systematically, one focused step at a time. Here is our 5-ste",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "8C05E497-8914-48F9-AFC0-4B18C0424B66"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\38 C05E497-8914-48F9-AFC0-4B18C0424B66",
+        "id": "8C05E497-8914-48F9-AFC0-4B18C0424B66",
+        "placeholder": null,
+        "rect": {
+          "h": 22,
+          "w": 625,
+          "x": 33,
+          "y": -22861
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "auto_awesome Thought keyboard_arrow_down psychology Discovered critical asset an",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[2]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "9911A6DA-CFBB-4E97-9AB2-451AAF189808"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "ms-chat-turn.text-chunk-host.agent-turn > div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk",
+        "id": "9911A6DA-CFBB-4E97-9AB2-451AAF189808",
+        "placeholder": null,
+        "rect": {
+          "h": 291,
+          "w": 625,
+          "x": 33,
+          "y": -22823
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "Found the core files in Piano3D/, WorkshopAssets/, Library/PianoPerformanceKit.j",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "560A62BB-CB61-4121-B853-7873B6D5DB1B"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\35 60A62BB-CB61-4121-B853-7873B6D5DB1B",
+        "id": "560A62BB-CB61-4121-B853-7873B6D5DB1B",
+        "placeholder": null,
+        "rect": {
+          "h": 22,
+          "w": 625,
+          "x": 33,
+          "y": -16066
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "auto_awesome Thought keyboard_arrow_down psychology Detected auto-staged LLM req",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[2]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "DEB5D697-5E81-4884-8787-C6C3ECCB29E0"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#DEB5D697-5E81-4884-8787-C6C3ECCB29E0",
+        "id": "DEB5D697-5E81-4884-8787-C6C3ECCB29E0",
+        "placeholder": null,
+        "rect": {
+          "h": 468,
+          "w": 625,
+          "x": 33,
+          "y": -16028
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "Looks like Luno staged those requested files into your Outbox separately from th",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "D0244EC4-5671-4EF4-9CB0-1851D9D03D24"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#D0244EC4-5671-4EF4-9CB0-1851D9D03D24",
+        "id": "D0244EC4-5671-4EF4-9CB0-1851D9D03D24",
+        "placeholder": null,
+        "rect": {
+          "h": 22,
+          "w": 625,
+          "x": 33,
+          "y": -15328
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "auto_awesome Thought keyboard_arrow_down psychology Isolated multiple root cause",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[2]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "596AF8B2-9882-43E6-9748-1560B37CB307"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\35 96AF8B2-9882-43E6-9748-1560B37CB307",
+        "id": "596AF8B2-9882-43E6-9748-1560B37CB307",
+        "placeholder": null,
+        "rect": {
+          "h": 496,
+          "w": 625,
+          "x": 33,
+          "y": -15290
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "I've read all four files and already spotted the exact causes for two of the bug",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "BDA4C60A-0A12-48DE-8340-1A19C9CF992F"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#BDA4C60A-0A12-48DE-8340-1A19C9CF992F",
+        "id": "BDA4C60A-0A12-48DE-8340-1A19C9CF992F",
+        "placeholder": null,
+        "rect": {
+          "h": 22,
+          "w": 625,
+          "x": 33,
+          "y": -14263
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "auto_awesome Thought keyboard_arrow_down psychology Analyze the server output ch",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[5]/ms-chat-turn[2]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "48ED1D94-974C-4C9D-B53E-7B45B11C2262"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\34 8ED1D94-974C-4C9D-B53E-7B45B11C2262",
+        "id": "48ED1D94-974C-4C9D-B53E-7B45B11C2262",
+        "placeholder": null,
+        "rect": {
+          "h": 856,
+          "w": 625,
+          "x": 33,
+          "y": -14226
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "Let's knock out the first two fixes right now while running a quick diagnostic o",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[5]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "9D0E0986-2F52-4A03-BF47-2B8E8A0308FE"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\39 D0E0986-2F52-4A03-BF47-2B8E8A0308FE",
+        "id": "9D0E0986-2F52-4A03-BF47-2B8E8A0308FE",
+        "placeholder": null,
+        "rect": {
+          "h": 22,
+          "w": 625,
+          "x": 33,
+          "y": -3594
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "auto_awesome Thought keyboard_arrow_down psychology Uncovered critical server ou",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[6]/ms-chat-turn[2]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "id": "79D8C75E-F6D3-46B4-BE20-08AFAA9DF1E2"
+        },
+        "cls": "text-chunk",
+        "contentEditable": false,
+        "css": "#\\37 9D8C75E-F6D3-46B4-BE20-08AFAA9DF1E2",
+        "id": "79D8C75E-F6D3-46B4-BE20-08AFAA9DF1E2",
+        "placeholder": null,
+        "rect": {
+          "h": 548,
+          "w": 625,
+          "x": 33,
+          "y": -3556
+        },
+        "role": null,
+        "tag": "ms-prompt-chunk",
+        "textSample": "Huge breakthrough on both mysteries!Look at what the server just found in pianor",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[6]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]"
+      }
+    ],
+    "ms-text-chunk": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 602,
+          "w": 625,
+          "x": 33,
+          "y": -50083
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "Let's tackle these systematically, one focused step at a time. Here is our 5-ste",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 291,
+          "w": 625,
+          "x": 33,
+          "y": -22823
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "Found the core files in Piano3D/, WorkshopAssets/, Library/PianoPerformanceKit.j",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 468,
+          "w": 625,
+          "x": 33,
+          "y": -16028
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "Looks like Luno staged those requested files into your Outbox separately from th",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 496,
+          "w": 625,
+          "x": 33,
+          "y": -15290
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "I've read all four files and already spotted the exact causes for two of the bug",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 856,
+          "w": 625,
+          "x": 33,
+          "y": -14226
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "Let's knock out the first two fixes right now while running a quick diagnostic o",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[5]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 548,
+          "w": 625,
+          "x": 33,
+          "y": -3556
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "Huge breakthrough on both mysteries!Look at what the server just found in pianor",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[6]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 1357,
+          "w": 625,
+          "x": 33,
+          "y": -2669
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "That explains it completely! Because the hyphens and underscores were stripped f",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[7]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.user-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk.user-prompt > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 1224,
+          "w": 499,
+          "x": 143,
+          "y": -1229
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "🔍 CLIENT PARSER SUMMARY:• Target: Workshop• Containers: 5• Net Diff: +360 / -20",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[8]/ms-chat-turn[1]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "",
+        "contentEditable": false,
+        "css": "div.chat-turn-container.code-block-aligner > div.virtual-scroll-container.model-prompt-container > div.turn-content > ms-prompt-chunk.text-chunk > ms-text-chunk",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 0,
+          "w": 625,
+          "x": 33,
+          "y": 430
+        },
+        "role": null,
+        "tag": "ms-text-chunk",
+        "textSample": "",
+        "visible": false,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[8]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]"
+      }
+    ],
+    "ms-thought-chunk": [],
+    "ms-code-block": [
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 38,
+          "w": 625,
+          "x": 33,
+          "y": -49600
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: SERVE",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 38,
+          "w": 625,
+          "x": 33,
+          "y": -22651
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script type=\"application/lun",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 240,
+          "w": 625,
+          "x": 33,
+          "y": -15858
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmldownloadcontent_copyexpand_less<script type=\"application/luno-request\" ",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 38,
+          "w": 625,
+          "x": 33,
+          "y": -14867
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: SERVE",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 38,
+          "w": 625,
+          "x": 33,
+          "y": -13694
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"Piano3D/sr",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[5]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 38,
+          "w": 625,
+          "x": 33,
+          "y": -3104
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: SERVE",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[6]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "data-test-language": "html"
+        },
+        "cls": "",
+        "contentEditable": false,
+        "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 38,
+          "w": 625,
+          "x": 33,
+          "y": -1789
+        },
+        "role": null,
+        "tag": "ms-code-block",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"Piano3D/sr",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[7]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+      }
+    ],
+    "ms-autosize-textarea": [],
+    "ms-prompt-scrollbar, [class*=\"scrollbar\"]": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "hide-scrollbar",
+        "contentEditable": false,
+        "css": "section.chunk-editor-main > div.chat-container > div.chat-view-container > ms-chat-session > ms-autoscroll-container.hide-scrollbar",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 650,
+          "x": 20,
+          "y": 82
+        },
+        "role": null,
+        "scrollable": {
+          "h": 750,
+          "sh": 51474,
+          "sy": 50724
+        },
+        "tag": "ms-autoscroll-container",
+        "textSample": "more_vertmore_vert Model 3:23 PM auto_awesome Thought keyboard_arrow_down psycho",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "scrollbar-track",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 750,
+          "w": 32,
+          "x": 658,
+          "y": 82
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "scrollbar-line",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.scrollbar-line",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 730,
+          "w": 1,
+          "x": 674,
+          "y": 92
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": false,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "scrollbar-handle",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.scrollbar-handle",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 80,
+          "w": 8,
+          "x": 670,
+          "y": 736
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[2]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-item",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 658,
+          "y": 82
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[3]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-dot",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Paste December 09, 2026 - 3:23PM\"] > div.items-scrollbar-dot",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 10,
+          "w": 6,
+          "x": 671,
+          "y": 93
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[3]/button[1]/div[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-item",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 658,
+          "y": 185
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[4]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-dot",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 10,
+          "w": 6,
+          "x": 671,
+          "y": 196
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[4]/button[1]/div[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-item",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 658,
+          "y": 287
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[5]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-dot",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 10,
+          "w": 6,
+          "x": 671,
+          "y": 298
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[5]/button[1]/div[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-item",
+        "contentEditable": false,
+        "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 32,
+          "w": 32,
+          "x": 658,
+          "y": 390
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[6]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "items-scrollbar-dot",
+        "contentEditable": false,
+        "css": "button[aria-label=\"Paste December 09, 2026 - 3:29PM\"] > div.items-scrollbar-dot",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 10,
+          "w": 6,
+          "x": 671,
+          "y": 401
+        },
+        "role": null,
+        "tag": "div",
+        "textSample": "",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-items-scrollbar[1]/div[1]/div[6]/button[1]/div[1]"
+      }
+    ],
+    "mat-expansion-panel, mat-expansion-panel-header": [
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "mat-expansion-panel sticky-header mat-expansion-panel-animations-enabled",
+        "contentEditable": false,
+        "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -49599
+        },
+        "role": null,
+        "scrollable": {
+          "h": 36,
+          "sh": 1074,
+          "sy": 0
+        },
+        "tag": "mat-expansion-panel",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: SERVE",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-0",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-0",
+          "role": "button"
+        },
+        "cls": "mat-expansion-panel-header mat-focus-indicator sticky",
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-0",
+        "id": "mat-expansion-panel-header-0",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -49599
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[1]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/mat-expansion-panel-header[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "mat-expansion-panel sticky-header mat-expansion-panel-animations-enabled",
+        "contentEditable": false,
+        "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -22650
+        },
+        "role": null,
+        "scrollable": {
+          "h": 36,
+          "sh": 1800,
+          "sy": 0
+        },
+        "tag": "mat-expansion-panel",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script type=\"application/lun",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-1",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-1",
+          "role": "button"
+        },
+        "cls": "mat-expansion-panel-header mat-focus-indicator sticky",
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-1",
+        "id": "mat-expansion-panel-header-1",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -22650
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[2]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/mat-expansion-panel-header[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "mat-expansion-panel sticky-header mat-expansion-panel-animations-enabled mat-expanded",
+        "contentEditable": false,
+        "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 238,
+          "w": 623,
+          "x": 34,
+          "y": -15857
+        },
+        "role": null,
+        "tag": "mat-expansion-panel",
+        "textSample": "code Htmldownloadcontent_copyexpand_less<script type=\"application/luno-request\" ",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-2",
+          "aria-disabled": "false",
+          "aria-expanded": "true",
+          "id": "mat-expansion-panel-header-2",
+          "role": "button"
+        },
+        "cls": "mat-expansion-panel-header mat-focus-indicator sticky mat-expanded",
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-2",
+        "id": "mat-expansion-panel-header-2",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -15655
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmldownloadcontent_copyexpand_less",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[3]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/mat-expansion-panel-header[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "mat-expansion-panel sticky-header mat-expansion-panel-animations-enabled",
+        "contentEditable": false,
+        "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -14866
+        },
+        "role": null,
+        "scrollable": {
+          "h": 36,
+          "sh": 2042,
+          "sy": 0
+        },
+        "tag": "mat-expansion-panel",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: SERVE",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-3",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-3",
+          "role": "button"
+        },
+        "cls": "mat-expansion-panel-header mat-focus-indicator sticky",
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-3",
+        "id": "mat-expansion-panel-header-3",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -14866
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[4]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/mat-expansion-panel-header[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "mat-expansion-panel sticky-header mat-expansion-panel-animations-enabled",
+        "contentEditable": false,
+        "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -13693
+        },
+        "role": null,
+        "scrollable": {
+          "h": 36,
+          "sh": 12250,
+          "sy": 0
+        },
+        "tag": "mat-expansion-panel",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"Piano3D/sr",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[5]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-4",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-4",
+          "role": "button"
+        },
+        "cls": "mat-expansion-panel-header mat-focus-indicator sticky",
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-4",
+        "id": "mat-expansion-panel-header-4",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -13693
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[5]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/mat-expansion-panel-header[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {},
+        "cls": "mat-expansion-panel sticky-header mat-expansion-panel-animations-enabled",
+        "contentEditable": false,
+        "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+        "id": null,
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -3103
+        },
+        "role": null,
+        "scrollable": {
+          "h": 36,
+          "sh": 2196,
+          "sy": 0
+        },
+        "tag": "mat-expansion-panel",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: SERVE",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[6]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]"
+      },
+      {
+        "ariaLabel": null,
+        "attrs": {
+          "aria-controls": "cdk-accordion-child-5",
+          "aria-disabled": "false",
+          "aria-expanded": "false",
+          "id": "mat-expansion-panel-header-5",
+          "role": "button"
+        },
+        "cls": "mat-expansion-panel-header mat-focus-indicator sticky",
+        "contentEditable": false,
+        "css": "#mat-expansion-panel-header-5",
+        "id": "mat-expansion-panel-header-5",
+        "placeholder": null,
+        "rect": {
+          "h": 36,
+          "w": 623,
+          "x": 34,
+          "y": -3103
+        },
+        "role": "button",
+        "tag": "mat-expansion-panel-header",
+        "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more",
+        "visible": true,
+        "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[1]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[6]/ms-chat-turn[3]/div[1]/div[2]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/mat-expansion-panel-header[1]"
+      }
+    ]
+  }
+}

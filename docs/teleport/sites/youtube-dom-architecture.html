@@ -1,0 +1,33 @@
+<article class="tp-doc">
+  <h1>📺 YouTube — Verified Live DOM &amp; Card Architecture</h1>
+  <p class="tp-lead">
+    Empirical DOM blueprint captured live from <code>www.youtube.com</code> (Home Grid, Watch Page, Watch Sidebar &amp; Shorts) via <code>luno.ext</code>.
+  </p>
+
+  <h2>1. Modern CamelCase Lockup Cards (Home Grid &amp; Watch Sidebar)</h2>
+  <p>
+    YouTube replaced legacy BEM classes (<code>.yt-lockup-metadata-view-model__title</code>) with camelCase classes inside <code>yt-lockup-view-model</code>:
+  </p>
+  <pre>yt-lockup-view-model.lockup
+  └─ div.ytLockupViewModelHost (.ytLockupViewModelVertical | .ytLockupViewModelHorizontal)
+       ├─ a.ytLockupViewModelContentImage[href="/watch?v=..."]
+       │    └─ yt-thumbnail-view-model &gt; yt-thumbnail-bottom-overlay-view-model (duration badge)
+       └─ div.ytLockupViewModelMetadata
+            └─ yt-lockup-metadata-view-model
+                 ├─ div.ytLockupMetadataViewModelTextContainer (title h3/a + channel/views/age)
+                 └─ div.ytLockupMetadataViewModelMenuButton</pre>
+
+  <h2>2. Modern Shorts Shelf Cards</h2>
+  <pre>ytm-shorts-lockup-view-model-v2 &gt; ytm-shorts-lockup-view-model
+  ├─ a.shortsLockupViewModelHostEndpoint[href="/shorts/..."]
+  └─ div.shortsLockupViewModelHostOutsideMetadata &gt; div
+       ├─ h3.shortsLockupViewModelHostMetadataTitle &gt; a
+       └─ div.shortsLockupViewModelHostOutsideMetadataSubhead (views)</pre>
+
+  <h2>3. Watch Header, SPA Retention &amp; Comment Dictation</h2>
+  <ul>
+    <li><strong>Polymer SPA Hidden Pages:</strong> On Watch pages (<code>/watch?v=...</code>), previous Home <code>ytd-browse</code> cards stay mounted in DOM with <code>0×0</code> rects — always skip <code>0×0</code> / hidden ancestors when scanning or querying.</li>
+    <li><strong>Watch Header Title:</strong> <code>ytd-watch-metadata #title h1</code>.</li>
+    <li><strong>Comment Composer:</strong> <code>div#contenteditable-root[aria-label="Add a comment..."][contenteditable="true"]</code> inside <code>ytd-commentbox</code> — anchor dictation cleanly above so Emoji/Cancel/Comment buttons underneath stay visible.</li>
+  </ul>
+</article>

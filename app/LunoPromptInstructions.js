@@ -52,15 +52,18 @@ class LunoPromptInstructions {
         '  static async method(args) { /* complete method body, no "// ..." omissions */ }',
         '  </' + scr + '>',
         '• Full new file: <' + scr + ' data-file="Proj/NewFile.js">...</' + scr + '> (also <style>, <template> for HTML/docs, <svg>).',
-        '• RUN ON SERVER (local Node.js recon/transforms; NEVER guess OS paths like ~/src vs ~/source or assume node_modules packages—always use env.rootDir [active project], env.webRootDir [parent workspace with all sibling projects + Luno/ + Library/], env.lunoRootDir, LunoServer.resolveProjectBaseDir("Proj"), env.input, and Node built-ins like fs/path/new Function):',
+        '• LOCAL NODE / RUN: SERVER (local Node.js recon/transforms/GLB inspection; NEVER guess OS paths or assume node_modules—always use env.rootDir [active project], env.webRootDir [parent workspace with all sibling projects + Luno/ + Library/], env.lunoRootDir, LunoServer.resolveProjectBaseDir("Proj"), env.input, and Node built-ins like fs/path/new Function):',
         '  <' + scr + ' data-file="RUN: SERVER" data-action="run-server" data-outbox="on-data">',
         '  const fs = require("fs"); return { root: env.rootDir };',
         '  </' + scr + '>',
-        '• RUN ON CLIENT (live browser execution; receives (UITools, ClientApp, luno) where luno.tp = Teleport DOM bridge, luno.server(code, input) chains into Node, luno.outbox(title, data) stages directly to Outbox, luno.fs = local/IndexedDB storage; optional data-outbox="always|on-data|on-error|never"):',
-        '  <' + scr + ' data-file="RUN: CLIENT" data-action="run-client">...</' + scr + '>'
+        '• BROWSER LIVE / RUN: CLIENT (live browser execution; receives (UITools, ClientApp, luno) where luno.ext = Chrome extension live-tab RPC, luno.tp = Teleport DOM bridge, luno.server(code, input) chains into Local Node, luno.outbox(title, data) stages directly to Outbox, luno.fs = local/IndexedDB storage; optional data-outbox="always|on-data|on-error|never"):',
+        '  <' + scr + ' data-file="RUN: CLIENT" data-action="run-client">...</' + scr + '>',
+        '• DEMAND-PAGED POWER DOCS (pull via luno-request only when working in these domains):',
+        '  - Live Web Scraping (luno.ext / luno.tp) & GLB 3D Scraping (luno.glb): Luno/docs/LunoWebAndGlbScrapingDoc.js',
+        '  - Extension Dictation & Site Scraping Handoff / Roadmap: LunoExtension/SITE_SCRAPING_HANDOFF.html, LunoExtension/DICTATION_ROADMAP.html',
+        '  - Verified Site DOM Blueprints: Luno/docs/teleport/sites/ (quora, aistudio, llm-chat, youtube)'
       ].join('\n');
     }
-
   static getSyntaxSafetyRules() {
       return [
         'SAFETY RULES:',

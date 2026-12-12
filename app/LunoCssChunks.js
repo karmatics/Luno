@@ -69,121 +69,112 @@ class LunoCssChunks {
         LunoCssChunks.getAnimationCSS(glowEnabled, true)
       ].join('\n\n');
     }
+
   static getPaletteVariables(state) {
-      var s = state || {};
-      var isLight = Boolean(s.isLightMode);
-      var hue = s.hueRotate !== undefined ? parseInt(s.hueRotate, 10) : 0;
-      var sat = s.saturation !== undefined ? parseInt(s.saturation, 10) : 100;
-      var contrast = s.contrast !== undefined ? parseInt(s.contrast, 10) : 100;
-      var fontSize = s.fontSize !== undefined ? parseInt(s.fontSize, 10) : 13;
-      var glowLevel = s.glowLevel !== undefined ? parseInt(s.glowLevel, 10) : 50;
+        var s = state || {};
+        var isLight = Boolean(s.isLightMode);
+        var hue = s.hueRotate !== undefined ? parseInt(s.hueRotate, 10) : 0;
+        var sat = s.saturation !== undefined ? parseInt(s.saturation, 10) : 100;
+        var contrast = s.contrast !== undefined ? parseInt(s.contrast, 10) : 100;
+        var fontSize = s.fontSize !== undefined ? parseInt(s.fontSize, 10) : 13;
+        var glowLevel = s.glowLevel !== undefined ? parseInt(s.glowLevel, 10) : 50;
 
-      if (isNaN(hue)) hue = 0;
-      if (isNaN(sat)) sat = 100;
-      if (isNaN(contrast)) contrast = 100;
-      if (isNaN(fontSize)) fontSize = 13;
-      if (isNaN(glowLevel)) glowLevel = 50;
+        if (isNaN(hue)) hue = 0;
+        if (isNaN(sat)) sat = 100;
+        if (isNaN(contrast)) contrast = 100;
+        if (isNaN(fontSize)) fontSize = 13;
+        if (isNaN(glowLevel)) glowLevel = 50;
 
-      var actualGlow = isLight ? 0 : glowLevel;
-      var glowBlur = Math.round(actualGlow * 0.35);
-      var glowOpacity = (actualGlow * 0.008).toFixed(2);
+        var actualGlow = isLight ? 0 : glowLevel;
+        var glowBlur = Math.round(actualGlow * 0.35);
+        var glowOpacity = (actualGlow * 0.008).toFixed(2);
 
-      // Primary Brand Accent (e.g. Cyan / Teal / User Custom Hue)
-      var primaryAccent = isLight
-        ? 'hsl(' + ((195 + hue) % 360) + ', ' + Math.min(100, Math.round(sat * 0.9)) + '%, 38%)'
-        : 'hsl(' + ((185 + hue) % 360) + ', ' + Math.min(100, sat) + '%, 50%)';
+        var primaryAccent = isLight
+          ? 'hsl(' + ((195 + hue) % 360) + ', ' + Math.min(100, Math.round(sat * 0.9)) + '%, 38%)'
+          : 'hsl(' + ((185 + hue) % 360) + ', ' + Math.min(100, sat) + '%, 50%)';
 
-      // Secondary Accent for Outbox / Prompts / Badges (Purple / Magenta)
-      var secondaryAccent = isLight
-        ? 'hsl(' + ((270 + hue) % 360) + ', ' + Math.min(100, Math.round(sat * 0.85)) + '%, 46%)'
-        : 'hsl(' + ((265 + hue) % 360) + ', ' + Math.min(100, sat) + '%, 68%)';
+        var secondaryAccent = isLight
+          ? 'hsl(' + ((270 + hue) % 360) + ', ' + Math.min(100, Math.round(sat * 0.85)) + '%, 46%)'
+          : 'hsl(' + ((265 + hue) % 360) + ', ' + Math.min(100, sat) + '%, 68%)';
 
-      // Green Accent for Inbox / Success
-      var successGreen = isLight
-        ? 'hsl(' + ((140 + (hue * 0.15)) % 360) + ', 72%, 34%)'
-        : 'hsl(' + ((140 + (hue * 0.15)) % 360) + ', 75%, 48%)';
+        var successGreen = isLight
+          ? 'hsl(' + ((140 + (hue * 0.15)) % 360) + ', 72%, 34%)'
+          : 'hsl(' + ((140 + (hue * 0.15)) % 360) + ', 75%, 48%)';
 
-      var glowColor = isLight
-        ? 'rgba(2, 132, 199, 0.12)'
-        : 'hsla(' + ((185 + hue) % 360) + ', ' + Math.min(100, sat) + '%, 50%, ' + glowOpacity + ')';
+        var glowColor = isLight
+          ? 'rgba(2, 132, 199, 0.12)'
+          : 'hsla(' + ((185 + hue) % 360) + ', ' + Math.min(100, sat) + '%, 50%, ' + glowOpacity + ')';
 
-      // Surface backgrounds computed from contrast slider
-      var bgPrimary = isLight
-        ? 'hsl(215, 25%, ' + Math.max(93, Math.min(99, 97 - (contrast - 100) * 0.08)) + '%)'
-        : 'hsl(222, 45%, ' + Math.max(2, Math.min(12, 6 - (contrast - 100) * 0.05)) + '%)';
+        var bgPrimary = isLight
+          ? 'hsl(215, 25%, ' + Math.max(93, Math.min(99, 97 - (contrast - 100) * 0.08)) + '%)'
+          : 'hsl(222, 45%, ' + Math.max(2, Math.min(12, 6 - (contrast - 100) * 0.05)) + '%)';
 
-      var bgSecondary = isLight
-        ? '#ffffff'
-        : 'hsl(216, 28%, ' + Math.max(6, Math.min(18, 11 - (contrast - 100) * 0.05)) + '%)';
+        var bgSecondary = isLight
+          ? '#ffffff'
+          : 'hsl(216, 28%, ' + Math.max(6, Math.min(18, 11 - (contrast - 100) * 0.05)) + '%)';
 
-      var bgCard = isLight
-        ? '#ffffff'
-        : 'hsl(217, 24%, ' + Math.max(7, Math.min(20, 13 - (contrast - 100) * 0.05)) + '%)';
+        var bgCard = isLight
+          ? '#ffffff'
+          : 'hsl(217, 24%, ' + Math.max(7, Math.min(20, 13 - (contrast - 100) * 0.05)) + '%)';
 
-      var bgInput = isLight ? '#ffffff' : 'hsl(222, 45%, 4%)';
-      var bgHover = isLight ? 'hsl(215, 20%, 94%)' : 'hsl(215, 25%, 16%)';
+        var bgInput = isLight ? '#ffffff' : 'hsl(222, 45%, 4%)';
+        var bgHover = isLight ? 'hsl(215, 20%, 94%)' : 'hsl(215, 25%, 16%)';
 
-      var textPrimary = isLight
-        ? 'hsl(222, 45%, ' + Math.max(5, Math.min(22, 11 - (contrast - 100) * 0.1)) + '%)'
-        : 'hsl(210, 40%, ' + Math.max(86, Math.min(100, 96 + (contrast - 100) * 0.08)) + '%)';
+        var textPrimary = isLight
+          ? 'hsl(222, 45%, ' + Math.max(5, Math.min(22, 11 - (contrast - 100) * 0.1)) + '%)'
+          : 'hsl(210, 40%, ' + Math.max(86, Math.min(100, 96 + (contrast - 100) * 0.08)) + '%)';
 
-      var textSecondary = isLight ? '#475569' : '#8b949e';
-      var textCode = isLight ? '#15803d' : '#7ee787';
+        var textSecondary = isLight ? '#475569' : '#8b949e';
+        var textCode = isLight ? '#15803d' : '#7ee787';
 
-      var borderColor = isLight
-        ? 'hsl(215, 20%, ' + Math.max(75, Math.min(90, 84 - (contrast - 100) * 0.1)) + '%)'
-        : 'hsl(215, 20%, 20%)';
+        var borderColor = isLight
+          ? 'hsl(215, 20%, ' + Math.max(75, Math.min(90, 84 - (contrast - 100) * 0.1)) + '%)'
+          : 'hsl(215, 20%, 20%)';
 
-      var cardShadow = isLight
-        ? '0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04)'
-        : '0 4px 14px rgba(0, 0, 0, 0.4)';
+        var cardShadow = isLight
+          ? '0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04)'
+          : '0 4px 14px rgba(0, 0, 0, 0.4)';
 
-      var outboxGrad = isLight
-        ? 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)'
-        : 'linear-gradient(135deg, #271052 0%, #161b22 100%)';
+        var outboxGrad = isLight ? '#f5f3ff' : '#161224';
+        var inboxGrad = isLight ? '#f0fdf4' : '#0e1d15';
 
-      var inboxGrad = isLight
-        ? 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)'
-        : 'linear-gradient(135deg, #0d2818 0%, #161b22 100%)';
-
-      return [
-        ':root {',
-        '  --bg-primary: ' + bgPrimary + ';',
-        '  --bg-secondary: ' + bgSecondary + ';',
-        '  --bg-card: ' + bgCard + ';',
-        '  --bg-input: ' + bgInput + ';',
-        '  --bg-hover: ' + bgHover + ';',
-        '  --text-primary: ' + textPrimary + ';',
-        '  --text-secondary: ' + textSecondary + ';',
-        '  --text-accent: ' + primaryAccent + ';',
-        '  --text-code: ' + textCode + ';',
-        '  --border-color: ' + borderColor + ';',
-        '  --accent-primary: ' + primaryAccent + ';',
-        '  --accent-secondary: ' + secondaryAccent + ';',
-        '  --accent-green: ' + successGreen + ';',
-        '  --glow-color: ' + glowColor + ';',
-        '  --glow-blur: ' + glowBlur + 'px;',
-        '  --card-shadow: ' + cardShadow + ';',
-        '  --outbox-grad: ' + outboxGrad + ';',
-        '  --inbox-grad: ' + inboxGrad + ';',
-        '  --font-size-val: ' + fontSize + 'px;',
-        '}',
-        'html {',
-        '  font-size: ' + fontSize + 'px !important;',
-        '  background-color: var(--bg-primary) !important;',
-        '  color: var(--text-primary) !important;',
-        '}',
-        'html, body, #app-root {',
-        '  font-size: var(--font-size-val);',
-        '  filter: none !important;',
-        '}',
-        '/* Strict protection for WebGL 3D canvases, images, video, and iframes */',
-        'canvas, iframe, img, video {',
-        '  filter: none !important;',
-        '}'
-      ].join('\n');
-    }
-
+        return [
+          ':root {',
+          '  --bg-primary: ' + bgPrimary + ';',
+          '  --bg-secondary: ' + bgSecondary + ';',
+          '  --bg-card: ' + bgCard + ';',
+          '  --bg-input: ' + bgInput + ';',
+          '  --bg-hover: ' + bgHover + ';',
+          '  --text-primary: ' + textPrimary + ';',
+          '  --text-secondary: ' + textSecondary + ';',
+          '  --text-accent: ' + primaryAccent + ';',
+          '  --text-code: ' + textCode + ';',
+          '  --border-color: ' + borderColor + ';',
+          '  --accent-primary: ' + primaryAccent + ';',
+          '  --accent-secondary: ' + secondaryAccent + ';',
+          '  --accent-green: ' + successGreen + ';',
+          '  --glow-color: ' + glowColor + ';',
+          '  --glow-blur: ' + glowBlur + 'px;',
+          '  --card-shadow: ' + cardShadow + ';',
+          '  --outbox-grad: ' + outboxGrad + ';',
+          '  --inbox-grad: ' + inboxGrad + ';',
+          '  --font-size-val: ' + fontSize + 'px;',
+          '}',
+          'html {',
+          '  font-size: ' + fontSize + 'px !important;',
+          '  background-color: var(--bg-primary) !important;',
+          '  color: var(--text-primary) !important;',
+          '}',
+          'html, body, #app-root {',
+          '  font-size: var(--font-size-val);',
+          '  filter: none !important;',
+          '}',
+          '/* Strict protection for WebGL 3D canvases, images, video, and iframes */',
+          'canvas, iframe, img, video {',
+          '  filter: none !important;',
+          '}'
+        ].join('\n');
+      }
   static getBaseAndResetCSS() {
       return [
         '* { box-sizing: border-box; margin: 0; padding: 0; }',

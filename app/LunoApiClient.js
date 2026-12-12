@@ -221,101 +221,135 @@ class LunoApiClient {
           const pParam = effectiveProject ? ('&project=' + encodeURIComponent(effectiveProject)) : '';
           return await LunoApiClient.safeJsonFetch('/api/fs/read?path=' + encodeURIComponent(cleanFile) + pParam);
         }
+
   static async fetchAllCode(project = '', options = {}) {
-      const proj = project || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
-      const opts = (typeof options === 'boolean') ? { includeAllLibrary: options } : (options || {});
-      const includeProjectLibrary = (opts.includeProjectLibrary !== false);
-      const includeAllLibrary = Boolean(opts.includeAllLibrary || opts.includeLibrary);
+        const proj = project || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
+        const opts = (typeof options === 'boolean') ? { includeAllLibrary: options } : (options || {});
+        const includeProjectLibrary = (opts.includeProjectLibrary !== false);
+        const includeAllLibrary = Boolean(opts.includeAllLibrary || opts.includeLibrary);
+        const includeVisibilityExtras = Boolean(opts.includeVisibilityExtras);
 
-      const binaryExts = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.tiff', '.hdr', '.exr', '.glb', '.gltf', '.bin', '.obj', '.fbx', '.mp4', '.mov', '.webm', '.avi', '.mp3', '.wav', '.ogg', '.m4a', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.zip', '.tar', '.gz', '.pdf', '.exe', '.dmg', '.wasm'];
-      const isBinaryPath = (p) => {
-        const low = String(p || '').toLowerCase().split('?')[0];
-        return binaryExts.some(ext => low.endsWith(ext));
-      };
+        const binaryExts = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.tiff', '.hdr', '.exr', '.glb', '.gltf', '.bin', '.obj', '.fbx', '.mp4', '.mov', '.webm', '.avi', '.mp3', '.wav', '.ogg', '.m4a', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.zip', '.tar', '.gz', '.pdf', '.exe', '.dmg', '.wasm'];
+        const isBinaryPath = (p) => {
+          const low = String(p || '').toLowerCase().split('?')[0];
+          return binaryExts.some(ext => low.endsWith(ext));
+        };
 
-      if (!LunoApiClient.isStaticMode()) {
+        if (!LunoApiClient.isStaticMode()) {
+          try {
+            const params = [];
+            if (proj) params.push('project=' + encodeURIComponent(proj));
+            if (includeAllLibrary) {
+              params.push('allLibrary=true');
+            } else if (includeProjectLibrary) {
+              params.push('projectLibrary=true');
+            }
+            if (includeVisibilityExtras) {
+              params.push('visibilityExtras=true');
+            }
+            const q = params.length > 0 ? ('?' + params.join('&')) : '';
+            const data = await LunoApiClient.safeJsonFetch('/api/all-code' + q);
+            if (data && data.success && data.filesMap && Object.keys(data.filesMap).length > 0) {
+              const cleanMap = {};
+              const cleanManifest = [];
+              Object.keys(data.filesMap).forEach(k => {
+                if (!isBinaryPath(k)) {
+                  cleanMap[k] = data.filesMap[k];
+                  cleanManifest.push(k);
+                }
+              });
+              return { ...data, manifest: cleanManifest, filesMap: cleanMap };
+            }
+          } catch (serverErr) {
+            console.warn('[LunoApiClient] /api/all-code fallback to manifest assembly:', serverErr.message);
+          }
+        }
+
+        const manifest = [];
+        const filesMap = {};
+        const visibilityOnlyPaths = [];
+
+        let meta = {};
         try {
-          const params = [];
-          if (proj) params.push('project=' + encodeURIComponent(proj));
-          if (includeAllLibrary) {
-            params.push('allLibrary=true');
-          } else if (includeProjectLibrary) {
-            params.push('projectLibrary=true');
+          const metaRes = await LunoApiClient.fetchFsRead('luno.json', proj);
+          if (metaRes && metaRes.content) {
+            meta = JSON.parse(metaRes.content);
           }
-          const q = params.length > 0 ? ('?' + params.join('&')) : '';
-          const data = await LunoApiClient.safeJsonFetch('/api/all-code' + q);
-          if (data && data.success && data.filesMap && Object.keys(data.filesMap).length > 0) {
-            const cleanMap = {};
-            const cleanManifest = [];
-            Object.keys(data.filesMap).forEach(k => {
-              if (!isBinaryPath(k)) {
-                cleanMap[k] = data.filesMap[k];
-                cleanManifest.push(k);
-              }
-            });
-            return { ...data, manifest: cleanManifest, filesMap: cleanMap };
-          }
-        } catch (serverErr) {
-          console.warn('[LunoApiClient] /api/all-code fallback to manifest assembly:', serverErr.message);
+        } catch (e) {}
+
+        const discovered = new Set(['luno.json', 'index.html']);
+        [].concat(meta.main || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
+        [].concat(meta.styles || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
+        [].concat(meta.docs || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
+        [].concat(meta.files || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
+        if (meta.entrypoint && meta.entrypoint.file && !isBinaryPath(meta.entrypoint.file)) {
+          discovered.add(meta.entrypoint.file);
         }
-      }
 
-      const manifest = [];
-      const filesMap = {};
-
-      let meta = {};
-      try {
-        const metaRes = await LunoApiClient.fetchFsRead('luno.json', proj);
-        if (metaRes && metaRes.content) {
-          meta = JSON.parse(metaRes.content);
+        if (includeProjectLibrary || includeAllLibrary || proj.toLowerCase() === 'library') {
+          [].concat(meta.library || []).forEach(p => {
+            if (p && !isBinaryPath(p)) {
+              const cleanLib = p.replace(/^(?:Library|library)\//, '');
+              discovered.add('Library/' + cleanLib);
+            }
+          });
         }
-      } catch (e) {}
 
-      const discovered = new Set(['luno.json', 'index.html']);
-      [].concat(meta.main || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
-      [].concat(meta.styles || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
-      [].concat(meta.docs || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
-      [].concat(meta.files || []).forEach(p => { if (p && !isBinaryPath(p)) discovered.add(p); });
-      if (meta.entrypoint && meta.entrypoint.file && !isBinaryPath(meta.entrypoint.file)) {
-        discovered.add(meta.entrypoint.file);
-      }
-
-      if (includeProjectLibrary || includeAllLibrary || proj.toLowerCase() === 'library') {
-        [].concat(meta.library || []).forEach(p => {
-          if (p && !isBinaryPath(p)) {
-            const cleanLib = p.replace(/^(?:Library|library)\//, '');
-            discovered.add('Library/' + cleanLib);
-          }
-        });
-      }
-
-      const fileList = Array.from(discovered);
-      for (const rawFile of fileList) {
-        const cleanRel = LunoApiClient.cleanPath(rawFile);
-        if (isBinaryPath(cleanRel)) continue;
-        const isLibFile = cleanRel.startsWith('Library/');
-        const readProject = isLibFile ? 'Library' : proj;
-        const readPath = isLibFile ? cleanRel.slice(8) : cleanRel;
-
-        const readRes = await LunoApiClient.fetchFsRead(readPath, readProject);
-        if (readRes && readRes.success && readRes.content !== undefined) {
-          let canonicalKey = cleanRel;
-          if (!canonicalKey.startsWith('Library/') && !canonicalKey.startsWith(proj + '/')) {
-            canonicalKey = proj + '/' + canonicalKey;
-          }
-          manifest.push(canonicalKey);
-          filesMap[canonicalKey] = readRes.content;
+        const extraOnlySet = new Set();
+        if (includeVisibilityExtras && meta.visibilitySets && typeof meta.visibilitySets === 'object') {
+          const addVis = (entry, forceLib = false) => {
+            const raw = typeof entry === 'string' ? entry : (entry && (entry.path || entry.file));
+            if (!raw || typeof raw !== 'string') return;
+            let clean = raw.trim().replace(/:(full|public|skeleton)$/i, '').replace(/\\/g, '/').replace(/^\/+/, '');
+            if (forceLib && !clean.toLowerCase().startsWith('library/')) clean = 'Library/' + clean;
+            if (!clean || isBinaryPath(clean)) return;
+            if (!discovered.has(clean)) {
+              discovered.add(clean);
+              extraOnlySet.add(clean);
+            }
+          };
+          Object.values(meta.visibilitySets).forEach(setDef => {
+            const fArr = Array.isArray(setDef) ? setDef : (setDef && Array.isArray(setDef.files) ? setDef.files : []);
+            const lArr = (setDef && Array.isArray(setDef.library)) ? setDef.library : [];
+            fArr.forEach(e => addVis(e, false));
+            lArr.forEach(e => addVis(e, true));
+          });
         }
-      }
 
-      return {
-        success: true,
-        activeProjectName: proj,
-        activeRootDir: LunoApiClient.isStaticMode() ? 'IndexedDB Storage' : 'Project Root',
-        manifest: manifest,
-        filesMap: filesMap
-      };
-    }
+        const fileList = Array.from(discovered);
+        for (const rawFile of fileList) {
+          const cleanRel = LunoApiClient.cleanPath(rawFile);
+          if (isBinaryPath(cleanRel)) continue;
+          const isLibFile = cleanRel.startsWith('Library/');
+          const firstSeg = cleanRel.split('/')[0];
+          const isSiblingFile = !isLibFile && cleanRel.includes('/') && typeof LunoIndexedDbAdapter !== 'undefined' &&
+            LunoIndexedDbAdapter.isSiblingProjectPrefix && LunoIndexedDbAdapter.isSiblingProjectPrefix(firstSeg, proj);
+          const readProject = isLibFile ? 'Library' : (isSiblingFile ? firstSeg : proj);
+          const readPath = isLibFile ? cleanRel.slice(8) : (isSiblingFile ? cleanRel.slice(firstSeg.length + 1) : cleanRel);
+
+          const readRes = await LunoApiClient.fetchFsRead(readPath, readProject);
+          if (readRes && readRes.success && readRes.content !== undefined) {
+            let canonicalKey = cleanRel;
+            if (!canonicalKey.startsWith('Library/') && !isSiblingFile && !canonicalKey.startsWith(proj + '/')) {
+              canonicalKey = proj + '/' + canonicalKey;
+            }
+            manifest.push(canonicalKey);
+            filesMap[canonicalKey] = readRes.content;
+            if (extraOnlySet.has(rawFile) || extraOnlySet.has(cleanRel)) {
+              visibilityOnlyPaths.push(canonicalKey);
+            }
+          }
+        }
+
+        return {
+          success: true,
+          activeProjectName: proj,
+          activeRootDir: LunoApiClient.isStaticMode() ? 'IndexedDB Storage' : 'Project Root',
+          manifest: manifest,
+          filesMap: filesMap,
+          visibilityOnlyPaths: visibilityOnlyPaths
+        };
+      }
   static async savePayload(payload, project = '') {
         let payloadObj = payload;
         if (typeof payload === 'string') {

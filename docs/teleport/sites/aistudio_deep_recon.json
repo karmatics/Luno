@@ -1,0 +1,1653 @@
+{
+  "capturedAt": "2026-12-10T04:23:22.265Z",
+  "tab": {
+    "id": 427863429,
+    "title": "Workspace Recon And Outbox Pla | Google AI Studio",
+    "url": "https://aistudio.google.com/u/2/prompts/16qoqWdMvu-8AykYHYYBfUGEx2u-39f3y?pli=1",
+    "active": false
+  },
+  "allAiTabs": [
+    {
+      "id": 427863381,
+      "title": "Systematic Piano Bug Fix Plan | Google AI Studio",
+      "active": true,
+      "url": "https://aistudio.google.com/prompts/16IKgevORb9Hu0O3NIPqHLzTdgTkAHn-g"
+    },
+    {
+      "id": 427863429,
+      "title": "Workspace Recon And Outbox Pla | Google AI Studio",
+      "active": false,
+      "url": "https://aistudio.google.com/u/2/prompts/16qoqWdMvu-8AykYHYYBfUGEx2u-39f3y?pli=1"
+    }
+  ],
+  "promptBoxTree": {
+    "nodeCount": 0,
+    "tree": {
+      "children": [
+        {
+          "children": [
+            {
+              "css": "section.chunk-editor-main > footer > ms-prompt-box > div.dragging-overlay > span.material-symbols-outlined.notranslate",
+              "rect": {
+                "h": 18,
+                "w": 18,
+                "x": 267,
+                "y": 827
+              },
+              "tag": "span",
+              "text": "add_circle"
+            }
+          ],
+          "css": "ms-chunk-editor > section.chunk-editor-main > footer > ms-prompt-box > div.dragging-overlay",
+          "rect": {
+            "h": 174,
+            "w": 529,
+            "x": 12,
+            "y": 764
+          },
+          "tag": "div"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "aria": "Enter a prompt",
+                      "css": "textarea[aria-label=\"Enter a prompt\"]",
+                      "rect": {
+                        "h": 32,
+                        "w": 503,
+                        "x": 25,
+                        "y": 777
+                      },
+                      "tag": "textarea"
+                    }
+                  ],
+                  "css": "footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.textarea-row > div.text-wrapper",
+                  "rect": {
+                    "h": 36,
+                    "w": 503,
+                    "x": 25,
+                    "y": 777
+                  },
+                  "tag": "div"
+                }
+              ],
+              "css": "section.chunk-editor-main > footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.textarea-row",
+              "rect": {
+                "h": 36,
+                "w": 503,
+                "x": 25,
+                "y": 777
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "childCount": 1,
+                              "css": "div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container > div.preview-container > ms-prompt-file",
+                              "rect": {
+                                "h": 32,
+                                "w": 32,
+                                "x": 38,
+                                "y": 835
+                              },
+                              "tag": "ms-prompt-file"
+                            }
+                          ],
+                          "css": "div.prompt-box-container.composer-surface > div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container > div.preview-container",
+                          "rect": {
+                            "h": 32,
+                            "w": 32,
+                            "x": 38,
+                            "y": 835
+                          },
+                          "tag": "div"
+                        },
+                        {
+                          "children": [
+                            {
+                              "css": "div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container > div.content-container > span.name",
+                              "rect": {
+                                "h": 15,
+                                "w": 142,
+                                "x": 78,
+                                "y": 835
+                              },
+                              "tag": "span",
+                              "text": "Paste December 09, 2026 - 8:23PM"
+                            },
+                            {
+                              "childCount": 1,
+                              "css": "div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container > div.content-container > div.status-and-tokens",
+                              "rect": {
+                                "h": 16,
+                                "w": 142,
+                                "x": 78,
+                                "y": 850
+                              },
+                              "tag": "div"
+                            }
+                          ],
+                          "css": "div.prompt-box-container.composer-surface > div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container > div.content-container",
+                          "rect": {
+                            "h": 31,
+                            "w": 142,
+                            "x": 78,
+                            "y": 835
+                          },
+                          "tag": "div"
+                        },
+                        {
+                          "children": [
+                            {
+                              "aria": "Inline media",
+                              "childCount": 1,
+                              "css": "button[aria-label=\"Inline media\"]",
+                              "rect": {
+                                "h": 32,
+                                "w": 32,
+                                "x": 228,
+                                "y": 835
+                              },
+                              "tag": "button"
+                            },
+                            {
+                              "aria": "Remove media",
+                              "childCount": 1,
+                              "css": "button[aria-label=\"Remove media\"]",
+                              "rect": {
+                                "h": 32,
+                                "w": 32,
+                                "x": 260,
+                                "y": 835
+                              },
+                              "tag": "button"
+                            }
+                          ],
+                          "css": "div.prompt-box-container.composer-surface > div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container > div.actions-container",
+                          "rect": {
+                            "h": 32,
+                            "w": 64,
+                            "x": 228,
+                            "y": 835
+                          },
+                          "tag": "div"
+                        }
+                      ],
+                      "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.multi-media-row.composer-attachments-shelf > ms-prompt-media > div.prompt-media-item-container",
+                      "rect": {
+                        "h": 56,
+                        "w": 280,
+                        "x": 25,
+                        "y": 823
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.multi-media-row.composer-attachments-shelf > ms-prompt-media",
+                  "rect": {
+                    "h": 56,
+                    "w": 280,
+                    "x": 25,
+                    "y": 823
+                  },
+                  "tag": "ms-prompt-media"
+                }
+              ],
+              "css": "section.chunk-editor-main > footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.multi-media-row.composer-attachments-shelf",
+              "rect": {
+                "h": 60,
+                "w": 507,
+                "x": 23,
+                "y": 821
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "aria": "Insert images, videos, audio, or files",
+                          "children": [
+                            {
+                              "css": "button[aria-label=\"Insert images, videos, audio, or files\"] > span.material-symbols-outlined.notranslate",
+                              "rect": {
+                                "h": 18,
+                                "w": 18,
+                                "x": 32,
+                                "y": 898
+                              },
+                              "tag": "span",
+                              "text": "add_circle"
+                            }
+                          ],
+                          "css": "button[aria-label=\"Insert images, videos, audio, or files\"]",
+                          "rect": {
+                            "h": 32,
+                            "w": 32,
+                            "x": 25,
+                            "y": 891
+                          },
+                          "tag": "button"
+                        },
+                        {
+                          "css": "div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-add-media-button > mat-menu",
+                          "rect": {
+                            "h": 0,
+                            "w": 0,
+                            "x": 0,
+                            "y": 0
+                          },
+                          "tag": "mat-menu"
+                        },
+                        {
+                          "css": "div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-add-media-button > input.file-input",
+                          "rect": {
+                            "h": 0,
+                            "w": 0,
+                            "x": 0,
+                            "y": 0
+                          },
+                          "tag": "input"
+                        }
+                      ],
+                      "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-add-media-button",
+                      "rect": {
+                        "h": 32,
+                        "w": 32,
+                        "x": 25,
+                        "y": 891
+                      },
+                      "tag": "ms-add-media-button"
+                    },
+                    {
+                      "children": [
+                        {
+                          "aria": "No API key selected",
+                          "children": [
+                            {
+                              "css": "button[aria-label=\"No API key selected\"] > span.material-symbols-outlined.notranslate",
+                              "rect": {
+                                "h": 18,
+                                "w": 18,
+                                "x": 73,
+                                "y": 898
+                              },
+                              "tag": "span",
+                              "text": "key_off"
+                            }
+                          ],
+                          "css": "button[aria-label=\"No API key selected\"]",
+                          "rect": {
+                            "h": 32,
+                            "w": 36,
+                            "x": 64,
+                            "y": 891
+                          },
+                          "tag": "button"
+                        }
+                      ],
+                      "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-paid-api-key-button",
+                      "rect": {
+                        "h": 32,
+                        "w": 36,
+                        "x": 64,
+                        "y": 891
+                      },
+                      "tag": "ms-paid-api-key-button"
+                    },
+                    {
+                      "children": [
+                        {
+                          "aria": "Open tools menu",
+                          "children": [
+                            {
+                              "css": "button[aria-label=\"Open tools menu\"] > span.material-symbols-outlined.notranslate",
+                              "rect": {
+                                "h": 18,
+                                "w": 18,
+                                "x": 115,
+                                "y": 898
+                              },
+                              "tag": "span",
+                              "text": "widgets"
+                            }
+                          ],
+                          "css": "button[aria-label=\"Open tools menu\"]",
+                          "rect": {
+                            "h": 32,
+                            "w": 32,
+                            "x": 108,
+                            "y": 891
+                          },
+                          "tag": "button"
+                        }
+                      ],
+                      "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading > ms-prompt-box-tools",
+                      "rect": {
+                        "h": 32,
+                        "w": 288,
+                        "x": 108,
+                        "y": 891
+                      },
+                      "tag": "ms-prompt-box-tools"
+                    }
+                  ],
+                  "css": "footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-row-left.panel-controls-leading",
+                  "rect": {
+                    "h": 32,
+                    "w": 372,
+                    "x": 25,
+                    "y": 891
+                  },
+                  "tag": "div"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "aria": "Speech to text",
+                          "children": [
+                            {
+                              "css": "button[aria-label=\"Speech to text\"] > span.material-symbols-outlined.notranslate",
+                              "rect": {
+                                "h": 18,
+                                "w": 18,
+                                "x": 403,
+                                "y": 898
+                              },
+                              "tag": "span",
+                              "text": "mic"
+                            },
+                            {
+                              "css": "button[aria-label=\"Speech to text\"] > canvas",
+                              "rect": {
+                                "h": 32,
+                                "w": 32,
+                                "x": 396,
+                                "y": 891
+                              },
+                              "tag": "canvas"
+                            }
+                          ],
+                          "css": "button[aria-label=\"Speech to text\"]",
+                          "rect": {
+                            "h": 32,
+                            "w": 32,
+                            "x": 396,
+                            "y": 891
+                          },
+                          "tag": "button"
+                        }
+                      ],
+                      "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-stt-button",
+                      "rect": {
+                        "h": 32,
+                        "w": 32,
+                        "x": 396,
+                        "y": 891
+                      },
+                      "tag": "ms-stt-button"
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "css": "div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button > button.ctrl-enter-submits.ms-button-primary > span.run-button-label",
+                              "rect": {
+                                "h": 20,
+                                "w": 28,
+                                "x": 449,
+                                "y": 897
+                              },
+                              "tag": "span",
+                              "text": "Run"
+                            },
+                            {
+                              "css": "div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button > button.ctrl-enter-submits.ms-button-primary > span.command-key-icon.material-symbols-outlined",
+                              "rect": {
+                                "h": 15,
+                                "w": 15,
+                                "x": 481,
+                                "y": 899
+                              },
+                              "tag": "span",
+                              "text": "keyboard_command_key"
+                            },
+                            {
+                              "css": "div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button > button.ctrl-enter-submits.ms-button-primary > span.material-symbols-outlined.notranslate",
+                              "rect": {
+                                "h": 15,
+                                "w": 15,
+                                "x": 500,
+                                "y": 899
+                              },
+                              "tag": "span",
+                              "text": "keyboard_return"
+                            }
+                          ],
+                          "css": "div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button > button.ctrl-enter-submits.ms-button-primary",
+                          "rect": {
+                            "h": 32,
+                            "w": 92,
+                            "x": 436,
+                            "y": 891
+                          },
+                          "tag": "button"
+                        }
+                      ],
+                      "css": "ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button",
+                      "rect": {
+                        "h": 32,
+                        "w": 92,
+                        "x": 436,
+                        "y": 891
+                      },
+                      "tag": "ms-run-button"
+                    }
+                  ],
+                  "css": "footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing",
+                  "rect": {
+                    "h": 36,
+                    "w": 132,
+                    "x": 396,
+                    "y": 889
+                  },
+                  "tag": "div"
+                }
+              ],
+              "css": "section.chunk-editor-main > footer > ms-prompt-box > div.prompt-box-container.composer-surface > div.buttons-row",
+              "rect": {
+                "h": 36,
+                "w": 503,
+                "x": 25,
+                "y": 889
+              },
+              "tag": "div"
+            }
+          ],
+          "css": "ms-chunk-editor > section.chunk-editor-main > footer > ms-prompt-box > div.prompt-box-container.composer-surface",
+          "rect": {
+            "h": 174,
+            "w": 529,
+            "x": 12,
+            "y": 764
+          },
+          "tag": "div"
+        }
+      ],
+      "css": "ms-prompt-renderer > ms-chunk-editor > section.chunk-editor-main > footer > ms-prompt-box",
+      "rect": {
+        "h": 186,
+        "w": 553,
+        "x": 0,
+        "y": 764
+      },
+      "tag": "ms-prompt-box"
+    },
+    "truncated": false
+  },
+  "footerButtons": [
+    {
+      "ariaLabel": "Inline media",
+      "attrs": {
+        "aria-disabled": "false",
+        "aria-label": "Inline media"
+      },
+      "cls": "mat-mdc-tooltip-trigger action-button ms-button-borderless ms-button-icon",
+      "contentEditable": false,
+      "css": "button[aria-label=\"Inline media\"]",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 32,
+        "x": 228,
+        "y": 835
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "format_align_left",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[2]/ms-prompt-media[1]/div[1]/div[3]/button[1]"
+    },
+    {
+      "ariaLabel": "Remove media",
+      "attrs": {
+        "aria-disabled": "false",
+        "aria-label": "Remove media"
+      },
+      "cls": "mat-mdc-tooltip-trigger action-button ms-button-borderless ms-button-icon",
+      "contentEditable": false,
+      "css": "button[aria-label=\"Remove media\"]",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 32,
+        "x": 260,
+        "y": 835
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "close",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[2]/ms-prompt-media[1]/div[1]/div[3]/button[2]"
+    },
+    {
+      "ariaLabel": "Insert images, videos, audio, or files",
+      "attrs": {
+        "aria-disabled": "false",
+        "aria-expanded": "false",
+        "aria-haspopup": "menu",
+        "aria-label": "Insert images, videos, audio, or files",
+        "data-test": "selectMediaMenu",
+        "data-test-id": "add-media-button"
+      },
+      "cls": "mat-mdc-menu-trigger mat-mdc-tooltip-trigger ms-button-filter-chip",
+      "contentEditable": false,
+      "css": "button[aria-label=\"Insert images, videos, audio, or files\"]",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 32,
+        "x": 25,
+        "y": 891
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "add_circle",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[3]/div[1]/ms-add-media-button[1]/button[1]"
+    },
+    {
+      "ariaLabel": "No API key selected",
+      "attrs": {
+        "aria-describedby": "cdk-describedby-message-ng-1-8",
+        "aria-disabled": "false",
+        "aria-haspopup": "dialog",
+        "aria-label": "No API key selected",
+        "data-disabled": "false"
+      },
+      "cls": "xap-inline-dialog paid-api-key-button ms-button-primary",
+      "contentEditable": false,
+      "css": "button[aria-label=\"No API key selected\"]",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 36,
+        "x": 64,
+        "y": 891
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "key_off",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[3]/div[1]/ms-paid-api-key-button[1]/button[1]"
+    },
+    {
+      "ariaLabel": "Open tools menu",
+      "attrs": {
+        "aria-describedby": "cdk-describedby-message-ng-1-8 cdk-describedby-message-ng-1-10",
+        "aria-disabled": "false",
+        "aria-haspopup": "dialog",
+        "aria-label": "Open tools menu",
+        "data-disabled": "false"
+      },
+      "cls": "mat-mdc-tooltip-trigger xap-inline-dialog ms-button-active ms-button-icon ms-button-primary",
+      "contentEditable": false,
+      "css": "button[aria-label=\"Open tools menu\"]",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 32,
+        "x": 108,
+        "y": 891
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "widgets",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[3]/div[1]/ms-prompt-box-tools[1]/button[1]"
+    },
+    {
+      "ariaLabel": "Speech to text",
+      "attrs": {
+        "aria-disabled": "false",
+        "aria-label": "Speech to text"
+      },
+      "cls": "mat-mdc-tooltip-trigger ms-button-filter-chip",
+      "contentEditable": false,
+      "css": "button[aria-label=\"Speech to text\"]",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 32,
+        "x": 396,
+        "y": 891
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "mic",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[3]/div[2]/ms-stt-button[1]/button[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {
+        "aria-describedby": "cdk-describedby-message-ng-1-50",
+        "aria-disabled": "false"
+      },
+      "cls": "mat-mdc-tooltip-trigger ctrl-enter-submits ms-button-primary",
+      "contentEditable": false,
+      "css": "div.prompt-box-container.composer-surface > div.buttons-row > div.button-wrapper.panel-controls-trailing > ms-run-button.composer-send-button > button.ctrl-enter-submits.ms-button-primary",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 32,
+        "w": 92,
+        "x": 436,
+        "y": 891
+      },
+      "role": null,
+      "tag": "button",
+      "textSample": "Run keyboard_command_key keyboard_return",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/footer[1]/ms-prompt-box[1]/div[2]/div[3]/div[2]/ms-run-button[1]/button[1]"
+    }
+  ],
+  "firstCodeTree": {
+    "nodeCount": 0,
+    "tree": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "childCount": 2,
+                              "css": "mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span > mat-panel-title > div.header-content",
+                              "rect": {
+                                "h": 21,
+                                "w": 53,
+                                "x": 46,
+                                "y": -2523
+                              },
+                              "tag": "div"
+                            }
+                          ],
+                          "css": "div.container > mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span > mat-panel-title",
+                          "rect": {
+                            "h": 32,
+                            "w": 300,
+                            "x": 46,
+                            "y": -2529
+                          },
+                          "tag": "mat-panel-title"
+                        },
+                        {
+                          "children": [
+                            {
+                              "childCount": 3,
+                              "css": "mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span > div.actions-container > div.projected-actions-wrapper",
+                              "rect": {
+                                "h": 32,
+                                "w": 112,
+                                "x": 361,
+                                "y": -2529
+                              },
+                              "tag": "div"
+                            },
+                            {
+                              "aria": "Collapse code snippet",
+                              "childCount": 1,
+                              "css": "button[aria-label=\"Collapse code snippet\"]",
+                              "rect": {
+                                "h": 32,
+                                "w": 32,
+                                "x": 481,
+                                "y": -2529
+                              },
+                              "tag": "button"
+                            }
+                          ],
+                          "css": "div.container > mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span > div.actions-container",
+                          "rect": {
+                            "h": 32,
+                            "w": 152,
+                            "x": 361,
+                            "y": -2529
+                          },
+                          "tag": "div"
+                        }
+                      ],
+                      "css": "ms-code-block > div.container > mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span",
+                      "rect": {
+                        "h": 32,
+                        "w": 468,
+                        "x": 46,
+                        "y": -2529
+                      },
+                      "tag": "span"
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "css": "mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span > svg > path",
+                              "rect": {
+                                "h": 0,
+                                "w": 0,
+                                "x": 0,
+                                "y": 0
+                              },
+                              "tag": "path"
+                            }
+                          ],
+                          "css": "div.container > mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span > svg",
+                          "rect": {
+                            "h": 0,
+                            "w": 0,
+                            "x": 0,
+                            "y": 0
+                          },
+                          "tag": "svg"
+                        }
+                      ],
+                      "css": "ms-code-block > div.container > mat-expansion-panel.sticky-header > mat-expansion-panel-header.sticky > span",
+                      "rect": {
+                        "h": 0,
+                        "w": 0,
+                        "x": 513,
+                        "y": -2513
+                      },
+                      "tag": "span"
+                    }
+                  ],
+                  "css": "#mat-expansion-panel-header-0",
+                  "id": "mat-expansion-panel-header-0",
+                  "rect": {
+                    "h": 36,
+                    "w": 486,
+                    "x": 34,
+                    "y": -2531
+                  },
+                  "role": "button",
+                  "tag": "mat-expansion-panel-header"
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "childCount": 1,
+                              "css": "mat-expansion-panel.sticky-header > div > div > div > pre",
+                              "rect": {
+                                "h": 2586,
+                                "w": 481,
+                                "x": 34,
+                                "y": -5081
+                              },
+                              "tag": "pre"
+                            }
+                          ],
+                          "css": "div.container > mat-expansion-panel.sticky-header > div > div > div",
+                          "rect": {
+                            "h": 2600,
+                            "w": 486,
+                            "x": 34,
+                            "y": -5095
+                          },
+                          "tag": "div"
+                        }
+                      ],
+                      "css": "ms-code-block > div.container > mat-expansion-panel.sticky-header > div > div",
+                      "id": "cdk-accordion-child-0",
+                      "rect": {
+                        "h": 2600,
+                        "w": 486,
+                        "x": 34,
+                        "y": -5095
+                      },
+                      "role": "region",
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header > div",
+                  "rect": {
+                    "h": 2600,
+                    "w": 486,
+                    "x": 34,
+                    "y": -5095
+                  },
+                  "tag": "div"
+                }
+              ],
+              "css": "div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container > mat-expansion-panel.sticky-header",
+              "rect": {
+                "h": 2636,
+                "w": 486,
+                "x": 34,
+                "y": -5131
+              },
+              "tag": "mat-expansion-panel"
+            }
+          ],
+          "css": "ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block > div.container",
+          "rect": {
+            "h": 2638,
+            "w": 487,
+            "x": 33,
+            "y": -5132
+          },
+          "tag": "div"
+        }
+      ],
+      "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+      "rect": {
+        "h": 2638,
+        "w": 487,
+        "x": 33,
+        "y": -5132
+      },
+      "tag": "ms-code-block"
+    },
+    "truncated": false
+  },
+  "codeBlocksCount": 3,
+  "codeBlocks": [
+    {
+      "ariaLabel": null,
+      "attrs": {
+        "data-test-language": "html"
+      },
+      "cls": "",
+      "contentEditable": false,
+      "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 2638,
+        "w": 487,
+        "x": 33,
+        "y": -5132
+      },
+      "role": null,
+      "tag": "ms-code-block",
+      "textSample": "code Htmlplay_circledownloadcontent_copyexpand_less<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const tabsRes = await luno.ext('listTabs', {}, { timeoutMs: 8000 }); if (!tabsRes || !tabsRes.ok) { return { ok: false, error: tab",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[8]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {
+        "data-test-language": "html"
+      },
+      "cls": "",
+      "contentEditable": false,
+      "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 38,
+        "w": 487,
+        "x": 33,
+        "y": -1582
+      },
+      "role": null,
+      "tag": "ms-code-block",
+      "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const clientState = { href: window.location.href, origin: window.location.origin, hasSiteBridgeGlobal: typeof globalThis.SiteBridg",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[9]/ms-chat-turn[3]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {
+        "data-test-language": "html"
+      },
+      "cls": "",
+      "contentEditable": false,
+      "css": "ms-prompt-chunk.text-chunk > ms-text-chunk > div.markdown-wrapper.compact-markdown > ms-cmark-node.cmark-node > ms-code-block",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 38,
+        "w": 487,
+        "x": 33,
+        "y": 543
+      },
+      "role": null,
+      "tag": "ms-code-block",
+      "textSample": "code Htmlplay_circledownloadcontent_copyexpand_more<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const tabsRes = await luno.ext('listTabs', {}, { timeoutMs: 8000 }); const aiTabs = (tabsRes?.result || []).filter(t => /aistudio\\",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[10]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]"
+    }
+  ],
+  "codePreEls": [
+    {
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "",
+      "contentEditable": false,
+      "css": "mat-expansion-panel.sticky-header > div > div > div > pre",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 2586,
+        "w": 481,
+        "x": 34,
+        "y": -5081
+      },
+      "role": null,
+      "tag": "pre",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const tabsRes = await luno.ext('listTabs', {}, { timeoutMs: 8000 }); if (!tabsRes || !tabsRes.ok) { return { ok: false, error: tabsRes && tab",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[8]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/div[1]/div[1]/div[1]/pre[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {},
+      "contentEditable": false,
+      "css": "div > div > div > pre > code",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 2574,
+        "w": 453,
+        "x": 46,
+        "y": -5081
+      },
+      "role": null,
+      "tag": "code",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const tabsRes = await luno.ext('listTabs', {}, { timeoutMs: 8000 }); if (!tabsRes || !tabsRes.ok) { return { ok: false, error: tabsRes && tab",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[8]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/div[1]/div[1]/div[1]/pre[1]/code[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "",
+      "contentEditable": false,
+      "css": "mat-expansion-panel.sticky-header > div > div > div > pre",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 1486,
+        "w": 481,
+        "x": 34,
+        "y": -1531
+      },
+      "role": null,
+      "tag": "pre",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const clientState = { href: window.location.href, origin: window.location.origin, hasSiteBridgeGlobal: typeof globalThis.SiteBridge !== 'unde",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[9]/ms-chat-turn[3]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/div[1]/div[1]/div[1]/pre[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {},
+      "contentEditable": false,
+      "css": "div > div > div > pre > code",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 1474,
+        "w": 453,
+        "x": 46,
+        "y": -1531
+      },
+      "role": null,
+      "tag": "code",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const clientState = { href: window.location.href, origin: window.location.origin, hasSiteBridgeGlobal: typeof globalThis.SiteBridge !== 'unde",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[9]/ms-chat-turn[3]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/div[1]/div[1]/div[1]/pre[1]/code[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "",
+      "contentEditable": false,
+      "css": "mat-expansion-panel.sticky-header > div > div > div > pre",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 2388,
+        "w": 481,
+        "x": 34,
+        "y": 594
+      },
+      "role": null,
+      "tag": "pre",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const tabsRes = await luno.ext('listTabs', {}, { timeoutMs: 8000 }); const aiTabs = (tabsRes?.result || []).filter(t => /aistudio\\.google\\.co",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[10]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/div[1]/div[1]/div[1]/pre[1]"
+    },
+    {
+      "ariaLabel": null,
+      "attrs": {},
+      "contentEditable": false,
+      "css": "div > div > div > pre > code",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 2376,
+        "w": 453,
+        "x": 46,
+        "y": 594
+      },
+      "role": null,
+      "tag": "code",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\"> const tabsRes = await luno.ext('listTabs', {}, { timeoutMs: 8000 }); const aiTabs = (tabsRes?.result || []).filter(t => /aistudio\\.google\\.co",
+      "visible": true,
+      "xpath": "/html/body/app-root[1]/ms-app[1]/div[1]/div[1]/div[2]/div[1]/span[1]/ms-prompt-renderer[1]/ms-chunk-editor[1]/section[1]/div[2]/div[1]/ms-chat-session[1]/ms-autoscroll-container[1]/div[1]/div[1]/div[10]/ms-chat-turn[4]/div[1]/div[1]/div[2]/ms-prompt-chunk[1]/ms-text-chunk[1]/div[1]/ms-cmark-node[1]/ms-code-block[1]/div[1]/mat-expansion-panel[1]/div[1]/div[1]/div[1]/pre[1]/code[1]"
+    }
+  ],
+  "textChunksWithScript": [
+    {
+      "ancestors": [
+        "code",
+        "pre",
+        "div"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-tag",
+      "contentEditable": false,
+      "css": "div > div > pre > code > span.hljs-tag",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 37,
+        "w": 446,
+        "x": 46,
+        "y": -5078
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\">",
+      "visible": true
+    },
+    {
+      "ancestors": [
+        "code",
+        "pre",
+        "div"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-tag",
+      "contentEditable": false,
+      "css": "div > div > pre > code > span.hljs-tag",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 15,
+        "w": 70,
+        "x": 46,
+        "y": -2526
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "</script>",
+      "visible": true
+    },
+    {
+      "ancestors": [
+        "code",
+        "pre",
+        "div"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-tag",
+      "contentEditable": false,
+      "css": "div > div > pre > code > span.hljs-tag",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 37,
+        "w": 446,
+        "x": 46,
+        "y": -1528
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\">",
+      "visible": true
+    },
+    {
+      "ancestors": [
+        "code",
+        "pre",
+        "div"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-tag",
+      "contentEditable": false,
+      "css": "div > div > pre > code > span.hljs-tag",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 15,
+        "w": 70,
+        "x": 46,
+        "y": -76
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "</script>",
+      "visible": true
+    },
+    {
+      "ancestors": [
+        "code",
+        "pre",
+        "div"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-tag",
+      "contentEditable": false,
+      "css": "div > div > pre > code > span.hljs-tag",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 37,
+        "w": 446,
+        "x": 46,
+        "y": 597
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "<script data-file=\"RUN: CLIENT\" data-action=\"run-client\" data-outbox=\"always\">",
+      "visible": true
+    },
+    {
+      "ancestors": [
+        "span",
+        "code",
+        "pre"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-string",
+      "contentEditable": false,
+      "css": "div > pre > code > span.javascript > span.hljs-string",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 15,
+        "w": 243,
+        "x": 132,
+        "y": 1741
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "'/data-file=|```|<\\\\/script>/i'",
+      "visible": true
+    },
+    {
+      "ancestors": [
+        "code",
+        "pre",
+        "div"
+      ],
+      "ariaLabel": null,
+      "attrs": {},
+      "cls": "hljs-tag",
+      "contentEditable": false,
+      "css": "div > div > pre > code > span.hljs-tag",
+      "id": null,
+      "placeholder": null,
+      "rect": {
+        "h": 15,
+        "w": 70,
+        "x": 46,
+        "y": 2951
+      },
+      "role": null,
+      "tag": "span",
+      "textSample": "</script>",
+      "visible": true
+    }
+  ],
+  "scrollbarTree": {
+    "nodeCount": 0,
+    "tree": {
+      "aria": "Conversation turn navigation",
+      "children": [
+        {
+          "children": [
+            {
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.scrollbar-line",
+              "rect": {
+                "h": 662,
+                "w": 1,
+                "x": 536,
+                "y": 92
+              },
+              "tag": "div"
+            },
+            {
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.scrollbar-handle",
+              "rect": {
+                "h": 80,
+                "w": 8,
+                "x": 533,
+                "y": 668
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "User turn",
+                  "children": [
+                    {
+                      "css": "button[aria-label=\"User turn\"] > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 93
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-1BCA2DD2-DFE0-41AF-A59F-C76E9A8E7080",
+                  "id": "scrollbar-item-1BCA2DD2-DFE0-41AF-A59F-C76E9A8E7080",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 84
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 82
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "<!-- ⚡ Server Output [LunoExtension] --...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 165
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon",
+                  "id": "scrollbar-item-2903F298-423B-4184-A92C-E037426B1CE6",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 156
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 154
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "User turn",
+                  "children": [
+                    {
+                      "css": "button[aria-label=\"User turn\"] > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 237
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-6D3BFDDA-E174-4B4F-91B3-E2DE86A12238",
+                  "id": "scrollbar-item-6D3BFDDA-E174-4B4F-91B3-E2DE86A12238",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 228
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 226
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "Cool carry on you know what we're aimin...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 310
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon",
+                  "id": "scrollbar-item-AE856904-A00A-4AB0-BC33-559DB0E9C45A",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 301
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 299
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "🔍 CLIENT PARSER SUMMARY:\n• Target: Lun...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 382
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-FF6C47B3-864C-440A-AAD2-D4AAEDCF0030",
+                  "id": "scrollbar-item-FF6C47B3-864C-440A-AAD2-D4AAEDCF0030",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 373
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 371
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "<!-- ❌ Execution Error [LunoExtension] ...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 454
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-2221ACAA-85E7-45F9-9E78-88E18242E400",
+                  "id": "scrollbar-item-2221ACAA-85E7-45F9-9E78-88E18242E400",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 445
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 443
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "<!-- ⚡ Server Output [LunoExtension] --...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 526
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-DA1F4906-C032-4F12-BF0F-870F807B83EF",
+                  "id": "scrollbar-item-DA1F4906-C032-4F12-BF0F-870F807B83EF",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 517
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 515
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "Ok if we done the web scraping yet I wa...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 599
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-0EA65D28-57D6-48EB-BE2B-FCA040DA6248",
+                  "id": "scrollbar-item-0EA65D28-57D6-48EB-BE2B-FCA040DA6248",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 590
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 588
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "🔍 CLIENT PARSER SUMMARY:\n• Target: Lun...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 10,
+                        "w": 6,
+                        "x": 534,
+                        "y": 671
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-826B4EF3-1060-4D6F-9C11-0CBD39FE6DDD",
+                  "id": "scrollbar-item-826B4EF3-1060-4D6F-9C11-0CBD39FE6DDD",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 662
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 660
+              },
+              "tag": "div"
+            },
+            {
+              "children": [
+                {
+                  "aria": "🔍 CLIENT PARSER SUMMARY:\n• Target: Lun...",
+                  "children": [
+                    {
+                      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item > button.ms-button-borderless.ms-button-icon > div.items-scrollbar-dot",
+                      "rect": {
+                        "h": 15,
+                        "w": 9,
+                        "x": 532,
+                        "y": 741
+                      },
+                      "tag": "div"
+                    }
+                  ],
+                  "css": "#scrollbar-item-70D311E1-6A00-4946-984F-904A19F011A5",
+                  "id": "scrollbar-item-70D311E1-6A00-4946-984F-904A19F011A5",
+                  "rect": {
+                    "h": 28,
+                    "w": 28,
+                    "x": 523,
+                    "y": 734
+                  },
+                  "tag": "button"
+                }
+              ],
+              "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track > div.items-scrollbar-item",
+              "rect": {
+                "h": 32,
+                "w": 32,
+                "x": 521,
+                "y": 732
+              },
+              "tag": "div"
+            }
+          ],
+          "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"] > div.scrollbar-track",
+          "rect": {
+            "h": 682,
+            "w": 32,
+            "x": 521,
+            "y": 82
+          },
+          "tag": "div"
+        }
+      ],
+      "css": "ms-items-scrollbar[aria-label=\"Conversation turn navigation\"]",
+      "rect": {
+        "h": 682,
+        "w": 32,
+        "x": 521,
+        "y": 82
+      },
+      "role": "toolbar",
+      "tag": "ms-items-scrollbar"
+    },
+    "truncated": false
+  }
+}

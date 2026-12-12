@@ -331,28 +331,28 @@ class LunoArchitectureDocContent {
   }
 
   static manifest() {
-    return [
-      {
-        section: 'arch_philosophy',
-        partLabel: 'Chapter 4 • Core Philosophy',
-        title: 'Zero-Boilerplate Apps & 3-Tier Library Resolution',
-        blocks: [
-          { id: 'p_arch_core', type: 'p' },
-          { id: 'sidebar_three_tier', type: 'sidebar', kicker: 'Fork-Aware Loading', title: '3-Tier Shared Library Resolution Chain' }
-        ]
-      },
-      {
-        section: 'arch_lego_map',
-        partLabel: 'Chapter 4 • Cleanup Ledger',
-        title: 'Luno-Sized Lego Architecture & Cleanup Ledger',
-        blocks: [
-          { id: 'p_lego_summary', type: 'p' },
-          { id: 'p_lego_loose_ends', type: 'p' }
-        ]
-      }
-    ];
-  }
-
+      return [
+        {
+          section: 'arch_philosophy',
+          partLabel: 'Chapter 4 • Core Philosophy',
+          title: 'Zero-Boilerplate Apps & 3-Tier Library Resolution',
+          blocks: [
+            { id: 'p_arch_core', type: 'p' },
+            { id: 'sidebar_three_tier', type: 'sidebar', kicker: 'Fork-Aware Loading', title: '3-Tier Shared Library Resolution Chain' }
+          ]
+        },
+        {
+          section: 'arch_lego_map',
+          partLabel: 'Chapter 4 • Cleanup Ledger',
+          title: 'Luno-Sized Lego Architecture & Cleanup Ledger',
+          blocks: [
+            { id: 'p_lego_summary', type: 'p' },
+            { id: 'comp_ecosystem_cleanup', type: 'component', component: 'LunoEcosystemCleanupDoc' },
+            { id: 'p_lego_loose_ends', type: 'p' }
+          ]
+        }
+      ];
+    }
   static p_arch_core() {
     return [
       "Luno separates the core cockpit (`Luno/`) from shared reusable modules (`Library/`) and standalone sibling applications. Application code stays clean and domain-focused while `LunoLoader.js` and `luno.json` handle script loading, CSS, and dependency resolution.",

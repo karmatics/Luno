@@ -1,0 +1,37 @@
+<article class="tp-doc">
+  <h1>🤖 LLM Chat &amp; Social Composers — Verified Live DOM Blueprints</h1>
+  <p class="tp-lead">
+    Empirical composer &amp; submit-button blueprints captured live via <code>luno.ext</code> for <strong>Claude</strong>,
+    <strong>ChatGPT</strong>, <strong>X / Grok</strong>, and <strong>Gmail</strong> (complementing <code>aistudio-dom-architecture.html</code>
+    and <code>quora-dom-architecture.html</code>).
+  </p>
+
+  <h2>1. Claude (<code>claude.ai</code>)</h2>
+  <ul>
+    <li><strong>Editor:</strong> <code>div#box.tiptap.ProseMirror[contenteditable="true"][data-testid="chat-input"][role="textbox"][aria-label="Write your prompt to Claude"]</code> (wraps paragraphs in <code>&lt;p&gt;</code>).</li>
+    <li><strong>Composer Wrapper:</strong> <code>div[data-cds-part="composer-card"]</code> inside <code>fieldset[data-cds="ChatComposer"]</code> inside <code>form[data-composer-card-holder="true"]</code>.</li>
+    <li><strong>Submit Button:</strong> <code>button[aria-label="Send message"]</code> inside <code>fieldset[data-cds="ChatComposer"]</code>.</li>
+    <li><strong>Write Rules:</strong> Tiptap/ProseMirror — always stay in Replace Mode (never flip to Rich Caret Mode on multi-<code>&lt;p&gt;</code>). Use scoped <code>execCommand('selectAll')</code> + exact normalized match check (<code>afterNorm === targetNorm</code>) with <code>delete → paste</code> retry to prevent leftover prefix duplication.</li>
+  </ul>
+
+  <h2>2. ChatGPT (<code>chatgpt.com</code>)</h2>
+  <ul>
+    <li><strong>Editor (Unified/Octane Composer):</strong> <code>textarea#mobile-composer-prompt[name="prompt"][aria-label="Chat with ChatGPT"][data-octane-input]</code>; logged-in desktop threads may also render <code>div#prompt-textarea[contenteditable="true"]</code> or <code>textarea#prompt-textarea</code>.</li>
+    <li><strong>Composer Wrapper:</strong> <code>form[data-mobile-composer]</code> / <code>div[data-composer-primary]</code> / <code>form</code>.</li>
+    <li><strong>Submit Button:</strong> <code>button[aria-label="Send message"]</code>, <code>button[data-testid="send-button"]</code>, or <code>button[aria-label="Send prompt"]</code>.</li>
+    <li><strong>Write Rules:</strong> Native <code>HTMLTextAreaElement.prototype.value</code> setter + <code>InputEvent('input')</code> + <code>Event('change')</code> syncs React/Octane state reliably.</li>
+  </ul>
+
+  <h2>3. X &amp; Embedded Grok Drawer (<code>x.com</code> / <code>grok.com</code>)</h2>
+  <ul>
+    <li><strong>Embedded Grok Drawer (on any <code>x.com</code> page):</strong> <code>div[aria-label="Ask anything"][data-lexical-editor="true"][role="textbox"][contenteditable="true"]</code> inside <code>fieldset[data-grok-composer]</code>.</li>
+    <li><strong>X Post / Reply Composer:</strong> <code>div[data-testid^="tweetTextarea_"][contenteditable="true"]</code> / <code>div.public-DraftEditor-content</code> with <code>button[data-testid="tweetButtonInline"]</code> / <code>button[data-testid="tweetButton"]</code>.</li>
+    <li><strong>Routing Rule:</strong> <code>SiteAdapters.isGrokComposerEl(el)</code> detects <code>[data-grok-composer]</code> even on regular <code>x.com</code> profile/feed URLs, upgrading the Grok drawer to composer-docked mode with <code>🚀 Send ⌘↵</code>.</li>
+  </ul>
+
+  <h2>4. Gmail (<code>mail.google.com</code>)</h2>
+  <ul>
+    <li><strong>Message Body:</strong> <code>div[aria-label="Message Body"][role="textbox"][contenteditable="true"]</code> — uses Rich Caret Mode so signatures, inline images, and quoted threads stay intact.</li>
+    <li><strong>Send Button:</strong> <code>div[role="button"][aria-label^="Send" i]</code> (e.g. <code>aria-label="Send (⌘Enter)"</code>).</li>
+  </ul>
+</article>

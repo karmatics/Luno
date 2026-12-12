@@ -59,7 +59,15 @@
     "teleport/LunoTeleportAgentSrc.js",
     "teleport/LunoTeleportHost.js",
     "docs/LunoTeleportDocsTab.js",
-    "docs/LunoDocChapters.js"
+    "docs/LunoDocChapters.js",
+    "docs/LunoUnifiedDocsPlan.js",
+    "docs/LunoReferenceDocsChapter.js",
+    "docs/LunoCleanupPlanDoc.js",
+    "docs/LunoPillarCatalogDoc.js",
+    "docs/LunoModularUiAndSubdivisionDoc.js",
+    "docs/LunoFutureDirectionsDoc.js",
+    "docs/LunoWebAndGlbScrapingDoc.js",
+    "docs/LunoWebScraperLabWidget.js"
   ],
   "library": [
     "DomBasics.js",
@@ -76,6 +84,103 @@
     "UITools.js"
   ],
   "visibilitySets": {
+    "web-scraping": {
+      "description": "Web scraping, LunoExtension SiteBridge (luno.ext), Teleport (luno.tp), multi-site dictation optimization & verified AI Studio / Quora DOM docs",
+      "trimMode": "full",
+      "libraryMode": "none",
+      "files": [
+        "docs/LunoWebAndGlbScrapingDoc.js",
+        "docs/LunoWebScraperLabWidget.js",
+        "docs/teleport/sites/aistudio-dom-architecture.html",
+        "docs/teleport/sites/quora-dom-architecture.html",
+        "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html",
+        "app/ClientApp.js:public",
+        "app/ClientAppPaster.js:public",
+        "app/LunoSettings.js",
+        "teleport/LunoTeleportHost.js",
+        "teleport/LunoTeleportAgentSrc.js:public",
+        "LunoExtension/manifest.json",
+        "LunoExtension/background.js",
+        "LunoExtension/features/SiteBridge.js",
+        "LunoExtension/features/TargetTether.js",
+        "LunoExtension/features/AardvarkInlineDictation.js",
+        "LunoExtension/content/DictationFieldBadge.js"
+      ]
+    },
+    "glb-scraping": {
+      "description": "GLB scraping & 3D inspection (luno.glb, Library/LunoGlbLab, GlbInspectorKit, Piano3D GlbQueryTools/GlbLab3D skeletons) & docs",
+      "trimMode": "full",
+      "library": [
+        "Library/LunoGlbLab.js",
+        "Library/GlbInspectorKit.js"
+      ],
+      "files": [
+        "docs/LunoWebAndGlbScrapingDoc.js",
+        "app/ClientApp.js:public",
+        "app/ClientAppPaster.js:public",
+        "app/ClientAppUI.js:public",
+        "Piano3D/src/GlbQueryTools.js:skeleton",
+        "Piano3D/src/GlbLab3D.js:skeleton"
+      ]
+    },
+    "ai-studio-bridge": {
+      "description": "Google AI Studio bidirectional bridge, verified DOM blueprint, broken code-block detection, expand/collapse widgets & Outbox auto-send",
+      "trimMode": "full",
+      "libraryMode": "none",
+      "files": [
+        "docs/LunoWebAndGlbScrapingDoc.js",
+        "docs/LunoWebScraperLabWidget.js",
+        "docs/teleport/sites/aistudio-dom-architecture.html",
+        "docs/AiStudioRelayDocs.js",
+        "LunoExtension/background.js",
+        "LunoExtension/features/SiteBridge.js",
+        "LunoExtension/features/TargetTether.js",
+        "BookmarkletWorkshop/CodeCollapserWidget.js",
+        "BookmarkletWorkshop/PromptCollapserWidget.js",
+        "BookmarkletWorkshop/ResponseGroupWidget.js",
+        "BookmarkletWorkshop/AiStudioQueue.js",
+        "app/OutboxQueue.js:public",
+        "app/ClientAppPaster.js:public"
+      ]
+    },
+    "cleanup-docs": {
+      "description": "Lean Luno documentation & planning bundle (Web/GLB Scraping, Cleanup Plan, Pillar Specs, Lego UI, Future Directions, Handoff)",
+      "trimMode": "public",
+      "libraryMode": "none",
+      "files": [
+        "docs/LunoWebAndGlbScrapingDoc.js:full",
+        "docs/LunoCleanupPlanDoc.js:full",
+        "docs/LunoPillarCatalogDoc.js:full",
+        "docs/LunoModularUiAndSubdivisionDoc.js:full",
+        "docs/LunoFutureDirectionsDoc.js:full",
+        "docs/LunoDocs.js:full",
+        "docs/LunoDocChapters.js:public",
+        "docs/LunoEcosystemCleanupDoc.js:full",
+        "docs/LunoUnifiedDocsPlan.js:full",
+        "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html"
+      ]
+    },
+    "teleport": {
+      "description": "Lean Luno Teleport handoff, protocol/DSL docs, core bridge engine, Living Docs chapters, and Outbox pipeline",
+      "trimMode": "full",
+      "libraryMode": "none",
+      "files": [
+        "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html",
+        "docs/teleport/00-roadmap.html",
+        "docs/teleport/01-protocol-and-dsl.html",
+        "docs/teleport/02-client-server-outbox.html",
+        "teleport/LunoTeleportAgentSrc.js",
+        "teleport/LunoTeleportHost.js",
+        "docs/LunoTeleportDocsTab.js",
+        "docs/LunoDocChapters.js",
+        "docs/LunoUnifiedDocsPlan.js",
+        "docs/LunoReferenceDocsChapter.js",
+        "docs/LunoDocs.js",
+        "app/ClientApp.js:public",
+        "app/ClientAppPaster.js:public",
+        "app/LunoSettings.js"
+      ]
+    },
     "core": [
       "app/ClientApp.js",
       "app/ClientAppPaster.js",
@@ -86,27 +191,6 @@
       "app/LunoPayloadParser.js",
       "core/LunoClassPatcher.js",
       "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html"
-    ],
-    "ui-themes": [
-      "app/ClientAppUI.js",
-      "app/LunoThemeEngine.js",
-      "app/LunoCssChunks.js",
-      "app/LunoAnimationEngine.js"
-    ],
-    "storage-deploy": [
-      "app/LunoFileSystem.js",
-      "app/LunoApiClient.js",
-      "app/LunoDeployEngine.js",
-      "app/LunoProjectTemplates.js",
-      "app/LunoCheckpointView.js"
-    ],
-    "outbox-inbox": [
-      "app/OutboxQueue.js",
-      "app/OutboxWidgetRenderer.js",
-      "app/OutboxOptionsModal.js",
-      "app/OutboxPromptBox.js",
-      "app/LunoPromptInstructions.js",
-      "app/InboxActionTimer.js"
     ],
     "core-light": {
       "description": "Lean Luno cockpit (public APIs + skeletons for heavy parsers; LLM pulls omitted methods via luno-request)",
@@ -134,23 +218,39 @@
         "core/LunoContextExtractor.js"
       ]
     },
-    "teleport": {
-      "description": "Lean Luno Teleport handoff, protocol/DSL docs, core bridge engine, Living Docs chapters, and Outbox pipeline (best for fresh threads)",
+    "ui-themes": [
+      "app/ClientAppUI.js",
+      "app/LunoThemeEngine.js",
+      "app/LunoCssChunks.js",
+      "app/LunoAnimationEngine.js"
+    ],
+    "storage-deploy": [
+      "app/LunoFileSystem.js",
+      "app/LunoApiClient.js",
+      "app/LunoDeployEngine.js",
+      "app/LunoProjectTemplates.js",
+      "app/LunoCheckpointView.js"
+    ],
+    "outbox-inbox": [
+      "app/OutboxQueue.js",
+      "app/OutboxWidgetRenderer.js",
+      "app/OutboxOptionsModal.js",
+      "app/OutboxPromptBox.js",
+      "app/LunoPromptInstructions.js",
+      "app/InboxActionTimer.js"
+    ],
+    "ext-scrape": {
+      "description": "Ultra-lean extension scraping & Quora dictation set (usable even when Target is set to Luno)",
       "trimMode": "full",
       "libraryMode": "none",
       "files": [
-        "docs/teleport/03-HANDOFF-AND-NEXT-POWERS.html",
-        "docs/teleport/00-roadmap.html",
-        "docs/teleport/01-protocol-and-dsl.html",
-        "docs/teleport/02-client-server-outbox.html",
-        "teleport/LunoTeleportAgentSrc.js",
-        "teleport/LunoTeleportHost.js",
-        "docs/LunoTeleportDocsTab.js",
-        "docs/LunoDocChapters.js",
-        "docs/LunoDocs.js",
-        "app/ClientApp.js:public",
-        "app/ClientAppPaster.js:public",
-        "app/LunoSettings.js"
+        "LunoExtension/SITE_SCRAPING_HANDOFF.html",
+        "LunoExtension/features/TargetTether.js",
+        "LunoExtension/features/AardvarkInlineDictation.js",
+        "LunoExtension/content/DictationFieldBadge.js",
+        "LunoExtension/features/SiteBridge.js",
+        "LunoExtension/background.js",
+        "docs/teleport/sites/quora-dom-architecture.html"
       ]
     }
   }

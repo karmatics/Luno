@@ -21,18 +21,24 @@ class OutboxQueue {
   }
 
   static saveQueue(q) {
-    try {
-      const safeQueue = Array.isArray(q) ? q : [];
-      localStorage.setItem(OutboxQueue.STORAGE_KEY, JSON.stringify(safeQueue));
-      OutboxQueue._notify();
-      if (typeof OutboxWidgetRenderer !== 'undefined' && typeof OutboxWidgetRenderer.renderWidget === 'function') {
-        OutboxWidgetRenderer.renderWidget('outbox-queue-container');
+      try {
+        const safeQueue = Array.isArray(q) ? q : [];
+        if (safeQueue.length === 0) {
+          OutboxQueue._lastBundleNotice = null;
+          if (OutboxQueue._noticeTimer) {
+            clearTimeout(OutboxQueue._noticeTimer);
+            OutboxQueue._noticeTimer = null;
+          }
+        }
+        localStorage.setItem(OutboxQueue.STORAGE_KEY, JSON.stringify(safeQueue));
+        OutboxQueue._notify();
+        if (typeof OutboxWidgetRenderer !== 'undefined' && typeof OutboxWidgetRenderer.renderWidget === 'function') {
+          OutboxWidgetRenderer.renderWidget('outbox-queue-container');
+        }
+      } catch (e) {
+        console.error('[OutboxQueue] Error saving queue to localStorage:', e);
       }
-    } catch (e) {
-      console.error('[OutboxQueue] Error saving queue to localStorage:', e);
     }
-  }
-
   static addBundle(title, payload, options = {}) {
     if (!payload && !title) return null;
 
@@ -148,356 +154,388 @@ class OutboxQueue {
   }
 
   static async executeSmartBundle(options = {}) {
-      const currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno';
-      const isLibraryTarget = currentTarget.toLowerCase() === 'library';
-      const includeInstructions = options.includeInstructions !== false;
-      const skipLibrary = !isLibraryTarget && Boolean(options.skipLibrary);
-      const includeProjectLibrary = !isLibraryTarget && !skipLibrary && (options.includeProjectLibrary !== false);
-      const includeAllLibrary = !isLibraryTarget && !skipLibrary && Boolean(options.includeAllLibrary);
-      const skipLegacyDuplicates = Boolean(options.skipLegacyDuplicates);
-      const allowedFilePaths = Array.isArray(options.allowedFilePaths) ? options.allowedFilePaths : (options.allowedFilePaths?.files || null);
-      const allowedLibraryPaths = Array.isArray(options.allowedLibraryPaths) ? options.allowedLibraryPaths : (options.allowedLibraryPaths?.files || null);
-      const defaultLibTrimMode = options.defaultLibTrimMode ? String(options.defaultLibTrimMode).toLowerCase() : null;
-      const visibilitySetName = options.visibilitySetName || null;
-      const globalTrimMode = (options.trimMode || 'full').toLowerCase();
-      const fileTrimRules = options.fileTrimRules || null;
+          const currentTarget = (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject) ? ClientApp.getTargetProject() : 'Luno';
+          const isLibraryTarget = currentTarget.toLowerCase() === 'library';
+          const includeInstructions = options.includeInstructions !== false;
+          const skipLibrary = !isLibraryTarget && Boolean(options.skipLibrary);
+          const includeProjectLibrary = !isLibraryTarget && !skipLibrary && (options.includeProjectLibrary !== false);
+          const includeAllLibrary = !isLibraryTarget && !skipLibrary && Boolean(options.includeAllLibrary);
+          const skipLegacyDuplicates = Boolean(options.skipLegacyDuplicates);
+          const allowedFilePaths = Array.isArray(options.allowedFilePaths) ? options.allowedFilePaths : (options.allowedFilePaths?.files || null);
+          const allowedLibraryPaths = Array.isArray(options.allowedLibraryPaths) ? options.allowedLibraryPaths : (options.allowedLibraryPaths?.files || null);
+          const defaultLibTrimMode = options.defaultLibTrimMode ? String(options.defaultLibTrimMode).toLowerCase() : null;
+          const visibilitySetNames = Array.isArray(options.visibilitySetNames) && options.visibilitySetNames.length > 0
+            ? options.visibilitySetNames
+            : (options.visibilitySetName ? [options.visibilitySetName] : []);
+          const visibilitySetLabel = visibilitySetNames.length > 0 ? visibilitySetNames.join(' + ') : null;
+          const globalTrimMode = (options.trimMode || 'full').toLowerCase();
+          const fileTrimRules = options.fileTrimRules || null;
 
-      const binaryExts = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.tiff', '.hdr', '.exr', '.glb', '.gltf', '.bin', '.obj', '.fbx', '.mp4', '.mov', '.webm', '.avi', '.mp3', '.wav', '.ogg', '.m4a', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.zip', '.tar', '.gz', '.pdf', '.exe', '.dmg', '.wasm'];
-      const isBinaryOrMedia = (p) => {
-        const low = String(p || '').toLowerCase().split('?')[0];
-        return binaryExts.some(ext => low.endsWith(ext));
-      };
+          const binaryExts = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.tiff', '.hdr', '.exr', '.glb', '.gltf', '.bin', '.obj', '.fbx', '.mp4', '.mov', '.webm', '.avi', '.mp3', '.wav', '.ogg', '.m4a', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.zip', '.tar', '.gz', '.pdf', '.exe', '.dmg', '.wasm'];
+          const isBinaryOrMedia = (p) => {
+            const low = String(p || '').toLowerCase().split('?')[0];
+            return binaryExts.some(ext => low.endsWith(ext));
+          };
 
-      const normDedupKey = (p) => {
-        const clean = String(p || '').replace(/\\/g, '/').replace(/^\/+/, '').trim();
-        if (!clean) return '';
-        if (/^library\//i.test(clean)) return 'library/' + clean.slice(8).toLowerCase();
-        return clean.toLowerCase();
-      };
+          const normDedupKey = (p) => {
+            const clean = String(p || '').replace(/\\/g, '/').replace(/^\/+/, '').trim();
+            if (!clean) return '';
+            if (/^library\//i.test(clean)) return 'library/' + clean.slice(8).toLowerCase();
+            return clean.toLowerCase();
+          };
 
-      const matchesEntryList = (cleanPath, list) => {
-        return list.some(p => {
-          const parsed = OutboxQueue.parseVisibilityEntry(p);
-          const cp = parsed.path;
-          return cp && (cleanPath === cp || cleanPath.endsWith('/' + cp) || cp.endsWith('/' + cleanPath));
-        });
-      };
+          const matchesEntryList = (cleanPath, list) => {
+            return list.some(p => {
+              const parsed = OutboxQueue.parseVisibilityEntry(p);
+              const cp = parsed.path;
+              return cp && (cleanPath === cp || cleanPath.endsWith('/' + cp) || cp.endsWith('/' + cleanPath));
+            });
+          };
 
-      const resolveTrimRule = (cleanPath, isLibFile = false) => {
-        if (globalTrimMode === 'full' || globalTrimMode === 'public' || globalTrimMode === 'skeleton') {
-          if (options.overrideSetTrim) return { mode: globalTrimMode, methods: null };
-        }
-        if (fileTrimRules && typeof fileTrimRules === 'object') {
-          for (const [pattern, rule] of Object.entries(fileTrimRules)) {
-            const cp = pattern.replace(/\\/g, '/').replace(/^\/+/, '');
-            if (cleanPath === cp || cleanPath.endsWith('/' + cp) || cp.endsWith('/' + cleanPath)) {
-              return rule;
+          const resolveTrimRule = (cleanPath, isLibFile = false) => {
+            if (globalTrimMode === 'full' || globalTrimMode === 'public' || globalTrimMode === 'skeleton') {
+              if (options.overrideSetTrim) return { mode: globalTrimMode, methods: null };
+            }
+            if (fileTrimRules && typeof fileTrimRules === 'object') {
+              for (const [pattern, rule] of Object.entries(fileTrimRules)) {
+                const cp = pattern.replace(/\\/g, '/').replace(/^\/+/, '');
+                if (cleanPath === cp || cleanPath.endsWith('/' + cp) || cp.endsWith('/' + cleanPath)) {
+                  return rule;
+                }
+              }
+            }
+            if (isLibFile && globalTrimMode === 'set' && defaultLibTrimMode) {
+              return { mode: defaultLibTrimMode, methods: null };
+            }
+            return { mode: globalTrimMode === 'set' ? 'full' : globalTrimMode, methods: null };
+          };
+
+          if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+            ClientApp.showToast(`Analyzing codebase for [${currentTarget}]...`, 'info', '');
+          }
+
+          let codeData = options.preloadedCodeData || null;
+          if (!codeData && typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchAllCode) {
+            codeData = await LunoApiClient.fetchAllCode(currentTarget, {
+              includeProjectLibrary: includeProjectLibrary,
+              includeAllLibrary: includeAllLibrary,
+              includeVisibilityExtras: visibilitySetNames.length > 0
+            });
+          }
+
+          if (!codeData || !codeData.filesMap || Object.keys(codeData.filesMap).length === 0) {
+            if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+              ClientApp.showToast(`Bundling failed: No files returned for [${currentTarget}].`, 'error', '');
+            }
+            return null;
+          }
+
+          if (Array.isArray(codeData.skippedLargeFiles) && codeData.skippedLargeFiles.length > 0) {
+            const names = codeData.skippedLargeFiles.map(f => `${f.path} (${Math.round(f.size / 1024)} KB)`).join(', ');
+            if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+              ClientApp.showToast(`Skipped oversized file(s): ${names}`, 'error', '');
             }
           }
-        }
-        if (isLibFile && globalTrimMode === 'set' && defaultLibTrimMode) {
-          return { mode: defaultLibTrimMode, methods: null };
-        }
-        return { mode: globalTrimMode === 'set' ? 'full' : globalTrimMode, methods: null };
-      };
 
-      if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-        ClientApp.showToast(`Analyzing codebase for [${currentTarget}]...`, 'info', '⚡');
-      }
+          const filesMap = codeData.filesMap;
+          const visOnlySet = new Set(
+            (Array.isArray(options.visibilityOnlyPaths) ? options.visibilityOnlyPaths : (codeData.visibilityOnlyPaths || []))
+              .map(p => String(p || '').replace(/\\/g, '/').replace(/^\/+/, ''))
+          );
 
-      let codeData = options.preloadedCodeData || null;
-      if (!codeData && typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchAllCode) {
-        codeData = await LunoApiClient.fetchAllCode(currentTarget, {
-          includeProjectLibrary: includeProjectLibrary,
-          includeAllLibrary: includeAllLibrary
-        });
-      }
+          const q = OutboxQueue.queue;
+          let addedCount = 0;
+          let dedupLibCount = 0;
+          let dedupProjCount = 0;
+          let trimmedFileCount = 0;
+          const dedupLibNames = [];
 
-      if (!codeData || !codeData.filesMap || Object.keys(codeData.filesMap).length === 0) {
-        if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-          ClientApp.showToast(`Bundling failed: No files returned for [${currentTarget}].`, 'error', '⚠️');
-        }
-        return null;
-      }
+          const getInst = (typeof LunoPromptInstructions !== 'undefined') &&
+            (LunoPromptInstructions.getSystemInstructions || LunoPromptInstructions.assembleFullInstructions);
 
-      if (Array.isArray(codeData.skippedLargeFiles) && codeData.skippedLargeFiles.length > 0) {
-        const names = codeData.skippedLargeFiles.map(f => `${f.path} (${Math.round(f.size / 1024)} KB)`).join(', ');
-        if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-          ClientApp.showToast(`Skipped oversized file(s): ${names}`, 'error', '⚠️');
-        }
-      }
-
-      const filesMap = codeData.filesMap;
-      const q = OutboxQueue.queue;
-      let addedCount = 0;
-      let dedupLibCount = 0;
-      let dedupProjCount = 0;
-      let trimmedFileCount = 0;
-      const dedupLibNames = [];
-
-      const getInst = (typeof LunoPromptInstructions !== 'undefined') &&
-        (LunoPromptInstructions.getSystemInstructions || LunoPromptInstructions.assembleFullInstructions);
-
-      if (includeInstructions && getInst) {
-        const alreadyHasInstructions = q.some(it => it.type === 'instructions' || String(it.title || '').includes('Protocol Instructions'));
-        if (!alreadyHasInstructions) {
-          const instText = getInst.call(LunoPromptInstructions).trim() + '\n';
-          OutboxQueue.addBundle('📋 Modular Protocol Instructions', instText, {
-            priority: 'high',
-            type: 'instructions',
-            meta: { category: 'instructions' }
-          });
-          addedCount++;
-        }
-      }
-
-      const existingQueuedFiles = OutboxQueue.collectQueuedFileSet(OutboxQueue.queue);
-
-      const libraryFiles = {};
-      const projectFiles = {};
-
-      Object.keys(filesMap).forEach(fPath => {
-        const cleanPath = fPath.replace(/\\/g, '/').replace(/^\/+/, '');
-        if (isBinaryOrMedia(cleanPath)) return;
-
-        const isLib = !isLibraryTarget && (cleanPath.startsWith('Library/') || cleanPath.toLowerCase().includes('/library/'));
-        if (isLib && skipLibrary) return;
-
-        if (isLib && Array.isArray(allowedLibraryPaths) && !includeAllLibrary) {
-          if (!matchesEntryList(cleanPath, allowedLibraryPaths)) return;
-        }
-
-        if (!isLib && skipLegacyDuplicates && !Array.isArray(allowedFilePaths)) {
-          const low = cleanPath.toLowerCase();
-          if (low.includes('/recovered_content/') || (low.includes('/state/') && low.includes('recon'))) {
-            return;
+          if (includeInstructions && getInst) {
+            const alreadyHasInstructions = q.some(it => it.type === 'instructions' || String(it.title || '').includes('Protocol Instructions'));
+            if (!alreadyHasInstructions) {
+              const instText = getInst.call(LunoPromptInstructions).trim() + '\n';
+              OutboxQueue.addBundle('Modular Protocol Instructions', instText, {
+                priority: 'high',
+                type: 'instructions',
+                meta: { category: 'instructions' }
+              });
+              addedCount++;
+            }
           }
-        }
 
-        if (!isLib && Array.isArray(allowedFilePaths) && allowedFilePaths.length > 0) {
-          if (!matchesEntryList(cleanPath, allowedFilePaths)) return;
-        }
+          const existingQueuedFiles = OutboxQueue.collectQueuedFileSet(OutboxQueue.queue);
 
-        const rule = resolveTrimRule(cleanPath, isLib);
-        const trimmedRes = OutboxQueue.trimFileContent(cleanPath, filesMap[fPath], rule);
-        if (trimmedRes.trimmed) trimmedFileCount++;
+          const libraryFiles = {};
+          const projectFiles = {};
 
-        if (isLib) {
-          libraryFiles[cleanPath] = trimmedRes.content;
-        } else {
-          projectFiles[cleanPath] = trimmedRes.content;
-        }
-      });
+          Object.keys(filesMap).forEach(fPath => {
+            const cleanPath = fPath.replace(/\\/g, '/').replace(/^\/+/, '');
+            if (isBinaryOrMedia(cleanPath)) return;
 
-      const formatFilesContainer = (fMap) => {
-        const keys = Object.keys(fMap);
-        if (keys.length === 0) return '';
-        const scr = 'scr' + 'ipt';
-        let out = '```html\n';
-        keys.forEach(fp => {
-          const content = fMap[fp];
-          const isStyle = fp.endsWith('.css');
-          const isHtml = fp.endsWith('.html');
-          const isJson = fp.endsWith('.json');
-          const tag = isStyle ? 'style' : (isHtml ? 'template' : (isJson ? (scr + ' type="application/json"') : scr));
-          const closingTag = isStyle ? 'style' : (isHtml ? 'template' : scr);
-          out += `<${tag} data-file="${fp}">\n${content}\n</${closingTag}>\n\n`;
-        });
-        out += '```\n';
-        return out;
-      };
+            const isLib = !isLibraryTarget && (cleanPath.startsWith('Library/') || cleanPath.toLowerCase().includes('/library/'));
+            if (isLib && skipLibrary) return;
 
-      const libKeys = Object.keys(libraryFiles);
-      if (libKeys.length > 0 && !skipLibrary) {
-        const newLibKeys = [];
-        libKeys.forEach(k => {
-          const dk = normDedupKey(k);
-          if (existingQueuedFiles.has(dk)) {
-            dedupLibCount++;
-            dedupLibNames.push(k.split('/').pop());
+            if (isLib && Array.isArray(allowedLibraryPaths) && !includeAllLibrary) {
+              if (!matchesEntryList(cleanPath, allowedLibraryPaths)) return;
+            } else if (isLib && !Array.isArray(allowedLibraryPaths) && !includeAllLibrary && visOnlySet.has(cleanPath)) {
+              return;
+            }
+
+            if (!isLib && !Array.isArray(allowedFilePaths) && visOnlySet.has(cleanPath)) {
+              return;
+            }
+
+            if (!isLib && skipLegacyDuplicates && !Array.isArray(allowedFilePaths)) {
+              const low = cleanPath.toLowerCase();
+              if (low.includes('/recovered_content/') || (low.includes('/state/') && low.includes('recon'))) {
+                return;
+              }
+            }
+
+            if (!isLib && Array.isArray(allowedFilePaths) && allowedFilePaths.length > 0) {
+              if (!matchesEntryList(cleanPath, allowedFilePaths)) return;
+            }
+
+            const rule = resolveTrimRule(cleanPath, isLib);
+            const trimmedRes = OutboxQueue.trimFileContent(cleanPath, filesMap[fPath], rule);
+            if (trimmedRes.trimmed) trimmedFileCount++;
+
+            if (isLib) {
+              libraryFiles[cleanPath] = trimmedRes.content;
+            } else {
+              projectFiles[cleanPath] = trimmedRes.content;
+            }
+          });
+
+          const formatFilesContainer = (fMap) => {
+            const keys = Object.keys(fMap);
+            if (keys.length === 0) return '';
+            const scr = 'scr' + 'ipt';
+            let out = '```html\n';
+            keys.forEach(fp => {
+              const content = fMap[fp];
+              const isStyle = fp.endsWith('.css');
+              const isHtml = fp.endsWith('.html');
+              const isJson = fp.endsWith('.json');
+              const tag = isStyle ? 'style' : (isHtml ? 'template' : (isJson ? (scr + ' type="application/json"') : scr));
+              const closingTag = isStyle ? 'style' : (isHtml ? 'template' : scr);
+              out += `<${tag} data-file="${fp}">\n${content}\n</${closingTag}>\n\n`;
+            });
+            out += '```\n';
+            return out;
+          };
+
+          const libKeys = Object.keys(libraryFiles);
+          if (libKeys.length > 0 && !skipLibrary) {
+            const newLibKeys = [];
+            libKeys.forEach(k => {
+              const dk = normDedupKey(k);
+              if (existingQueuedFiles.has(dk)) {
+                dedupLibCount++;
+                dedupLibNames.push(k.split('/').pop());
+              } else {
+                newLibKeys.push(k);
+                existingQueuedFiles.add(dk);
+              }
+            });
+
+            if (newLibKeys.length > 0) {
+              const filteredLibFiles = {};
+              newLibKeys.forEach(k => { filteredLibFiles[k] = libraryFiles[k]; });
+              const libPayload = formatFilesContainer(filteredLibFiles);
+              const trimSuffix = (globalTrimMode === 'public' || globalTrimMode === 'skeleton') ? ` · ${globalTrimMode}` : (Array.isArray(allowedLibraryPaths) ? ' · set' : '');
+              OutboxQueue.addBundle(`Shared Library [${currentTarget}${trimSuffix}] (${newLibKeys.length} files)`, libPayload, {
+                priority: 'normal',
+                type: 'library',
+                files: newLibKeys,
+                meta: { category: 'library', project: currentTarget, partial: trimmedFileCount > 0 }
+              });
+              addedCount++;
+            }
+          }
+
+          const projKeys = Object.keys(projectFiles);
+          if (projKeys.length > 0) {
+            const newProjKeys = [];
+            projKeys.forEach(k => {
+              const dk = normDedupKey(k);
+              if (existingQueuedFiles.has(dk)) {
+                dedupProjCount++;
+              } else {
+                newProjKeys.push(k);
+                existingQueuedFiles.add(dk);
+              }
+            });
+
+            if (newProjKeys.length > 0) {
+              const filteredProjFiles = {};
+              newProjKeys.forEach(k => { filteredProjFiles[k] = projectFiles[k]; });
+              const modeTag = trimmedFileCount > 0 ? ` · Partial (${trimmedFileCount} trimmed)` : '';
+              const setNotice = visibilitySetLabel ? ` [Set: ${visibilitySetLabel}${modeTag}]` : ` [Full${modeTag}]`;
+              const projPayload = formatFilesContainer(filteredProjFiles);
+              OutboxQueue.addBundle(`📁 Project Source: ${currentTarget}${setNotice} (${newProjKeys.length} files)`, projPayload, {
+                priority: 'high',
+                type: 'project',
+                files: newProjKeys,
+                meta: { category: 'project', project: currentTarget, visibilitySets: visibilitySetNames, partial: trimmedFileCount > 0 }
+              });
+              addedCount++;
+            }
+          }
+
+          const noticeBits = [];
+          if (dedupLibCount > 0) {
+            const sample = dedupLibNames.slice(0, 3).join(', ') + (dedupLibNames.length > 3 ? ` +${dedupLibNames.length - 3}` : '');
+            noticeBits.push(`Skipped ${dedupLibCount} duplicate Library file(s) (${sample})`);
+          }
+          if (dedupProjCount > 0) {
+            noticeBits.push(`Skipped ${dedupProjCount} duplicate project file(s)`);
+          }
+          if (trimmedFileCount > 0) {
+            noticeBits.push(`Trimmed ${trimmedFileCount} file(s) to partial view (LLM can pull omitted methods on demand)`);
+          }
+
+          if (OutboxQueue._noticeTimer) {
+            clearTimeout(OutboxQueue._noticeTimer);
+            OutboxQueue._noticeTimer = null;
+          }
+
+          if (noticeBits.length > 0) {
+            OutboxQueue._lastBundleNotice = { text: noticeBits.join(' • '), ts: Date.now() };
+            OutboxQueue._noticeTimer = setTimeout(() => {
+              OutboxQueue._lastBundleNotice = null;
+              OutboxQueue._noticeTimer = null;
+              if (typeof OutboxWidgetRenderer !== 'undefined' && OutboxWidgetRenderer.renderWidget) {
+                OutboxWidgetRenderer.renderWidget('outbox-queue-container');
+              }
+            }, 10000);
+            if (typeof OutboxWidgetRenderer !== 'undefined' && OutboxWidgetRenderer.renderWidget) {
+              OutboxWidgetRenderer.renderWidget('outbox-queue-container');
+            }
           } else {
-            newLibKeys.push(k);
-            existingQueuedFiles.add(dk);
+            OutboxQueue._lastBundleNotice = null;
           }
-        });
 
-        if (newLibKeys.length > 0) {
-          const filteredLibFiles = {};
-          newLibKeys.forEach(k => { filteredLibFiles[k] = libraryFiles[k]; });
-          const libPayload = formatFilesContainer(filteredLibFiles);
-          const trimSuffix = (globalTrimMode === 'public' || globalTrimMode === 'skeleton') ? ` · ${globalTrimMode}` : (Array.isArray(allowedLibraryPaths) ? ' · set' : '');
-          OutboxQueue.addBundle(`📚 Shared Library [${currentTarget}${trimSuffix}] (${newLibKeys.length} files)`, libPayload, {
-            priority: 'normal',
-            type: 'library',
-            files: newLibKeys,
-            meta: { category: 'library', project: currentTarget, partial: trimmedFileCount > 0 }
-          });
-          addedCount++;
-        }
-      }
-
-      const projKeys = Object.keys(projectFiles);
-      if (projKeys.length > 0) {
-        const newProjKeys = [];
-        projKeys.forEach(k => {
-          const dk = normDedupKey(k);
-          if (existingQueuedFiles.has(dk)) {
-            dedupProjCount++;
-          } else {
-            newProjKeys.push(k);
-            existingQueuedFiles.add(dk);
+          if (addedCount > 0 && typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+            ClientApp.showToast(`Added ${addedCount} bundle item(s) to Outbox`, 'success', '');
+          } else if (addedCount === 0 && (dedupLibCount > 0 || dedupProjCount > 0) && typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+            ClientApp.showToast(`All files from [${currentTarget}] are already queued in Outbox.`, 'info', '');
           }
-        });
 
-        if (newProjKeys.length > 0) {
-          const filteredProjFiles = {};
-          newProjKeys.forEach(k => { filteredProjFiles[k] = projectFiles[k]; });
-          const modeTag = trimmedFileCount > 0 ? ` · Partial (${trimmedFileCount} trimmed)` : '';
-          const setNotice = visibilitySetName ? ` [Set: ${visibilitySetName}${modeTag}]` : ` [Full${modeTag}]`;
-          const projPayload = formatFilesContainer(filteredProjFiles);
-          OutboxQueue.addBundle(`📁 Project Source: ${currentTarget}${setNotice} (${newProjKeys.length} files)`, projPayload, {
-            priority: 'high',
-            type: 'project',
-            files: newProjKeys,
-            meta: { category: 'project', project: currentTarget, visibilitySet: visibilitySetName, partial: trimmedFileCount > 0 }
-          });
-          addedCount++;
+          return addedCount;
         }
-      }
-
-      const noticeBits = [];
-      if (dedupLibCount > 0) {
-        const sample = dedupLibNames.slice(0, 3).join(', ') + (dedupLibNames.length > 3 ? ` +${dedupLibNames.length - 3}` : '');
-        noticeBits.push(`Skipped ${dedupLibCount} duplicate Library file(s) (${sample})`);
-      }
-      if (dedupProjCount > 0) {
-        noticeBits.push(`Skipped ${dedupProjCount} duplicate project file(s)`);
-      }
-      if (trimmedFileCount > 0) {
-        noticeBits.push(`Trimmed ${trimmedFileCount} file(s) to partial view (LLM can pull omitted methods on demand)`);
-      }
-
-      if (noticeBits.length > 0) {
-        OutboxQueue._lastBundleNotice = { text: noticeBits.join(' • '), ts: Date.now() };
-        if (typeof OutboxWidgetRenderer !== 'undefined' && OutboxWidgetRenderer.renderWidget) {
-          OutboxWidgetRenderer.renderWidget('outbox-queue-container');
-        }
-      } else {
-        OutboxQueue._lastBundleNotice = null;
-      }
-
-      if (addedCount > 0 && typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-        ClientApp.showToast(`Added ${addedCount} bundle item(s) to Outbox!`, 'success', '📦');
-      } else if (addedCount === 0 && (dedupLibCount > 0 || dedupProjCount > 0) && typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-        ClientApp.showToast(`All files from [${currentTarget}] are already queued in Outbox.`, 'info', '🛡️');
-      }
-
-      return addedCount;
-    }
   static copyPackageToClipboard(targetIdOrCategory = 'all') {
-    const q = OutboxQueue.queue;
-    if (!q || q.length === 0) {
-      if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-        ClientApp.showToast('Outbox is empty. Type a prompt, dictate notes, or bundle code first.', 'info', 'ℹ️');
+      const q = OutboxQueue.queue;
+      if (!q || q.length === 0) {
+        if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+          ClientApp.showToast('Outbox is empty. Type a prompt, dictate notes, or bundle code first.', 'info', '');
+        } else {
+          alert('Outbox is empty. Type a prompt, dictate notes, or bundle code first.');
+        }
+        return false;
+      }
+
+      const isPromptItem = (it) => Boolean(
+        it && (
+          it.type === 'prompt' ||
+          (it.meta && it.meta.category === 'prompt') ||
+          /^Prompt Note:/i.test(String(it.title || '')) ||
+          /^🎙️ Prompt:/i.test(String(it.title || ''))
+        )
+      );
+
+      const singleTarget = q.find(it => it.id === targetIdOrCategory);
+      const isSingleItem = Boolean(singleTarget);
+      let compiled = '';
+
+      if (isSingleItem) {
+        const body = String(singleTarget.payload || '').trim();
+        if (isPromptItem(singleTarget) && singleTarget.meta?.dictated === true) {
+          compiled = '[Note: Voice-dictated prompt — watch for minor speech-to-text typos, e.g. "Luna" -> "Luno", "clubs" -> "Claude".]\n\n' + body;
+        } else {
+          compiled = body;
+        }
       } else {
-        alert('Outbox is empty. Type a prompt, dictate notes, or bundle code first.');
+        const indexed = q.map((item, idx) => ({ item, revOrder: q.length - idx }));
+        const promptEntries = indexed.filter(e => isPromptItem(e.item));
+        const otherEntries = indexed.filter(e => !isPromptItem(e.item));
+
+        promptEntries.sort((a, b) => {
+          const ta = a.item.createdAt || a.revOrder;
+          const tb = b.item.createdAt || b.revOrder;
+          return ta - tb;
+        });
+
+        const typeRank = (it) => {
+          if (it.type === 'instructions') return 0;
+          if (it.type === 'llm-request' || it.meta?.fromLlm) return 1;
+          if (it.type === 'project') return 2;
+          if (it.priority === 'high') return 3;
+          if (it.type === 'library') return 5;
+          return 4;
+        };
+        otherEntries.sort((a, b) => {
+          const rDiff = typeRank(a.item) - typeRank(b.item);
+          if (rDiff !== 0) return rDiff;
+          return (a.item.createdAt || a.revOrder) - (b.item.createdAt || b.revOrder);
+        });
+
+        const sections = [];
+
+        if (promptEntries.length > 0) {
+          const anyDictated = promptEntries.some(e => e.item.meta?.dictated !== false);
+          const cleanPrompts = promptEntries
+            .map(e => String(e.item.payload || '').trim())
+            .filter(Boolean);
+          if (cleanPrompts.length > 0) {
+            const joinedPrompts = cleanPrompts.join('\n\n---\n\n');
+            const warn = anyDictated
+              ? '[Note: Voice-dictated prompt — watch for minor speech-to-text typos, e.g. "Luna" -> "Luno", "clubs" -> "Claude".]\n\n'
+              : '';
+            sections.push(warn + joinedPrompts);
+          }
+        }
+
+        otherEntries.forEach((e) => {
+          const item = e.item;
+          const body = String(item.payload || '').trim();
+          if (!body) return;
+          if (item.type === 'instructions') {
+            sections.push(body);
+          } else {
+            sections.push(`<!-- ${item.title} -->\n${body}`);
+          }
+        });
+
+        compiled = sections.join('\n\n').trim();
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(compiled);
+        OutboxQueue._lastBundleNotice = null;
+        if (OutboxQueue._noticeTimer) {
+          clearTimeout(OutboxQueue._noticeTimer);
+          OutboxQueue._noticeTimer = null;
+        }
+        OutboxQueue.markLlmItemsRead(isSingleItem ? singleTarget.id : null);
+
+        const label = isSingleItem ? `"${singleTarget.title}"` : `Outbox package (${q.length} item${q.length === 1 ? '' : 's'})`;
+        if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+          ClientApp.showToast(`✓ Copied ${label} to clipboard`, 'success', '');
+        } else {
+          alert(`✓ Copied ${label} to clipboard`);
+        }
+
+        if (typeof OutboxClearBanner !== 'undefined' && typeof OutboxClearBanner.showClearCountdownBanner === 'function') {
+          OutboxClearBanner.showClearCountdownBanner(10000, isSingleItem ? singleTarget.id : null);
+        }
+        return true;
       }
       return false;
     }
-
-    const isPromptItem = (it) => Boolean(
-      it && (
-        it.type === 'prompt' ||
-        (it.meta && it.meta.category === 'prompt') ||
-        /^Prompt Note:/i.test(String(it.title || '')) ||
-        /^🎙️ Prompt:/i.test(String(it.title || ''))
-      )
-    );
-
-    const singleTarget = q.find(it => it.id === targetIdOrCategory);
-    const isSingleItem = Boolean(singleTarget);
-    let compiled = '';
-
-    if (isSingleItem) {
-      const body = String(singleTarget.payload || '').trim();
-      if (isPromptItem(singleTarget) && singleTarget.meta?.dictated === true) {
-        compiled = '[Note: Voice-dictated prompt — watch for minor speech-to-text typos, e.g. "Luna" -> "Luno", "clubs" -> "Claude".]\n\n' + body;
-      } else {
-        compiled = body;
-      }
-    } else {
-      const indexed = q.map((item, idx) => ({ item, revOrder: q.length - idx }));
-      const promptEntries = indexed.filter(e => isPromptItem(e.item));
-      const otherEntries = indexed.filter(e => !isPromptItem(e.item));
-
-      promptEntries.sort((a, b) => {
-        const ta = a.item.createdAt || a.revOrder;
-        const tb = b.item.createdAt || b.revOrder;
-        return ta - tb;
-      });
-
-      const typeRank = (it) => {
-        if (it.type === 'instructions') return 0;
-        if (it.type === 'llm-request' || it.meta?.fromLlm) return 1;
-        if (it.type === 'project') return 2;
-        if (it.priority === 'high') return 3;
-        if (it.type === 'library') return 5;
-        return 4;
-      };
-      otherEntries.sort((a, b) => {
-        const rDiff = typeRank(a.item) - typeRank(b.item);
-        if (rDiff !== 0) return rDiff;
-        return (a.item.createdAt || a.revOrder) - (b.item.createdAt || b.revOrder);
-      });
-
-      const sections = [];
-
-      if (promptEntries.length > 0) {
-        const anyDictated = promptEntries.some(e => e.item.meta?.dictated !== false);
-        const cleanPrompts = promptEntries
-          .map(e => String(e.item.payload || '').trim())
-          .filter(Boolean);
-        if (cleanPrompts.length > 0) {
-          const joinedPrompts = cleanPrompts.join('\n\n---\n\n');
-          const warn = anyDictated
-            ? '[Note: Voice-dictated prompt — watch for minor speech-to-text typos, e.g. "Luna" -> "Luno", "clubs" -> "Claude".]\n\n'
-            : '';
-          sections.push(warn + joinedPrompts);
-        }
-      }
-
-      otherEntries.forEach((e) => {
-        const item = e.item;
-        const body = String(item.payload || '').trim();
-        if (!body) return;
-        if (item.type === 'instructions') {
-          sections.push(body);
-        } else {
-          sections.push(`<!-- ${item.title} -->\n${body}`);
-        }
-      });
-
-      compiled = sections.join('\n\n').trim();
-    }
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(compiled);
-      OutboxQueue.markLlmItemsRead(isSingleItem ? singleTarget.id : null);
-
-      const label = isSingleItem ? `"${singleTarget.title}"` : `Outbox package (${q.length} item${q.length === 1 ? '' : 's'})`;
-      if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-        ClientApp.showToast(`✓ Copied ${label} to clipboard!`, 'success', '📋');
-      } else {
-        alert(`✓ Copied ${label} to clipboard!`);
-      }
-
-      if (typeof OutboxClearBanner !== 'undefined' && typeof OutboxClearBanner.showClearCountdownBanner === 'function') {
-        OutboxClearBanner.showClearCountdownBanner(10000, isSingleItem ? singleTarget.id : null);
-      }
-      return true;
-    }
-    return false;
-  }
   static subscribe(fn) {
     OutboxQueue._listeners.add(fn);
     return () => OutboxQueue._listeners.delete(fn);
