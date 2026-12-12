@@ -2,21 +2,38 @@ class ClientAppPaster {
   constructor() {}
 
   static async pasteClipboard() {
-    var pastedText = '';
-    try {
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        pastedText = await navigator.clipboard.readText();
-      }
-    } catch (err) {}
+      var pastedText = '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          pastedText = await navigator.clipboard.readText();
+        }
+      } catch (err) {}
 
-    if (pastedText && pastedText.trim()) {
-      ClientAppPaster.processPastedText(pastedText);
-    } else {
+      if (pastedText && pastedText.trim()) {
+        ClientAppPaster.processPastedText(pastedText);
+        return;
+      }
+
+      // If clipboard holds an image instead of HTML/code text, route via LunoImagePasteRouter
+      try {
+        if (navigator.clipboard && navigator.clipboard.read) {
+          var items = await navigator.clipboard.read();
+          for (var i = 0; i < items.length; i++) {
+            var imgType = items[i].types.find(function(t) { return t.indexOf('image/') === 0; });
+            if (imgType) {
+              var blob = await items[i].getType(imgType);
+              if (blob) {
+                await ClientAppPaster.handlePastedImage(blob, 'Clipboard Button');
+                return;
+              }
+            }
+          }
+        }
+      } catch (imgErr) {}
+
       var text = prompt('Paste HTML Container payload text here:');
       if (text) ClientAppPaster.processPastedText(text);
     }
-  }
-
   static async processPastedText(text) {
       if (!text || !text.trim()) return;
 
@@ -453,20 +470,7 @@ class ClientAppPaster {
                 },
                 svg: async function(opts) {
                   var lab = await ensureSvgLabLoaded(opts || {});
-                  return {
-                    ok: true,
-                    lab: lab,
-                    model: lab.model,
-                    patch: function(p, o) { return lab.patch(p, o); },
-                    importSvg: function(s, o) { return lab.importSvg(s, o); },
-                    setView: function(v) { return lab.setView(v); },
-                    setDisplay: function(d) { return lab.setDisplay(d); },
-                    samplePixel: function(x, y) { return lab.samplePixel(x, y); },
-                    getSvg: function(o) { return lab.getSvg(o); },
-                    undo: function() { return lab.undo(); },
-                    redo: function() { return lab.redo(); },
-                    summary: function() { return lab.getSummary(); }
-                  };
+                  return ClientAppPaster._buildSvgContext(lab);
                 },
                 log: function() {
                   var line = Array.prototype.slice.call(arguments).map(function(a) {
@@ -864,7 +868,87 @@ class ClientAppPaster {
 
       return { deleted: deleted, resolved: resolved };
     }
+
+  static _buildSvgContext(lab) {
+      return {
+        ok: true,
+        lab: lab,
+        model: lab.model,
+        patch: function(p, o) { return lab.patch(p, o); },
+        importSvg: function(s, o) { return lab.importSvg(s, o); },
+        autoTrace: function(o) { return lab.autoTrace(o); },
+        setView: function(v) { return lab.setView(v); },
+        setDisplay: function(d) { return lab.setDisplay(d); },
+        samplePixel: function(x, y) { return lab.samplePixel(x, y); },
+        samplePoints: function(pts, o) { return lab.samplePoints(pts, o); },
+        sampleRegion: function(x, y, w, h, o) { return lab.sampleRegion(x, y, w, h, o); },
+        analyzeReference: function(o) { return lab.analyzeReference(o); },
+        computeMismatch: function(v, o) { return lab.computeMismatch(v, o); },
+        renderPixelDiffCanvas: function(v, o) { return lab.renderPixelDiffCanvas(v, o); },
+        renderQuadToCanvas: function(v, o) { return lab.renderQuadToCanvas(v, o); },
+        copyQuad: function(v) { return lab.copyQuad(v); },
+        captureFocus: function(v, o) { return lab.captureFocus(v, o); },
+        getElementsInBounds: function(b, o) { return lab.model.getElementsInBounds(b, o); },
+        saveToProject: function(p, o) { return lab.saveToProject(p, o); },
+        loadFromProject: function(p, o) { return lab.loadFromProject(p, o); },
+        stageDigestToOutbox: function(t, o) { return lab.stageDigestToOutbox(t, o); },
+        getSvg: function(o) { return lab.getSvg(o); },
+        undo: function() { return lab.undo(); },
+        redo: function() { return lab.redo(); },
+        summary: function() { return lab.getSummary(); }
+      };
+    }
+
+  static async handlePastedImage(blob, sourceLabel) {
+      if (!blob) return;
+      try {
+        if (typeof globalThis.LunoImagePasteRouter === 'undefined') {
+          await new Promise(function(resolve, reject) {
+            var s = document.createElement('script');
+            var host = (window.location && window.location.hostname) || '';
+            s.src = host.endsWith('.github.io')
+              ? ('https://' + host.split('.')[0] + '.github.io/Library/LunoImagePasteRouter.js')
+              : '/Library/LunoImagePasteRouter.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        await globalThis.LunoImagePasteRouter.open(blob, { source: sourceLabel || 'Clipboard' });
+      } catch (err) {
+        var targetApp = globalThis.ClientAppCore || globalThis.ClientApp;
+        if (targetApp && targetApp.showToast) {
+          targetApp.showToast('Image Paste Router failed: ' + err.message, 'error', '❌');
+        }
+      }
+    }
+
+  static installGlobalImagePasteHook() {
+      if (typeof window === 'undefined' || ClientAppPaster._imagePasteHookInstalled) return;
+      ClientAppPaster._imagePasteHookInstalled = true;
+
+      window.addEventListener('paste', function(e) {
+        if (!e || e.defaultPrevented) return;
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items || !items.length) return;
+
+        var imageItem = null;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.indexOf('image/') === 0) {
+            imageItem = items[i];
+            break;
+          }
+        }
+        if (!imageItem) return;
+
+        var blob = imageItem.getAsFile();
+        if (!blob) return;
+        e.preventDefault();
+        ClientAppPaster.handlePastedImage(blob, 'Ctrl+V');
+      }, false);
+    }
 }
 
 globalThis.ClientAppPaster = ClientAppPaster;
 if (typeof module !== "undefined" && module.exports) module.exports = ClientAppPaster;
+if (typeof window !== 'undefined' && typeof ClientAppPaster !== 'undefined' && ClientAppPaster.installGlobalImagePasteHook) ClientAppPaster.installGlobalImagePasteHook();

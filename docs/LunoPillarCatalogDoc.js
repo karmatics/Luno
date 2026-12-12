@@ -111,13 +111,13 @@ class LunoPillarCatalogDoc {
   }
 
   static p_luno_meta_tools() {
-    return [
-      '**1. Comments -> Outbox -> Selective LLM Delete:** `DocumentReader` stores inline comments in `MockServerAPI` (`comments_local_db_v1`) and displays them in `openCommentsHub`. Next upgrade: add a 1-tap **📤 Send to Outbox** action inside `openCommentsHub` and wire `ClientAppPaster` to execute explicit LLM directives (`<!-- DELETE_COMMENTS: id1, id2 -->` / `<!-- RESOLVE_THREADS: thread1 -->`) so the LLM deletes only the comments it actually integrates/addresses.',
-      '**2. Client-Side GLB Scraper (`Library/LunoGlbLab.js`):** Lazy-loads `GlbQueryTools.js` & `GlbLab3D.js` on demand (zero startup overhead) and exposes `globalThis.activeGlbLab` + `LunoGlbLab.open({ url })` so `RUN: CLIENT` scripts can load, measure, inspect mesh/material hierarchies, and export digests straight to Outbox.',
-      '**3. Live Web-Page Bridge (`SiteBridge` + `LunoTeleport`):** `LunoExtension` injects `SiteBridge.js` on `<all_urls>` (`LUNO_EXT_RPC_REQ` -> `background.js` `LUNO_TAB_RPC` -> `SiteBridge._handleRpc`), complementing `Luno/teleport/` (`LunoTeleportHost` <-> bookmarklet `LunoTeleportAgentSrc`).'
-    ];
-  }
-
+      return [
+        '**1. Comments -> Outbox -> Selective LLM Delete:** `DocumentReader` stores inline comments in `MockServerAPI` (`comments_local_db_v1`) and displays them in `openCommentsHub`. Supports 1-tap **📤 Send to Outbox** and `ClientAppPaster` execution of explicit LLM directives (`<!-- DELETE_COMMENTS: id1, id2 -->` / `<!-- RESOLVE_THREADS: thread1 -->`) so the LLM deletes only the comments it actually integrates/addresses.',
+        '**2. Live SVG Lab, Pure-JS Vectorizer & Image Paste Router:** `Library/LunoSvgLab.js` + `Library/SvgLabModel.js` provide zero-refresh 2D SVG tracing (`data-action="svg-patch"` / `luno.svg()`), drag-to-zoom **2×2 Focus Quad** (`Ref | SVG | Outline | ΔRGB/±Signed Diff`), 1-click **`🎯 Focus Capture`** (Quad PNG → Clipboard + scoped JSON → Outbox), and built-in **`⚡ Auto-Trace`** powered by the standalone pure-JS planar **`Vectorizer/`** app (Worker-backed OKLab watershed + Ward `MergeTree` live Detail slider; see `Luno/docs/LunoSvgLabDoc.js` & `Vectorizer/VECTORIZER_SPEC.html`). Pasting any image (`Ctrl+V` or Paste button) anywhere in Luno triggers the lazy-loaded **`Library/LunoImagePasteRouter.js`** chooser.',
+        '**3. Client-Side GLB Scraper (`Library/LunoGlbLab.js`):** Lazy-loads `GlbQueryTools.js` & `GlbLab3D.js` on demand (zero startup overhead) and exposes `globalThis.activeGlbLab` + `LunoGlbLab.open({ url })` so `RUN: CLIENT` scripts can load, measure, inspect mesh/material hierarchies, and export digests straight to Outbox.',
+        '**4. Live Web-Page Bridge (`SiteBridge` + `LunoTeleport`):** `LunoExtension` injects `SiteBridge.js` on `<all_urls>` (`LUNO_EXT_RPC_REQ` -> `background.js` `LUNO_TAB_RPC` -> `SiteBridge._handleRpc`), complementing `Luno/teleport/` (`LunoTeleportHost` <-> bookmarklet `LunoTeleportAgentSrc`).'
+      ];
+    }
   static sidebar_lego_ui_challenge() {
     return [
       'Modular Lego UI Goals (Step 4 Deep Dive):\n' +

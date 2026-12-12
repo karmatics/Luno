@@ -67,7 +67,8 @@
     "docs/LunoModularUiAndSubdivisionDoc.js",
     "docs/LunoFutureDirectionsDoc.js",
     "docs/LunoWebAndGlbScrapingDoc.js",
-    "docs/LunoWebScraperLabWidget.js"
+    "docs/LunoWebScraperLabWidget.js",
+    "docs/LunoSvgLabDoc.js"
   ],
   "library": [
     "DomBasics.js",
@@ -251,6 +252,20 @@
         "LunoExtension/features/SiteBridge.js",
         "LunoExtension/background.js",
         "docs/teleport/sites/quora-dom-architecture.html"
+      ]
+    },
+    "svg-lab": {
+      "description": "Lazy-loaded 2D SVG Lab model, studio UI, zero-refresh svg-patch protocol & docs",
+      "trimMode": "full",
+      "library": [
+        "Library/SvgLabModel.js",
+        "Library/LunoSvgLab.js"
+      ],
+      "files": [
+        "docs/LunoSvgLabDoc.js",
+        "app/ClientAppPaster.js:public",
+        "app/LunoPayloadParser.js:public",
+        "app/LunoPromptInstructions.js:public"
       ]
     }
   }

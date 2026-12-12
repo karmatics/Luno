@@ -1051,6 +1051,61 @@ class LunoClassPatcher {
         return false;
       }
     }
+
+  static replaceClassInSource(existingSource, targetSpec, newCode, options) {
+        if (!existingSource || typeof existingSource !== 'string' || !existingSource.trim()) {
+          throw new Error('[Luno AST Guard] Cannot replace/clear class: existingSource is empty.');
+        }
+        var opts = options || {};
+        var cleanTarget = String(targetSpec || '').trim().replace(/^(?:globalThis|window)\./, '').split('.')[0].trim();
+        var ast = LunoClassPatcher.parseAST(existingSource);
+        var classNodes = LunoClassPatcher.findClassNodes(ast, cleanTarget || null);
+        if (classNodes.length === 0) {
+          throw new Error('[Luno AST Guard] Target class "' + (cleanTarget || 'class') + '" not found in source AST.');
+        }
+
+        var cls = classNodes[0];
+        var clsNode = cls.node || cls;
+        var clsName = cls.name || cleanTarget || 'App';
+        var raw = String(newCode || '').trim();
+        var replacement = '';
+
+        if (opts.clearOnly || !raw) {
+          replacement = [
+            'class ' + clsName + ' {',
+            '  constructor() {',
+            '    this.env = null;',
+            '    this.rootElement = null;',
+            '  }',
+            '',
+            '  async run(env) {',
+            '    this.env = env;',
+            '    this.rootElement = env && env.container ? env.container : document.body;',
+            '    this.rootElement.innerHTML = "";',
+            '    return this;',
+            '  }',
+            '',
+            '  destroy() {',
+            '    if (this.rootElement) this.rootElement.innerHTML = "";',
+            '  }',
+            '}'
+          ].join('\n');
+        } else if (/^(?:export\s+(?:default\s+)?)?class\s+/.test(raw)) {
+          replacement = raw;
+        } else {
+          var superClause = '';
+          if (clsNode.superClass && clsNode.superClass.range) {
+            superClause = ' extends ' + existingSource.slice(clsNode.superClass.range[0], clsNode.superClass.range[1]);
+          }
+          replacement = 'class ' + clsName + superClause + ' {\n' + raw + '\n}';
+        }
+
+        var before = existingSource.slice(0, clsNode.range[0]).trimEnd();
+        var after = existingSource.slice(clsNode.range[1]).replace(/^[\r\n]+/, '');
+        var out = (before ? (before + '\n\n') : '') + replacement + (after ? ('\n\n' + after) : '\n');
+        LunoClassPatcher.parseAST(out);
+        return out;
+      }
 }
 
 if (typeof window !== 'undefined') window.LunoClassPatcher = LunoClassPatcher;

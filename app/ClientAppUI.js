@@ -16,223 +16,226 @@ class ClientAppUI {
   }
 
   static renderStarterPanel(m) {
-          var el = m || (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
-          var isCollapsed = typeof localStorage !== 'undefined' && localStorage.getItem('luno_starter_panel_collapsed') === 'true';
+            var el = m || (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
+            var isCollapsed = typeof localStorage !== 'undefined' && localStorage.getItem('luno_starter_panel_collapsed') === 'true';
 
-          if (isCollapsed) {
-            return el('div', {
-              style: { display: 'flex', justifyContent: 'flex-end', width: '100%', marginBottom: '0.2rem' }
+            if (isCollapsed) {
+              return el('div', {
+                style: { display: 'flex', justifyContent: 'flex-end', width: '100%', marginBottom: '0.2rem' }
+              },
+                el('button', {
+                  style: { padding: '0.2rem 0.55rem', background: 'var(--bg-secondary, #21262d)', color: 'var(--text-secondary, #8b949e)', border: '1px solid var(--border-color, #30363d)', borderRadius: '12px', fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'monospace', fontWeight: 'bold' },
+                  title: 'Click to expand Starter Panel',
+                  onclick: function() {
+                    localStorage.setItem('luno_starter_panel_collapsed', 'false');
+                    if (typeof ClientAppUI !== 'undefined') {
+                      ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
+                    }
+                  }
+                }, 'Starter Panel ▾')
+              );
+            }
+
+            var cards = [];
+
+            cards.push(el('div', {
+              className: 'luno-starter-card',
+              style: {
+                background: 'var(--bg-secondary, #0d1117)',
+                border: '1.5px solid var(--accent-primary, #00f2fe)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                flex: '1.25 1 160px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.25rem'
+              },
+              onclick: function() {
+                if (typeof LunoProjectTemplates !== 'undefined' && typeof LunoProjectTemplates.forkProject === 'function') {
+                  LunoProjectTemplates.forkProject('StarterTemplate', null);
+                } else if (typeof LunoSpaDock !== 'undefined') {
+                  LunoSpaDock.mountView('projects');
+                }
+              }
             },
-              el('button', {
-                style: { padding: '0.2rem 0.55rem', background: 'var(--bg-secondary, #21262d)', color: 'var(--text-secondary, #8b949e)', border: '1px solid var(--border-color, #30363d)', borderRadius: '12px', fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'monospace', fontWeight: 'bold' },
-                title: 'Click to expand Starter Panel',
-                onclick: function() {
-                  localStorage.setItem('luno_starter_panel_collapsed', 'false');
-                  if (typeof ClientAppUI !== 'undefined') {
-                    ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
+              el('strong', { style: { color: 'var(--text-accent, #00f2fe)', fontSize: '0.85rem' } }, '✨ New App (Starter)'),
+              el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, '1-tap fork StarterTemplate.')
+            ));
+
+            cards.push(el('div', {
+              className: 'luno-starter-card',
+              style: {
+                background: 'var(--bg-secondary, #0d1117)',
+                border: '1px solid var(--border-color, #30363d)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                flex: '1 1 140px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.25rem'
+              },
+              onclick: function() {
+                if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('projects');
+              }
+            },
+              el('strong', { style: { color: 'var(--accent-secondary, #d2a8ff)', fontSize: '0.85rem' } }, 'Projects Hub'),
+              el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Switch, fork & deploy.')
+            ));
+
+            cards.push(el('div', {
+              className: 'luno-starter-card',
+              style: {
+                background: 'var(--bg-secondary, #0d1117)',
+                border: '1px solid var(--border-color, #30363d)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                flex: '1 1 140px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.25rem'
+              },
+              onclick: function() {
+                if (typeof LunoZipExporter !== 'undefined') LunoZipExporter.downloadAllProjectsAsZip();
+              }
+            },
+              el('strong', { style: { color: '#f7df1e', fontSize: '0.85rem' } }, 'All Repos (.ZIP)'),
+              el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, '1-tap download all repos.')
+            ));
+
+            cards.push(el('div', {
+              className: 'luno-starter-card',
+              style: {
+                background: 'var(--bg-secondary, #0d1117)',
+                border: '1px solid var(--border-color, #30363d)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                flex: '1 1 140px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.25rem'
+              },
+              onclick: async function() {
+                try {
+                  if (typeof globalThis.LunoGlbLab === 'undefined') {
+                    await new Promise(function(resolve, reject) {
+                      var s = document.createElement('script');
+                      var host = (window.location && window.location.hostname) || '';
+                      s.src = host.endsWith('.github.io')
+                        ? ('https://' + host.split('.')[0] + '.github.io/Library/LunoGlbLab.js')
+                        : '/Library/LunoGlbLab.js';
+                      s.onload = resolve;
+                      s.onerror = reject;
+                      document.head.appendChild(s);
+                    });
+                  }
+                  await globalThis.LunoGlbLab.open();
+                } catch (err) {
+                  if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                    ClientApp.showToast('GLB Lab failed: ' + err.message, 'error', '');
                   }
                 }
-              }, 'Starter Panel ▾')
+              }
+            },
+              el('strong', { style: { color: '#38bdf8', fontSize: '0.85rem' } }, 'GLB Lab'),
+              el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Inspect & script .glb models.')
+            ));
+
+            cards.push(el('div', {
+              className: 'luno-starter-card',
+              style: {
+                background: 'var(--bg-secondary, #0d1117)',
+                border: '1px solid var(--border-color, #30363d)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                flex: '1 1 140px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.25rem'
+              },
+              onclick: async function() {
+                try {
+                  if (typeof globalThis.LunoSvgLab === 'undefined') {
+                    await new Promise(function(resolve, reject) {
+                      var s = document.createElement('script');
+                      var host = (window.location && window.location.hostname) || '';
+                      s.src = host.endsWith('.github.io')
+                        ? ('https://' + host.split('.')[0] + '.github.io/Library/LunoSvgLab.js')
+                        : '/Library/LunoSvgLab.js';
+                      s.onload = resolve;
+                      s.onerror = reject;
+                      document.head.appendChild(s);
+                    });
+                  }
+                  await globalThis.LunoSvgLab.open();
+                } catch (err) {
+                  if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
+                    ClientApp.showToast('SVG Lab failed: ' + err.message, 'error', '');
+                  }
+                }
+              }
+            },
+              el('strong', { style: { color: '#34d399', fontSize: '0.85rem' } }, 'SVG Lab'),
+              el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Trace & iterate live SVGs.')
+            ));
+
+            cards.push(el('div', {
+              className: 'luno-starter-card',
+              style: {
+                background: 'var(--bg-secondary, #0d1117)',
+                border: '1px solid var(--border-color, #30363d)',
+                borderRadius: '8px',
+                padding: '0.75rem',
+                cursor: 'pointer',
+                flex: '1 1 140px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.25rem'
+              },
+              onclick: function() {
+                try { localStorage.setItem('luno_starter_panel_collapsed', 'true'); } catch(e){}
+                if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
+                  ClientApp.setTargetProject('Luno');
+                  if (ClientApp.showToast) ClientApp.showToast('Active in Luno Core', 'success', '');
+                  if (typeof ClientAppUI !== 'undefined') ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
+                }
+              }
+            },
+              el('strong', { style: { color: 'var(--accent-green, #3fb950)', fontSize: '0.85rem' } }, 'Luno Core'),
+              el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Edit workspace source.')
+            ));
+
+            return el('div', {
+              className: 'luno-starter-panel',
+              style: {
+                background: 'var(--bg-card, #161b22)',
+                border: '1px solid var(--border-color, #30363d)',
+                borderRadius: '10px',
+                padding: '0.85rem',
+                marginBottom: '0.65rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.6rem',
+                boxShadow: 'var(--card-shadow, 0 4px 12px rgba(0,0,0,0.3))'
+              }
+            },
+              el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+                el('strong', { style: { color: 'var(--text-accent, #00f2fe)', fontSize: '0.9rem', fontFamily: 'monospace' } }, 'Starter Panel'),
+                el('button', {
+                  style: { background: 'none', border: 'none', color: 'var(--text-secondary, #8b949e)', cursor: 'pointer', fontSize: '0.78rem', fontFamily: 'monospace' },
+                  onclick: function() {
+                    try { localStorage.setItem('luno_starter_panel_collapsed', 'true'); } catch(e){}
+                    ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
+                  }
+                }, '▲ Collapse')
+              ),
+              el('div', { style: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' } }, ...cards)
             );
           }
-
-          var cards = [];
-
-          cards.push(el('div', {
-            className: 'luno-starter-card',
-            style: {
-              background: 'var(--bg-secondary, #0d1117)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '8px',
-              padding: '0.75rem',
-              cursor: 'pointer',
-              flex: '1 1 140px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.25rem'
-            },
-            onclick: function() {
-              try { localStorage.setItem('luno_project_intent', 'create_project'); } catch(e){}
-              if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('projects');
-            }
-          },
-            el('strong', { style: { color: 'var(--text-accent, #00f2fe)', fontSize: '0.85rem' } }, 'New Project'),
-            el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Select starter template.')
-          ));
-
-          cards.push(el('div', {
-            className: 'luno-starter-card',
-            style: {
-              background: 'var(--bg-secondary, #0d1117)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '8px',
-              padding: '0.75rem',
-              cursor: 'pointer',
-              flex: '1 1 140px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.25rem'
-            },
-            onclick: function() {
-              if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('projects');
-            }
-          },
-            el('strong', { style: { color: 'var(--accent-secondary, #d2a8ff)', fontSize: '0.85rem' } }, 'Projects Hub'),
-            el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Switch, fork & deploy.')
-          ));
-
-          cards.push(el('div', {
-            className: 'luno-starter-card',
-            style: {
-              background: 'var(--bg-secondary, #0d1117)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '8px',
-              padding: '0.75rem',
-              cursor: 'pointer',
-              flex: '1 1 140px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.25rem'
-            },
-            onclick: function() {
-              if (typeof LunoZipExporter !== 'undefined') LunoZipExporter.downloadAllProjectsAsZip();
-            }
-          },
-            el('strong', { style: { color: '#f7df1e', fontSize: '0.85rem' } }, 'All Repos (.ZIP)'),
-            el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, '1-tap download all repos.')
-          ));
-
-          cards.push(el('div', {
-            className: 'luno-starter-card',
-            style: {
-              background: 'var(--bg-secondary, #0d1117)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '8px',
-              padding: '0.75rem',
-              cursor: 'pointer',
-              flex: '1 1 140px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.25rem'
-            },
-            onclick: async function() {
-              try {
-                if (typeof globalThis.LunoGlbLab === 'undefined') {
-                  await new Promise(function(resolve, reject) {
-                    var s = document.createElement('script');
-                    var host = (window.location && window.location.hostname) || '';
-                    s.src = host.endsWith('.github.io')
-                      ? ('https://' + host.split('.')[0] + '.github.io/Library/LunoGlbLab.js')
-                      : '/Library/LunoGlbLab.js';
-                    s.onload = resolve;
-                    s.onerror = reject;
-                    document.head.appendChild(s);
-                  });
-                }
-                await globalThis.LunoGlbLab.open();
-              } catch (err) {
-                if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-                  ClientApp.showToast('GLB Lab failed: ' + err.message, 'error', '');
-                }
-              }
-            }
-          },
-            el('strong', { style: { color: '#38bdf8', fontSize: '0.85rem' } }, 'GLB Lab'),
-            el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Inspect & script .glb models.')
-          ));
-
-          cards.push(el('div', {
-            className: 'luno-starter-card',
-            style: {
-              background: 'var(--bg-secondary, #0d1117)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '8px',
-              padding: '0.75rem',
-              cursor: 'pointer',
-              flex: '1 1 140px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.25rem'
-            },
-            onclick: async function() {
-              try {
-                if (typeof globalThis.LunoSvgLab === 'undefined') {
-                  await new Promise(function(resolve, reject) {
-                    var s = document.createElement('script');
-                    var host = (window.location && window.location.hostname) || '';
-                    s.src = host.endsWith('.github.io')
-                      ? ('https://' + host.split('.')[0] + '.github.io/Library/LunoSvgLab.js')
-                      : '/Library/LunoSvgLab.js';
-                    s.onload = resolve;
-                    s.onerror = reject;
-                    document.head.appendChild(s);
-                  });
-                }
-                await globalThis.LunoSvgLab.open();
-              } catch (err) {
-                if (typeof ClientApp !== 'undefined' && ClientApp.showToast) {
-                  ClientApp.showToast('SVG Lab failed: ' + err.message, 'error', '');
-                }
-              }
-            }
-          },
-            el('strong', { style: { color: '#34d399', fontSize: '0.85rem' } }, 'SVG Lab'),
-            el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Trace & iterate live SVGs.')
-          ));
-
-          cards.push(el('div', {
-            className: 'luno-starter-card',
-            style: {
-              background: 'var(--bg-secondary, #0d1117)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '8px',
-              padding: '0.75rem',
-              cursor: 'pointer',
-              flex: '1 1 140px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.25rem'
-            },
-            onclick: function() {
-              try { localStorage.setItem('luno_starter_panel_collapsed', 'true'); } catch(e){}
-              if (typeof ClientApp !== 'undefined' && ClientApp.setTargetProject) {
-                ClientApp.setTargetProject('Luno');
-                if (ClientApp.showToast) ClientApp.showToast('Active in Luno Core', 'success', '');
-                if (typeof ClientAppUI !== 'undefined') ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
-              }
-            }
-          },
-            el('strong', { style: { color: 'var(--accent-green, #3fb950)', fontSize: '0.85rem' } }, 'Luno Core'),
-            el('span', { style: { fontSize: '0.72rem', color: 'var(--text-secondary, #8b949e)' } }, 'Edit workspace source.')
-          ));
-
-          return el('div', {
-            className: 'luno-starter-panel',
-            style: {
-              background: 'var(--bg-card, #161b22)',
-              border: '1px solid var(--border-color, #30363d)',
-              borderRadius: '10px',
-              padding: '0.85rem',
-              marginBottom: '0.65rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.6rem',
-              boxShadow: 'var(--card-shadow, 0 4px 12px rgba(0,0,0,0.3))'
-            }
-          },
-            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-              el('strong', { style: { color: 'var(--text-accent, #00f2fe)', fontSize: '0.9rem', fontFamily: 'monospace' } }, 'Starter Panel'),
-              el('button', {
-                style: { background: 'none', border: 'none', color: 'var(--text-secondary, #8b949e)', cursor: 'pointer', fontSize: '0.78rem', fontFamily: 'monospace' },
-                onclick: function() {
-                  try { localStorage.setItem('luno_starter_panel_collapsed', 'true'); } catch(e){}
-                  ClientAppUI.renderOutboxFirstLayout(document.getElementById('app-root') || document.body);
-                }
-              }, '▲ Collapse')
-            ),
-            el('div', { style: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' } }, ...cards)
-          );
-        }
   static renderOutboxCard(m) {
       var el = m || (typeof LunoUIComponents !== 'undefined' ? LunoUIComponents.makeElement : null);
       ClientAppUI.outboxExpanded = true;

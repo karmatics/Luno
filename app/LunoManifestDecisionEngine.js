@@ -71,229 +71,236 @@ class LunoManifestDecisionEngine {
   }
 
   static async processPayload(payloadObj, manifestObj, projectName = '') {
-      if (!payloadObj || !Array.isArray(payloadObj.files)) {
-        return payloadObj;
-      }
+        if (!payloadObj || !Array.isArray(payloadObj.files)) {
+          return payloadObj;
+        }
 
-      const targetProj = projectName || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
-      const patchMode = (typeof LunoSettings !== 'undefined' && LunoSettings.getPatchApplyMode)
-        ? LunoSettings.getPatchApplyMode()
-        : ((typeof localStorage !== 'undefined' && localStorage.getItem('luno_patch_apply_mode')) || 'direct');
+        const targetProj = projectName || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : 'Luno');
+        const patchMode = (typeof LunoSettings !== 'undefined' && LunoSettings.getPatchApplyMode)
+          ? LunoSettings.getPatchApplyMode()
+          : ((typeof localStorage !== 'undefined' && localStorage.getItem('luno_patch_apply_mode')) || 'direct');
 
-      const isDirectAutoApply = (patchMode === 'direct');
-      const processedFilesList = [];
-      const fullFilesMap = new Map();
-      const journalPatchBlocks = [];
-      const patchActionsSummary = [];
-      const failedPatches = [];
+        const isDirectAutoApply = (patchMode === 'direct');
+        const processedFilesList = [];
+        const fullFilesMap = new Map();
+        const journalPatchBlocks = [];
+        const patchActionsSummary = [];
+        const failedPatches = [];
 
-      for (let i = 0; i < payloadObj.files.length; i++) {
-        const f = payloadObj.files[i];
-        if (!f || !f.filePath) continue;
+        for (let i = 0; i < payloadObj.files.length; i++) {
+          const f = payloadObj.files[i];
+          if (!f || !f.filePath) continue;
 
-        try {
-          let normPath = await LunoManifestDecisionEngine.resolveCanonicalFilePath(f.filePath, manifestObj, targetProj);
+          try {
+            let normPath = await LunoManifestDecisionEngine.resolveCanonicalFilePath(f.filePath, manifestObj, targetProj);
 
-          const isHtmlTarget = normPath.endsWith('.html') || normPath.endsWith('.htm') || f.tagName === 'template';
-          const isSurgicalPatch = Boolean(f.methodSpec || f.action === 'patch' || f.action === 'delete');
-          const isExplicitMerge = (f.action === 'merge');
+            const isHtmlTarget = normPath.endsWith('.html') || normPath.endsWith('.htm') || f.tagName === 'template';
+            const isClassReplace = (f.action === 'replace-class' || f.action === 'clear-class');
+            const isSurgicalPatch = Boolean(f.methodSpec || f.action === 'patch' || f.action === 'delete' || isClassReplace);
+            const isExplicitMerge = (f.action === 'merge');
 
-          // 1. JSON Merge Handling
-          if (isExplicitMerge && (normPath.endsWith('.json') || normPath.endsWith('.jsonc'))) {
-            let baseJsonContent = '';
-            if (fullFilesMap.has(normPath)) {
-              baseJsonContent = fullFilesMap.get(normPath);
-            } else if (typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchFsRead) {
+            // 1. JSON Merge Handling
+            if (isExplicitMerge && (normPath.endsWith('.json') || normPath.endsWith('.jsonc'))) {
+              let baseJsonContent = '';
+              if (fullFilesMap.has(normPath)) {
+                baseJsonContent = fullFilesMap.get(normPath);
+              } else if (typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchFsRead) {
+                try {
+                  let res = await LunoApiClient.fetchFsRead(normPath, targetProj);
+                  if (res && res.content !== undefined) baseJsonContent = res.content;
+                } catch (e) {}
+              }
+
+              let existingObj = {};
+              if (baseJsonContent && baseJsonContent.trim()) {
+                try { existingObj = JSON.parse(baseJsonContent); } catch (e) { existingObj = {}; }
+              }
+
+              let incomingObj = {};
               try {
-                let res = await LunoApiClient.fetchFsRead(normPath, targetProj);
-                if (res && res.content !== undefined) baseJsonContent = res.content;
-              } catch (e) {}
+                incomingObj = JSON.parse(f.content || '{}');
+              } catch (e) {
+                throw new Error('[Luno JSON Merge Guard] Invalid JSON syntax in merge payload for "' + normPath + '": ' + e.message);
+              }
+
+              for (const [k, v] of Object.entries(incomingObj)) {
+                if (v === '__luno_delete__') {
+                  delete existingObj[k];
+                } else if (Array.isArray(v) && Array.isArray(existingObj[k])) {
+                  const set = new Set(existingObj[k]);
+                  v.forEach(item => { if (item !== '__luno_delete__') set.add(item); });
+                  existingObj[k] = Array.from(set);
+                } else if (v && typeof v === 'object' && !Array.isArray(v) && existingObj[k] && typeof existingObj[k] === 'object' && !Array.isArray(existingObj[k])) {
+                  Object.assign(existingObj[k], v);
+                } else {
+                  existingObj[k] = v;
+                }
+              }
+
+              const mergedContent = JSON.stringify(existingObj, null, 2) + '\n';
+              fullFilesMap.set(normPath, mergedContent);
+              patchActionsSummary.push({ path: normPath, mode: 'json-merge', target: normPath, success: true });
+              continue;
             }
 
-            let existingObj = {};
-            if (baseJsonContent && baseJsonContent.trim()) {
-              try { existingObj = JSON.parse(baseJsonContent); } catch (e) { existingObj = {}; }
+            // 2. Full File Write
+            if (!isSurgicalPatch) {
+              fullFilesMap.set(normPath, f.content || '');
+              patchActionsSummary.push({ path: normPath, mode: 'full-file', target: normPath, success: true });
+              continue;
             }
 
-            let incomingObj = {};
-            try {
-              incomingObj = JSON.parse(f.content || '{}');
-            } catch (e) {
-              throw new Error('[Luno JSON Merge Guard] Invalid JSON syntax in merge payload for "' + normPath + '": ' + e.message);
-            }
-
-            for (const [k, v] of Object.entries(incomingObj)) {
-              if (v === '__luno_delete__') {
-                delete existingObj[k];
-              } else if (Array.isArray(v) && Array.isArray(existingObj[k])) {
-                const set = new Set(existingObj[k]);
-                v.forEach(item => { if (item !== '__luno_delete__') set.add(item); });
-                existingObj[k] = Array.from(set);
-              } else if (v && typeof v === 'object' && !Array.isArray(v) && existingObj[k] && typeof existingObj[k] === 'object' && !Array.isArray(existingObj[k])) {
-                Object.assign(existingObj[k], v);
-              } else {
-                existingObj[k] = v;
+            // 3. Retrieve Base File Content for Patching
+            let baseContent = '';
+            if (fullFilesMap.has(normPath)) {
+              baseContent = fullFilesMap.get(normPath);
+            } else if (typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchFsRead) {
+              let res = await LunoApiClient.fetchFsRead(normPath, targetProj);
+              if (res && res.content !== undefined) {
+                baseContent = res.content;
               }
             }
 
-            const mergedContent = JSON.stringify(existingObj, null, 2) + '\n';
-            fullFilesMap.set(normPath, mergedContent);
-            patchActionsSummary.push({ path: normPath, mode: 'json-merge', target: normPath, success: true });
-            continue;
-          }
-
-          // 2. Full File Write
-          if (!isSurgicalPatch) {
-            fullFilesMap.set(normPath, f.content || '');
-            patchActionsSummary.push({ path: normPath, mode: 'full-file', target: normPath, success: true });
-            continue;
-          }
-
-          // 3. Retrieve Base File Content for Patching
-          let baseContent = '';
-          if (fullFilesMap.has(normPath)) {
-            baseContent = fullFilesMap.get(normPath);
-          } else if (typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchFsRead) {
-            let res = await LunoApiClient.fetchFsRead(normPath, targetProj);
-            if (res && res.content !== undefined) {
-              baseContent = res.content;
+            if (!baseContent || !baseContent.trim()) {
+              throw new Error('[Luno Storage Guard] Cannot surgically patch "' + (f.methodSpec || normPath) + '": Base file "' + normPath + '" was not found in storage.');
             }
-          }
 
-          if (!baseContent || !baseContent.trim()) {
-            throw new Error('[Luno Storage Guard] Cannot surgically patch "' + (f.methodSpec || normPath) + '": Base file "' + normPath + '" was not found in storage.');
-          }
+            let patched = baseContent;
 
-          let patched = baseContent;
+            // 4. HTML/Template Surgical Block Splicing via data-block/data-id
+            if (isHtmlTarget) {
+              const targetBlock = f.methodSpec || f.blockSpec || normPath;
+              if (typeof LunoClassPatcher !== 'undefined' && LunoClassPatcher.patchHtmlInSource) {
+                patched = LunoClassPatcher.patchHtmlInSource(baseContent, targetBlock, f.content, { allowInsert: true });
+              } else {
+                patched = baseContent + '\n\n' + f.content;
+              }
 
-          // 4. HTML/Template Surgical Block Splicing via data-block/data-id
-          if (isHtmlTarget) {
-            const targetBlock = f.methodSpec || f.blockSpec || normPath;
-            if (typeof LunoClassPatcher !== 'undefined' && LunoClassPatcher.patchHtmlInSource) {
-              patched = LunoClassPatcher.patchHtmlInSource(baseContent, targetBlock, f.content, { allowInsert: true });
+              if (isDirectAutoApply) {
+                fullFilesMap.set(normPath, patched);
+                patchActionsSummary.push({
+                  path: normPath,
+                  mode: 'direct-html-apply',
+                  target: targetBlock,
+                  action: f.action || 'patch',
+                  success: true
+                });
+              } else {
+                const tagWord = f.tagName || 'template';
+                const safeContent = (f.content || '').split('</' + tagWord + '>').join('<\\/' + tagWord + '>');
+                let block = '<' + tagWord + ' data-file="' + normPath + '" data-method="' + targetBlock + '" data-action="' + (f.action || 'patch') + '">\n' + safeContent + '\n</' + tagWord + '>';
+                journalPatchBlocks.push(block);
+                patchActionsSummary.push({
+                  path: normPath,
+                  mode: 'patchlog-journal',
+                  target: targetBlock,
+                  action: f.action || 'patch',
+                  success: true
+                });
+              }
+              continue;
+            }
+
+            // 5. JavaScript ES6 Class Method / Whole-Class Surgical AST Patching
+            if (!globalThis.LunoClassPatcher) {
+              throw new Error('[Luno AST Guard] LunoClassPatcher is not loaded in client runtime.');
+            }
+
+            if (isClassReplace) {
+              patched = globalThis.LunoClassPatcher.replaceClassInSource(
+                baseContent,
+                f.methodSpec || '',
+                f.content || '',
+                { clearOnly: f.action === 'clear-class' }
+              );
+            } else if (f.action === 'delete') {
+              patched = globalThis.LunoClassPatcher.deleteMethodInSource(baseContent, f.methodSpec || normPath);
             } else {
-              patched = baseContent + '\n\n' + f.content;
+              patched = globalThis.LunoClassPatcher.patchMethodInSource(baseContent, f.methodSpec || normPath, f.content, { allowInsert: true });
+            }
+
+            if (normPath.endsWith('.js') || normPath.endsWith('.mjs')) {
+              try {
+                globalThis.LunoClassPatcher.parseAST(patched);
+              } catch (syntaxErr) {
+                throw new Error('[Luno AST Post-Splice Guard] Syntax error generated while patching "' + (f.methodSpec || normPath) + '":\n' + syntaxErr.message);
+              }
             }
 
             if (isDirectAutoApply) {
               fullFilesMap.set(normPath, patched);
               patchActionsSummary.push({
                 path: normPath,
-                mode: 'direct-html-apply',
-                target: targetBlock,
+                mode: 'direct-ast-apply',
+                target: f.methodSpec || normPath,
                 action: f.action || 'patch',
                 success: true
               });
             } else {
-              const tagWord = f.tagName || 'template';
+              const tagWord = f.tagName || 'script';
               const safeContent = (f.content || '').split('</' + tagWord + '>').join('<\\/' + tagWord + '>');
-              let block = '<' + tagWord + ' data-file="' + normPath + '" data-method="' + targetBlock + '" data-action="' + (f.action || 'patch') + '">\n' + safeContent + '\n</' + tagWord + '>';
+              let block = '<' + tagWord + ' data-file="' + normPath + '" data-method="' + (f.methodSpec || '') + '" data-action="' + (f.action || 'patch') + '">\n' + safeContent + '\n</' + tagWord + '>';
               journalPatchBlocks.push(block);
               patchActionsSummary.push({
                 path: normPath,
                 mode: 'patchlog-journal',
-                target: targetBlock,
+                target: f.methodSpec || normPath,
                 action: f.action || 'patch',
                 success: true
               });
             }
-            continue;
-          }
-
-          // 5. JavaScript ES6 Class Method Surgical AST Patching
-          if (!globalThis.LunoClassPatcher) {
-            throw new Error('[Luno AST Guard] LunoClassPatcher is not loaded in client runtime.');
-          }
-
-          if (f.action === 'delete') {
-            patched = globalThis.LunoClassPatcher.deleteMethodInSource(baseContent, f.methodSpec || normPath);
-          } else {
-            patched = globalThis.LunoClassPatcher.patchMethodInSource(baseContent, f.methodSpec || normPath, f.content, { allowInsert: true });
-          }
-
-          if (normPath.endsWith('.js') || normPath.endsWith('.mjs')) {
-            try {
-              globalThis.LunoClassPatcher.parseAST(patched);
-            } catch (syntaxErr) {
-              throw new Error('[Luno AST Post-Splice Guard] Syntax error generated while patching "' + (f.methodSpec || normPath) + '":\n' + syntaxErr.message);
+          } catch (itemErr) {
+            console.error('[Luno Patch Isolation]', itemErr);
+            if (typeof LunoPlaybackLogger !== 'undefined') {
+              LunoPlaybackLogger.error('Patch Rejected', (f.methodSpec || f.filePath) + ': ' + itemErr.message);
             }
+            failedPatches.push({ filePath: f.filePath, methodSpec: f.methodSpec || '', action: f.action || 'patch', error: itemErr.message });
+            patchActionsSummary.push({ path: f.filePath, target: f.methodSpec || f.filePath, mode: 'failed', action: f.action || 'patch', error: itemErr.message, success: false });
           }
-
-          if (isDirectAutoApply) {
-            fullFilesMap.set(normPath, patched);
-            patchActionsSummary.push({
-              path: normPath,
-              mode: 'direct-ast-apply',
-              target: f.methodSpec || normPath,
-              action: f.action || 'patch',
-              success: true
-            });
-          } else {
-            const tagWord = f.tagName || 'script';
-            const safeContent = (f.content || '').split('</' + tagWord + '>').join('<\\/' + tagWord + '>');
-            let block = '<' + tagWord + ' data-file="' + normPath + '" data-method="' + (f.methodSpec || '') + '" data-action="' + (f.action || 'patch') + '">\n' + safeContent + '\n</' + tagWord + '>';
-            journalPatchBlocks.push(block);
-            patchActionsSummary.push({
-              path: normPath,
-              mode: 'patchlog-journal',
-              target: f.methodSpec || normPath,
-              action: f.action || 'patch',
-              success: true
-            });
-          }
-        } catch (itemErr) {
-          console.error('[Luno Patch Isolation]', itemErr);
-          if (typeof LunoPlaybackLogger !== 'undefined') {
-            LunoPlaybackLogger.error('Patch Rejected', (f.methodSpec || f.filePath) + ': ' + itemErr.message);
-          }
-          failedPatches.push({ filePath: f.filePath, methodSpec: f.methodSpec || '', action: f.action || 'patch', error: itemErr.message });
-          patchActionsSummary.push({ path: f.filePath, target: f.methodSpec || f.filePath, mode: 'failed', action: f.action || 'patch', error: itemErr.message, success: false });
         }
-      }
 
-      fullFilesMap.forEach((content, filePath) => {
-        let relativePath = filePath;
-        if (targetProj && relativePath.startsWith(targetProj + '/')) {
-          relativePath = relativePath.slice(targetProj.length + 1);
-        }
-        processedFilesList.push({
-          tagName: relativePath.endsWith('.html') ? 'template' : (relativePath.endsWith('.css') ? 'style' : 'script'),
-          filePath: relativePath,
-          action: 'direct',
-          content: content
-        });
-      });
-
-      if (journalPatchBlocks.length > 0) {
-        let currentLog = '';
-        try {
-          if (typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchFsRead) {
-            let logRes = await LunoApiClient.fetchFsRead('LunoPatchLog.html', targetProj);
-            if (logRes && logRes.success && logRes.content) currentLog = logRes.content.trimEnd();
+        fullFilesMap.forEach((content, filePath) => {
+          let relativePath = filePath;
+          if (targetProj && relativePath.startsWith(targetProj + '/')) {
+            relativePath = relativePath.slice(targetProj.length + 1);
           }
-        } catch (e) {}
-
-        const newLogContent = (currentLog ? currentLog + '\n\n' : '') + journalPatchBlocks.join('\n\n') + '\n';
-        processedFilesList.push({
-          tagName: 'script',
-          filePath: 'LunoPatchLog.html',
-          action: 'direct',
-          content: newLogContent
+          processedFilesList.push({
+            tagName: relativePath.endsWith('.html') ? 'template' : (relativePath.endsWith('.css') ? 'style' : 'script'),
+            filePath: relativePath,
+            action: 'direct',
+            content: content
+          });
         });
+
+        if (journalPatchBlocks.length > 0) {
+          let currentLog = '';
+          try {
+            if (typeof LunoApiClient !== 'undefined' && LunoApiClient.fetchFsRead) {
+              let logRes = await LunoApiClient.fetchFsRead('LunoPatchLog.html', targetProj);
+              if (logRes && logRes.success && logRes.content) currentLog = logRes.content.trimEnd();
+            }
+          } catch (e) {}
+
+          const newLogContent = (currentLog ? currentLog + '\n\n' : '') + journalPatchBlocks.join('\n\n') + '\n';
+          processedFilesList.push({
+            tagName: 'script',
+            filePath: 'LunoPatchLog.html',
+            action: 'direct',
+            content: newLogContent
+          });
+        }
+
+        return {
+          files: processedFilesList,
+          serverScript: payloadObj.serverScript || '',
+          requests: payloadObj.requests || [],
+          debugLogs: payloadObj.debugLogs || [],
+          project: targetProj,
+          patchMode: patchMode,
+          patchActionsSummary: patchActionsSummary,
+          failedPatches: failedPatches
+        };
       }
-
-      return {
-        files: processedFilesList,
-        serverScript: payloadObj.serverScript || '',
-        requests: payloadObj.requests || [],
-        debugLogs: payloadObj.debugLogs || [],
-        project: targetProj,
-        patchMode: patchMode,
-        patchActionsSummary: patchActionsSummary,
-        failedPatches: failedPatches
-      };
-    }
-
   static async resolveCanonicalFilePath(rawPath, manifestObj, targetProj) {
           if (!rawPath || typeof rawPath !== 'string') return '';
           let norm = rawPath.replace(/\\/g, '/').replace(/^\/+/, '').trim();
