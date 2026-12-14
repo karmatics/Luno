@@ -97,19 +97,20 @@ class LunoPillarCatalogDoc {
   }
 
   static p_slicer_quora() {
-    return [
-      '**Page Slicer & Dual-BG Sprite Atlas Lab:** Centered in `Library/SpriteAtlasKit.js` alongside `QuoraToys/js/MinimalStudioPageSlicer.js` (67 KB) and `MinimalStudioAtlasLab.js` (35 KB).',
-      '**Cross-Project Usage:** Powers sprite slicing, Dual-BG Gemini matte knockout, mixed-size asset extraction, and `BroadcastChannel` live updates for **`GameTheoryStory`** (`StoryArt.js`, `AssetAtlas.js`) as well as **`QuoraToys`** (`QuoraMinimalStudio.js`, `MinimalStudioMatting.js`, `MinimalStudioVector.js`), with related image-processing tooling in **`AlphaChannelMagic`**.'
-    ];
-  }
+      return [
+        '**Unified 2D Visuals, Sprite-Atlas & Shared Asset Registry (`LunoAssets` + `LunoSpriteAtlas` + `SpriteSheetStudio`):**',
+        '- **`Library/LunoAssets.js` (`Luno_Assets_DB` + `BroadcastChannel("luno_assets_v1")`):** Shared cross-app asset bus (`saveAsset`, `getAsset`, `listAssets`, `saveSheet`, `getSheet`, `onChange`) linking 2D sprite sheets, sliced decals, 3D `.glb` props, CAD sketches, and transparent WebGL snapshots.',
+        '- **`Library/LunoSpriteAtlas.js` & `Library/SpriteSheetStudio.js`:** Runtime sprite atlas (`registerManifest`, `iconHtml` SVG blueprint fallbacks, `getCellDataUrl`, `getCellCanvas` for direct `THREE.CanvasTexture` binding, and `ReconGrid` with `data-luno-recon-overlay="2d"`, `z-index: 22`, `pointer-events: none`).',
+        '- **`Library/SpriteAtlasKit.js` & `QuoraToys/`:** Flexible shelf-packed Dual-BG Gemini matte knockout & page slicing (`MinimalStudioPageSlicer.js`, `MinimalStudioAtlasLab.js`), powering `GameTheoryStory`, `QuoraToys`, and `AlphaChannelMagic`.'
+      ];
+    }
 
   static p_cad_curves() {
-    return [
-      '**AccuDraw & SmartLine Heritage:** Originated with Rob Brown\'s patented Bentley Systems AccuDraw constraint engine (`accudraw/` historical archive & `ValuationOfAccudraw/`), now reimplemented in Three.js under **`Library/cad/`**, **`Library/manipulator/`** (`AccuDrawManipulator.js`), and **`accuCad/`**.',
-      '**Curve Drawing & Touch:** Interactive Bezier/spline fitting lives in **`Library/curve/`** (`CurveFitter.js`, `BezierVertex.js`, `UpdateControlPoints.js`, `GeometryUtils.js`), used across **`QuoraToys`**, **`CadPlan`**, and **`DrawingApp`**, paired with **`TouchController/`** and **`squircle/`** (plus `Luno/CompassApp` & `Luno/KeyCommandApp`).'
-    ];
-  }
-
+      return [
+        '**AccuDraw, SmartLine & Standardized Lazy Loading (`LunoLoader.loadSlice`):** Originated with Rob Brown\'s patented Bentley Systems AccuDraw constraint engine (`accudraw/` & `ValuationOfAccudraw/`), now modularized under **`Library/cad/`**, **`Library/manipulator/`** (`AccuDrawManipulator.js`), **`Library/CadModules.js`**, **`Library/CameraViewTools.js`**, and **`Library/ViewDepth3D.js`**.',
+        '**Standardized `luno.json` `lazySlices` Pattern (`StarterTemplate` & `Skateboard`):** Apps stay lean at boot by declaring `lazySlices` (`3d`, `view3d`, `cad`, `manipulator`, `sprites`, `assets`) in `luno.json` and loading them on demand via `LunoLoader.loadSlice(...)` or `app.loadAccuDraw(...)`. **`Skateboard`** demonstrates the Human + AI 3D CAD loop: align a reference photo behind transparent 3D, sketch millimeter paths/splines/arcs with full AccuDraw shortcuts + `LMB+RMB` tentative snap, toggle Model vs. Sketch vs. Overlay layers, and export `skateboard-sketch-v1` JSON + `LunoAssets` snapshots. **`Library/GeometryInspector.js`** shares the `data-luno-recon-overlay="3d"` (`z-index: 22`, `pointer-events: none`) contract alongside 2D `ReconGrid`.'
+      ];
+    }
   static p_luno_meta_tools() {
       return [
         '**1. Comments -> Outbox -> Selective LLM Delete:** `DocumentReader` stores inline comments in `MockServerAPI` (`comments_local_db_v1`) and displays them in `openCommentsHub`. Supports 1-tap **📤 Send to Outbox** and `ClientAppPaster` execution of explicit LLM directives (`<!-- DELETE_COMMENTS: id1, id2 -->` / `<!-- RESOLVE_THREADS: thread1 -->`) so the LLM deletes only the comments it actually integrates/addresses.',
