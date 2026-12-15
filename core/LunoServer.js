@@ -571,290 +571,289 @@ class LunoServer {
         };
       }
     }
+
   static handleDeploy(req, res, url) {
-        const https = require('https');
-        let body = '';
-        req.on('data', chunk => { body += chunk; });
-        req.on('end', async () => {
-          try {
-            let commitMsg = 'Automated deployment from Luno Workspace';
-            let targetProj = (url && url.searchParams && url.searchParams.get('project')) || '';
-            let deployToPages = true;
-            let clientToken = '';
-            let clientAccount = '';
-
+          const https = require('https');
+          let body = '';
+          req.on('data', chunk => { body += chunk; });
+          req.on('end', async () => {
             try {
-              const parsed = JSON.parse(body || '{}');
-              if (parsed.commitMsg) commitMsg = parsed.commitMsg;
-              if (parsed.project) targetProj = parsed.project;
-              if (parsed.deployToPages !== undefined) deployToPages = Boolean(parsed.deployToPages);
-              if (parsed.token) clientToken = parsed.token;
-              if (parsed.account) clientAccount = parsed.account;
-            } catch (e) {}
+              let commitMsg = 'Automated deployment from Luno Workspace';
+              let targetProj = (url && url.searchParams && url.searchParams.get('project')) || '';
+              let deployToPages = true;
+              let clientToken = '';
+              let clientAccount = '';
 
-            const targetDir = LunoServer.resolveProjectBaseDir(targetProj);
-            let output = '';
-
-            if (!fs.existsSync(targetDir)) {
-              return LunoServer.sendJSON(res, 404, { success: false, error: 'Project directory not found: ' + targetDir });
-            }
-
-            const pName = path.basename(targetDir);
-            const localCfg = LunoServer.getLocalConfig();
-
-            const noJekyllPath = path.join(targetDir, '.nojekyll');
-            if (!fs.existsSync(noJekyllPath)) {
-              try { fs.writeFileSync(noJekyllPath, '', 'utf8'); } catch (e) {}
-            }
-
-            if (!fs.existsSync(path.join(targetDir, '.git'))) {
-              try { execSync('git init -b main', { cwd: targetDir, encoding: 'utf8' }); } catch (e) {}
-            }
-
-            const lockFile = path.join(targetDir, '.git', 'index.lock');
-            if (fs.existsSync(lockFile)) {
-              try { fs.unlinkSync(lockFile); } catch (e) {}
-            }
-
-            let currentRemote = '';
-            try {
-              currentRemote = execSync('git remote get-url origin 2>&1', { cwd: targetDir, encoding: 'utf8' }).trim();
-              if (currentRemote.includes('fatal:')) currentRemote = '';
-            } catch (e) { currentRemote = ''; }
-
-            let remoteAccount = '';
-            let remoteRepo = '';
-            const remoteMatch = currentRemote.match(/github\.com[:\/]([^\/]+)\/([^\/.\s]+?)(?:\.git)?$/i);
-            if (remoteMatch) {
-              remoteAccount = remoteMatch[1];
-              remoteRepo = remoteMatch[2];
-            }
-
-            let account = remoteAccount || clientAccount || localCfg.githubAccount || '';
-            if (!account) {
               try {
-                const lunoJsonPath = path.join(LunoServer.getRootDir(), 'luno.json');
-                if (fs.existsSync(lunoJsonPath)) {
-                  const lMeta = JSON.parse(fs.readFileSync(lunoJsonPath, 'utf8'));
-                  if (lMeta.githubAccount) account = lMeta.githubAccount;
-                }
+                const parsed = JSON.parse(body || '{}');
+                if (parsed.commitMsg) commitMsg = parsed.commitMsg;
+                if (parsed.project) targetProj = parsed.project;
+                if (parsed.deployToPages !== undefined) deployToPages = Boolean(parsed.deployToPages);
+                if (parsed.token) clientToken = parsed.token;
+                if (parsed.account) clientAccount = parsed.account;
               } catch (e) {}
-            }
-            if (!account) {
-              try { account = execSync('git config github.user', { cwd: targetDir, encoding: 'utf8' }).trim(); } catch (e) {}
-            }
-            if (!account) {
-              try { account = execSync('git config user.name', { cwd: targetDir, encoding: 'utf8' }).trim().replace(/\s+/g, ''); } catch (e) {}
-            }
 
-            const remoteName = remoteRepo || pName;
-            const tokInfo = LunoServer.resolveGithubToken(clientToken);
-            const token = tokInfo.token;
+              const targetDir = LunoServer.resolveProjectBaseDir(targetProj);
+              let output = '';
 
-            const ghApi = (method, apiPath, bodyObj) => new Promise((resolve) => {
-              if (!token) return resolve({ status: 0 });
-              const payload = bodyObj ? JSON.stringify(bodyObj) : null;
-              const headers = {
-                'User-Agent': 'Luno-Deploy-Engine',
-                'Accept': 'application/vnd.github+json',
-                'Authorization': `Bearer ${token}`
-              };
-              if (payload) {
-                headers['Content-Type'] = 'application/json';
-                headers['Content-Length'] = Buffer.byteLength(payload);
-              }
-              const r = https.request({ hostname: 'api.github.com', path: apiPath, method, headers, timeout: 8000 }, (resp) => {
-                let d = '';
-                resp.on('data', c => d += c);
-                resp.on('end', () => {
-                  let json = null;
-                  try { json = JSON.parse(d); } catch (e) {}
-                  resolve({ status: resp.statusCode, json, raw: d });
-                });
-              });
-              r.on('timeout', () => { r.destroy(); resolve({ status: 0 }); });
-              r.on('error', () => resolve({ status: 0 }));
-              if (payload) r.write(payload);
-              r.end();
-            });
-
-            const envOpts = {
-              cwd: targetDir,
-              encoding: 'utf8',
-              timeout: 35000,
-              env: Object.assign({}, process.env, {
-                GIT_TERMINAL_PROMPT: '0',
-                GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8'
-              })
-            };
-
-            let currentBranch = 'main';
-            try {
-              currentBranch = execSync('git branch --show-current', envOpts).trim() || 'main';
-            } catch (e) {}
-
-            if (!currentRemote && account) {
-              const defaultRemote = token ? `https://github.com/${account}/${remoteName}.git` : `git@github.com:${account}/${remoteName}.git`;
-              try {
-                execSync(`git remote add origin ${defaultRemote}`, envOpts);
-                currentRemote = defaultRemote;
-              } catch (e) {}
-            }
-
-            try {
-              const preStatus = execSync('git status --short', envOpts).trim();
-              let aheadBefore = 0;
-              try {
-                aheadBefore = parseInt(execSync(`git rev-list --count origin/${currentBranch}..HEAD 2>/dev/null`, envOpts).trim() || '0', 10) || 0;
-              } catch (e) { aheadBefore = 1; }
-
-              if (preStatus) {
-                output += '$ git add -A\n' + preStatus + '\n';
-                execSync('git add -A', envOpts);
-                const safeCommitMsg = commitMsg.replace(/"/g, '\\"');
-                output += `\n$ git commit -m "${safeCommitMsg}"\n`;
-                const commitRes = execSync(`git commit -m "${safeCommitMsg}" 2>&1`, envOpts) || '';
-                output += commitRes.trim() + '\n';
-              } else if (aheadBefore === 0) {
-                const safeCommitMsg = commitMsg.replace(/"/g, '\\"');
-                output += `\n$ git commit --allow-empty -m "${safeCommitMsg}"\n`;
-                const commitRes = execSync(`git commit --allow-empty -m "${safeCommitMsg}" 2>&1`, envOpts) || '';
-                output += commitRes.trim() + '\n';
-              } else {
-                output += `✓ Working tree clean; ${aheadBefore} existing local commit(s) queued to push.\n`;
+              if (!fs.existsSync(targetDir)) {
+                return LunoServer.sendJSON(res, 404, { success: false, error: 'Project directory not found: ' + targetDir });
               }
 
-              let pushSuccess = !deployToPages;
-              let pushErrorMsg = '';
+              const pName = path.basename(targetDir);
+              const localCfg = LunoServer.getLocalConfig();
 
-              if (deployToPages) {
-                if (!currentRemote && !account) {
-                  return LunoServer.sendJSON(res, 200, {
-                    success: false,
-                    project: pName,
-                    deployToPages,
-                    error: 'No Git remote "origin" or GitHub account configured. Set your GitHub account in Projects Hub or configure git remote origin.',
-                    output: output.trim()
-                  });
-                }
+              const noJekyllPath = path.join(targetDir, '.nojekyll');
+              if (!fs.existsSync(noJekyllPath)) {
+                try { fs.writeFileSync(noJekyllPath, '', 'utf8'); } catch (e) {}
+              }
 
-                if (token && account) {
-                  output += `🔑 GitHub API token resolved via [${tokInfo.source}]\n`;
-                  const repoCheck = await ghApi('GET', `/repos/${account}/${remoteName}`);
-                  if (repoCheck.status === 404) {
-                    const created = await ghApi('POST', '/user/repos', { name: remoteName, private: false });
-                    if (created.status === 201 || created.status === 200) {
-                      output += `✨ Created public GitHub repository: ${account}/${remoteName}\n`;
-                    } else {
-                      output += `⚠️ Repo creation HTTP ${created.status}: ${(created.raw || '').slice(0, 140)}\n`;
-                    }
-                  }
-                }
+              if (!fs.existsSync(path.join(targetDir, '.git'))) {
+                try { execSync('git init -b main', { cwd: targetDir, encoding: 'utf8' }); } catch (e) {}
+              }
 
-                const tryPush = (remoteTarget) => {
-                  return execSync(`git push -u ${remoteTarget} ${currentBranch} 2>&1`, envOpts) || '';
-                };
+              const lockFile = path.join(targetDir, '.git', 'index.lock');
+              if (fs.existsSync(lockFile)) {
+                try { fs.unlinkSync(lockFile); } catch (e) {}
+              }
 
-                output += `\n$ git push -u origin ${currentBranch}\n`;
+              let currentRemote = '';
+              try {
+                currentRemote = execSync('git remote get-url origin 2>&1', { cwd: targetDir, encoding: 'utf8' }).trim();
+                if (currentRemote.includes('fatal:')) currentRemote = '';
+              } catch (e) { currentRemote = ''; }
+
+              let remoteAccount = '';
+              let remoteRepo = '';
+              const remoteMatch = currentRemote.match(/github\.com[:\/]([^\/]+)\/([^\/.\s]+?)(?:\.git)?$/i);
+              if (remoteMatch) {
+                remoteAccount = remoteMatch[1];
+                remoteRepo = remoteMatch[2];
+              }
+
+              let account = remoteAccount || clientAccount || localCfg.githubAccount || '';
+              if (!account) {
                 try {
-                  const pushOut = tryPush('origin');
-                  output += (pushOut.trim() || 'Everything up-to-date') + '\n';
-                  pushSuccess = true;
-                } catch (pushErr) {
-                  let errDetail = ((pushErr.stdout || '') + (pushErr.stderr || pushErr.message || '')).trim();
-                  output += errDetail + '\n';
-                  pushErrorMsg = errDetail;
-
-                  // Retry 1: Non-fast-forward (remote has newer commits) -> rebase and push
-                  if (/non-fast-forward|fetch first|rejected|failed to push/i.test(errDetail)) {
-                    try {
-                      output += `\n↻ Remote ahead — running git pull --rebase --autostash origin ${currentBranch}...\n`;
-                      const pullOut = execSync(`git pull --rebase --autostash origin ${currentBranch} 2>&1`, envOpts) || '';
-                      output += pullOut.trim() + '\n';
-                      const retryPushOut = tryPush('origin');
-                      output += (retryPushOut.trim() || 'Push succeeded after rebase') + '\n';
-                      pushSuccess = true;
-                      pushErrorMsg = '';
-                    } catch (rebErr) {
-                      errDetail = ((rebErr.stdout || '') + (rebErr.stderr || rebErr.message || '')).trim();
-                      output += errDetail + '\n';
-                      pushErrorMsg = errDetail;
-                    }
+                  const lunoJsonPath = path.join(LunoServer.getRootDir(), 'luno.json');
+                  if (fs.existsSync(lunoJsonPath)) {
+                    const lMeta = JSON.parse(fs.readFileSync(lunoJsonPath, 'utf8'));
+                    if (lMeta.githubAccount) account = lMeta.githubAccount;
                   }
-
-                  // Retry 2: Auth failure on HTTPS remote -> try PAT token or SSH fallback
-                  if (!pushSuccess && /Permission denied|Could not read|could not read Username|Authentication failed|Repository not found|403/i.test(errDetail)) {
-                    if (token && account) {
-                      try {
-                        output += '🔑 Retrying push via GitHub API token...\n';
-                        const tokenUrl = `https://x-access-token:${token}@github.com/${account}/${remoteName}.git`;
-                        const tokenOut = tryPush(`"${tokenUrl}"`);
-                        output += (tokenOut.replace(token, '***').trim() || 'Push succeeded via token') + '\n';
-                        pushSuccess = true;
-                        pushErrorMsg = '';
-                      } catch (tErr) {
-                        const tMsg = ((tErr.stdout || '') + (tErr.stderr || tErr.message || '')).replace(new RegExp(token, 'g'), '***').trim();
-                        output += tMsg + '\n';
-                        pushErrorMsg = tMsg;
-                      }
-                    } else if (currentRemote.startsWith('https://github.com/') && account) {
-                      try {
-                        const sshUrl = `git@github.com:${account}/${remoteName}.git`;
-                        output += `🔐 Retrying push via SSH (${sshUrl})...\n`;
-                        const sshOut = tryPush(sshUrl);
-                        output += (sshOut.trim() || 'Push succeeded via SSH') + '\n';
-                        try { execSync(`git remote set-url origin ${sshUrl}`, envOpts); } catch (e) {}
-                        currentRemote = sshUrl;
-                        pushSuccess = true;
-                        pushErrorMsg = '';
-                      } catch (sErr) {
-                        const sMsg = ((sErr.stdout || '') + (sErr.stderr || sErr.message || '')).trim();
-                        output += sMsg + '\n';
-                        pushErrorMsg = sMsg;
-                      }
-                    }
-                  }
-                }
-
-                if (pushSuccess && token && account) {
-                  const pagesCheck = await ghApi('GET', `/repos/${account}/${remoteName}/pages`);
-                  if (pagesCheck.status === 404) {
-                    const pagesEnable = await ghApi('POST', `/repos/${account}/${remoteName}/pages`, { source: { branch: currentBranch, path: '/' } });
-                    if (pagesEnable.status === 201 || pagesEnable.status === 200 || pagesEnable.status === 409) {
-                      output += `🚀 Enabled GitHub Pages on branch ${currentBranch} / (root)\n`;
-                    }
-                  }
-                }
-
-                if (pushSuccess && account) {
-                  const liveUrl = `https://${account.toLowerCase()}.github.io/${remoteName}/`;
-                  output += `\n🌐 Live Pages URL: ${liveUrl}\n`;
-                }
+                } catch (e) {}
+              }
+              if (!account) {
+                try { account = execSync('git config github.user', { cwd: targetDir, encoding: 'utf8' }).trim(); } catch (e) {}
+              }
+              if (!account) {
+                try { account = execSync('git config user.name', { cwd: targetDir, encoding: 'utf8' }).trim().replace(/\s+/g, ''); } catch (e) {}
               }
 
-              return LunoServer.sendJSON(res, 200, {
-                success: pushSuccess,
-                pushSuccess,
-                error: pushSuccess ? undefined : (pushErrorMsg || 'git push failed — inspect output details.'),
-                project: pName,
-                branch: currentBranch,
-                remoteUrl: currentRemote,
-                account,
-                remoteName,
-                deployToPages,
-                hasToken: Boolean(token),
-                tokenSource: tokInfo.source,
-                output: output.trim()
+              const remoteName = remoteRepo || pName;
+              const tokInfo = LunoServer.resolveGithubToken(clientToken);
+              const token = tokInfo.token;
+
+              const ghApi = (method, apiPath, bodyObj) => new Promise((resolve) => {
+                if (!token) return resolve({ status: 0 });
+                const payload = bodyObj ? JSON.stringify(bodyObj) : null;
+                const headers = {
+                  'User-Agent': 'Luno-Deploy-Engine',
+                  'Accept': 'application/vnd.github+json',
+                  'Authorization': `Bearer ${token}`
+                };
+                if (payload) {
+                  headers['Content-Type'] = 'application/json';
+                  headers['Content-Length'] = Buffer.byteLength(payload);
+                }
+                const r = https.request({ hostname: 'api.github.com', path: apiPath, method, headers, timeout: 8000 }, (resp) => {
+                  let d = '';
+                  resp.on('data', c => d += c);
+                  resp.on('end', () => {
+                    let json = null;
+                    try { json = JSON.parse(d); } catch (e) {}
+                    resolve({ status: resp.statusCode, json, raw: d });
+                  });
+                });
+                r.on('timeout', () => { r.destroy(); resolve({ status: 0 }); });
+                r.on('error', () => resolve({ status: 0 }));
+                if (payload) r.write(payload);
+                r.end();
               });
-            } catch (gitErr) {
-              const errDetail = (gitErr.stdout || '') + '\n' + (gitErr.stderr || gitErr.message);
-              return LunoServer.sendJSON(res, 200, { success: false, error: errDetail.trim(), output: (output + '\n' + errDetail).trim() });
+
+              const envOpts = {
+                cwd: targetDir,
+                encoding: 'utf8',
+                timeout: 35000,
+                env: Object.assign({}, process.env, {
+                  GIT_TERMINAL_PROMPT: '0',
+                  GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8'
+                })
+              };
+
+              let currentBranch = 'main';
+              try {
+                currentBranch = execSync('git branch --show-current', envOpts).trim() || 'main';
+              } catch (e) {}
+
+              if (!currentRemote && account) {
+                const defaultRemote = token ? `https://github.com/${account}/${remoteName}.git` : `git@github.com:${account}/${remoteName}.git`;
+                try {
+                  execSync(`git remote add origin ${defaultRemote}`, envOpts);
+                  currentRemote = defaultRemote;
+                } catch (e) {}
+              }
+
+              try {
+                const preStatus = execSync('git status --short', envOpts).trim();
+                let aheadBefore = 0;
+                try {
+                  aheadBefore = parseInt(execSync(`git rev-list --count origin/${currentBranch}..HEAD`, { ...envOpts, stdio: ['pipe', 'pipe', 'ignore'] }).trim() || '0', 10) || 0;
+                } catch (e) { aheadBefore = 1; }
+
+                if (preStatus) {
+                  output += '$ git add -A\n' + preStatus + '\n';
+                  execSync('git add -A', envOpts);
+                  const safeCommitMsg = commitMsg.replace(/"/g, '\\"');
+                  output += `\n$ git commit -m "${safeCommitMsg}"\n`;
+                  const commitRes = execSync(`git commit -m "${safeCommitMsg}" 2>&1`, envOpts) || '';
+                  output += commitRes.trim() + '\n';
+                } else if (aheadBefore === 0) {
+                  const safeCommitMsg = commitMsg.replace(/"/g, '\\"');
+                  output += `\n$ git commit --allow-empty -m "${safeCommitMsg}"\n`;
+                  const commitRes = execSync(`git commit --allow-empty -m "${safeCommitMsg}" 2>&1`, envOpts) || '';
+                  output += commitRes.trim() + '\n';
+                } else {
+                  output += `✓ Working tree clean; ${aheadBefore} existing local commit(s) queued to push.\n`;
+                }
+
+                let pushSuccess = !deployToPages;
+                let pushErrorMsg = '';
+
+                if (deployToPages) {
+                  if (!currentRemote && !account) {
+                    return LunoServer.sendJSON(res, 200, {
+                      success: false,
+                      project: pName,
+                      deployToPages,
+                      error: 'No Git remote "origin" or GitHub account configured. Set your GitHub account in Projects Hub or configure git remote origin.',
+                      output: output.trim()
+                    });
+                  }
+
+                  if (token && account) {
+                    output += `🔑 GitHub API token resolved via [${tokInfo.source}]\n`;
+                    const repoCheck = await ghApi('GET', `/repos/${account}/${remoteName}`);
+                    if (repoCheck.status === 404) {
+                      const created = await ghApi('POST', '/user/repos', { name: remoteName, private: false });
+                      if (created.status === 201 || created.status === 200) {
+                        output += `✨ Created public GitHub repository: ${account}/${remoteName}\n`;
+                      } else {
+                        output += `⚠️ Repo creation HTTP ${created.status}: ${(created.raw || '').slice(0, 140)}\n`;
+                      }
+                    }
+                  }
+
+                  const tryPush = (remoteTarget) => {
+                    return execSync(`git push -u ${remoteTarget} ${currentBranch} 2>&1`, envOpts) || '';
+                  };
+
+                  output += `\n$ git push -u origin ${currentBranch}\n`;
+                  try {
+                    const pushOut = tryPush('origin');
+                    output += (pushOut.trim() || 'Everything up-to-date') + '\n';
+                    pushSuccess = true;
+                  } catch (pushErr) {
+                    let errDetail = ((pushErr.stdout || '') + (pushErr.stderr || pushErr.message || '')).trim();
+                    output += errDetail + '\n';
+                    pushErrorMsg = errDetail;
+
+                    if (/non-fast-forward|fetch first|rejected|failed to push/i.test(errDetail)) {
+                      try {
+                        output += `\n↻ Remote ahead — running git pull --rebase --autostash origin ${currentBranch}...\n`;
+                        const pullOut = execSync(`git pull --rebase --autostash origin ${currentBranch} 2>&1`, envOpts) || '';
+                        output += pullOut.trim() + '\n';
+                        const retryPushOut = tryPush('origin');
+                        output += (retryPushOut.trim() || 'Push succeeded after rebase') + '\n';
+                        pushSuccess = true;
+                        pushErrorMsg = '';
+                      } catch (rebErr) {
+                        errDetail = ((rebErr.stdout || '') + (rebErr.stderr || rebErr.message || '')).trim();
+                        output += errDetail + '\n';
+                        pushErrorMsg = errDetail;
+                      }
+                    }
+
+                    if (!pushSuccess && /Permission denied|Could not read|could not read Username|Authentication failed|Repository not found|403/i.test(errDetail)) {
+                      if (token && account) {
+                        try {
+                          output += '🔑 Retrying push via GitHub API token...\n';
+                          const tokenUrl = `https://x-access-token:${token}@github.com/${account}/${remoteName}.git`;
+                          const tokenOut = tryPush(`"${tokenUrl}"`);
+                          output += (tokenOut.replace(token, '***').trim() || 'Push succeeded via token') + '\n';
+                          pushSuccess = true;
+                          pushErrorMsg = '';
+                        } catch (tErr) {
+                          const tMsg = ((tErr.stdout || '') + (tErr.stderr || tErr.message || '')).replace(new RegExp(token, 'g'), '***').trim();
+                          output += tMsg + '\n';
+                          pushErrorMsg = tMsg;
+                        }
+                      } else if (currentRemote.startsWith('https://github.com/') && account) {
+                        try {
+                          const sshUrl = `git@github.com:${account}/${remoteName}.git`;
+                          output += `🔐 Retrying push via SSH (${sshUrl})...\n`;
+                          const sshOut = tryPush(sshUrl);
+                          output += (sshOut.trim() || 'Push succeeded via SSH') + '\n';
+                          try { execSync(`git remote set-url origin ${sshUrl}`, envOpts); } catch (e) {}
+                          currentRemote = sshUrl;
+                          pushSuccess = true;
+                          pushErrorMsg = '';
+                        } catch (sErr) {
+                          const sMsg = ((sErr.stdout || '') + (sErr.stderr || sErr.message || '')).trim();
+                          output += sMsg + '\n';
+                          pushErrorMsg = sMsg;
+                        }
+                      }
+                    }
+                  }
+
+                  if (pushSuccess && token && account) {
+                    const pagesCheck = await ghApi('GET', `/repos/${account}/${remoteName}/pages`);
+                    if (pagesCheck.status === 404) {
+                      const pagesEnable = await ghApi('POST', `/repos/${account}/${remoteName}/pages`, { source: { branch: currentBranch, path: '/' } });
+                      if (pagesEnable.status === 201 || pagesEnable.status === 200 || pagesEnable.status === 409) {
+                        output += `🚀 Enabled GitHub Pages on branch ${currentBranch} / (root)\n`;
+                      }
+                    }
+                  }
+
+                  if (pushSuccess && account) {
+                    const liveUrl = `https://${account.toLowerCase()}.github.io/${remoteName}/`;
+                    output += `\n🌐 Live Pages URL: ${liveUrl}\n`;
+                  }
+                }
+
+                return LunoServer.sendJSON(res, 200, {
+                  success: pushSuccess,
+                  pushSuccess,
+                  error: pushSuccess ? undefined : (pushErrorMsg || 'git push failed — inspect output details.'),
+                  project: pName,
+                  branch: currentBranch,
+                  remoteUrl: currentRemote,
+                  account,
+                  remoteName,
+                  deployToPages,
+                  hasToken: Boolean(token),
+                  tokenSource: tokInfo.source,
+                  output: output.trim()
+                });
+              } catch (gitErr) {
+                const errDetail = (gitErr.stdout || '') + '\n' + (gitErr.stderr || gitErr.message);
+                return LunoServer.sendJSON(res, 200, { success: false, error: errDetail.trim(), output: (output + '\n' + errDetail).trim() });
+              }
+            } catch (err) {
+              return LunoServer.sendJSON(res, 400, { success: false, error: err.message });
             }
-          } catch (err) {
-            return LunoServer.sendJSON(res, 400, { success: false, error: err.message });
-          }
-        });
-      }
+          });
+        }
   
   static handleProjectsList(req, res) {
     const activeRoot = LunoServer.getRootDir();
@@ -1646,123 +1645,125 @@ static serveIndex(req, res) {
           }
         });
       }
+
   static handleGitFileDiff(req, res, url) {
-    const reqPath = url.searchParams.get('path') || '';
-    const reqProj = url.searchParams.get('project') || '';
-    const baseDir = LunoServer.resolveProjectBaseDir(reqProj);
+      const reqPath = url.searchParams.get('path') || '';
+      const reqProj = url.searchParams.get('project') || '';
+      const baseDir = LunoServer.resolveProjectBaseDir(reqProj);
 
-    let gitCwd = null;
-    let curr = baseDir;
-    while (curr && curr !== path.parse(curr).root) {
-      if (fs.existsSync(path.join(curr, '.git'))) {
-        gitCwd = curr;
-        break;
+      let gitCwd = null;
+      let curr = baseDir;
+      while (curr && curr !== path.parse(curr).root) {
+        if (fs.existsSync(path.join(curr, '.git'))) {
+          gitCwd = curr;
+          break;
+        }
+        const parent = path.dirname(curr);
+        if (parent === curr) break;
+        curr = parent;
       }
-      const parent = path.dirname(curr);
-      if (parent === curr) break;
-      curr = parent;
-    }
 
-    if (!gitCwd) {
-      return LunoServer.sendJSON(res, 200, {
-        success: true, hasGit: false, isModified: false,
-        modifiedFiles: [], ahead: 0, behind: 0, branch: '', remoteUrl: ''
-      });
-    }
+      if (!gitCwd) {
+        return LunoServer.sendJSON(res, 200, {
+          success: true, hasGit: false, isModified: false,
+          modifiedFiles: [], ahead: 0, behind: 0, branch: '', remoteUrl: ''
+        });
+      }
 
-    try {
-      let branch = 'main';
       try {
-        branch = execSync('git branch --show-current', { cwd: gitCwd, encoding: 'utf8' }).trim() || 'main';
-      } catch (e) {}
+        let branch = 'main';
+        try {
+          branch = execSync('git branch --show-current', { cwd: gitCwd, encoding: 'utf8' }).trim() || 'main';
+        } catch (e) {}
 
-      let remoteUrl = '';
-      try {
-        remoteUrl = execSync('git remote get-url origin', { cwd: gitCwd, encoding: 'utf8' }).trim();
-      } catch (e) {}
+        let remoteUrl = '';
+        try {
+          remoteUrl = execSync('git remote get-url origin', { cwd: gitCwd, encoding: 'utf8' }).trim();
+        } catch (e) {}
 
-      if (reqPath === 'all' || !reqPath) {
-        const statusOut = execSync('git status --porcelain', { cwd: gitCwd, encoding: 'utf8' }).replace(/[\r\n]+$/, '');
-        const modifiedFiles = [];
-        if (statusOut) {
-          statusOut.split(/\r?\n/).forEach(function(line) {
-            if (!line || line.length < 4) return;
-            const code = line.slice(0, 2).trim();
-            const rel = line.slice(3).trim().replace(/^"|"$/g, '');
-            if (rel) modifiedFiles.push({ path: rel, statusCode: code });
+        if (reqPath === 'all' || !reqPath) {
+          const statusOut = execSync('git status --porcelain', { cwd: gitCwd, encoding: 'utf8' }).replace(/[\r\n]+$/, '');
+          const modifiedFiles = [];
+          if (statusOut) {
+            statusOut.split(/\r?\n/).forEach(function(line) {
+              if (!line || line.length < 4) return;
+              const code = line.slice(0, 2).trim();
+              const rel = line.slice(3).trim().replace(/^"|"$/g, '');
+              if (rel) modifiedFiles.push({ path: rel, statusCode: code });
+            });
+          }
+
+          let ahead = 0;
+          let behind = 0;
+          const quietGitOpts = { cwd: gitCwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] };
+          if (remoteUrl) {
+            try {
+              const aheadStr = execSync(`git rev-list --count origin/${branch}..HEAD`, quietGitOpts).trim();
+              ahead = parseInt(aheadStr || '0', 10) || 0;
+            } catch (e) {
+              try {
+                const upAhead = execSync('git rev-list --count @{u}..HEAD', quietGitOpts).trim();
+                ahead = parseInt(upAhead || '0', 10) || 0;
+              } catch (e2) {
+                try {
+                  const totalCommits = execSync('git rev-list --count HEAD', quietGitOpts).trim();
+                  ahead = parseInt(totalCommits || '0', 10) || 0;
+                } catch (e3) {}
+              }
+            }
+            try {
+              const behindStr = execSync(`git rev-list --count HEAD..origin/${branch}`, quietGitOpts).trim();
+              behind = parseInt(behindStr || '0', 10) || 0;
+            } catch (e) {}
+          }
+
+          return LunoServer.sendJSON(res, 200, {
+            success: true,
+            hasGit: true,
+            branch,
+            remoteUrl,
+            ahead,
+            behind,
+            hasUnpushed: ahead > 0,
+            modifiedFiles,
+            isDirtyOrAhead: modifiedFiles.length > 0 || ahead > 0
           });
         }
 
-        let ahead = 0;
-        let behind = 0;
-        if (remoteUrl) {
-          try {
-            const aheadStr = execSync(`git rev-list --count origin/${branch}..HEAD 2>/dev/null`, { cwd: gitCwd, encoding: 'utf8' }).trim();
-            ahead = parseInt(aheadStr || '0', 10) || 0;
-          } catch (e) {
-            try {
-              const upAhead = execSync('git rev-list --count @{u}..HEAD 2>/dev/null', { cwd: gitCwd, encoding: 'utf8' }).trim();
-              ahead = parseInt(upAhead || '0', 10) || 0;
-            } catch (e2) {
-              try {
-                const totalCommits = execSync('git rev-list --count HEAD 2>/dev/null', { cwd: gitCwd, encoding: 'utf8' }).trim();
-                ahead = parseInt(totalCommits || '0', 10) || 0;
-              } catch (e3) {}
-            }
-          }
-          try {
-            const behindStr = execSync(`git rev-list --count HEAD..origin/${branch} 2>/dev/null`, { cwd: gitCwd, encoding: 'utf8' }).trim();
-            behind = parseInt(behindStr || '0', 10) || 0;
-          } catch (e) {}
+        const fullPath = LunoServer.sanitizeAndResolvePath(reqPath, baseDir);
+        if (!fullPath || !fs.existsSync(fullPath)) {
+          return LunoServer.sendJSON(res, 404, { success: false, error: 'File not found on disk: ' + reqPath });
         }
+
+        const relToGit = path.relative(gitCwd, fullPath).replace(/\\/g, '/');
+        const fileStatusOut = execSync('git status --porcelain -- "' + relToGit + '"', { cwd: gitCwd, encoding: 'utf8' }).replace(/[\r\n]+$/, '');
+        const isModified = fileStatusOut.length > 0;
+        let headContent = '';
+
+        if (isModified) {
+          try {
+            headContent = execSync('git show HEAD:"' + relToGit + '"', { cwd: gitCwd, encoding: 'utf8' });
+          } catch (showErr) {
+            headContent = '';
+          }
+        }
+
+        const currentContent = fs.readFileSync(fullPath, 'utf8');
 
         return LunoServer.sendJSON(res, 200, {
           success: true,
           hasGit: true,
           branch,
           remoteUrl,
-          ahead,
-          behind,
-          hasUnpushed: ahead > 0,
-          modifiedFiles,
-          isDirtyOrAhead: modifiedFiles.length > 0 || ahead > 0
+          isModified: isModified,
+          statusCode: fileStatusOut.slice(0, 2).trim(),
+          oldContent: headContent,
+          newContent: currentContent
         });
+      } catch (gitErr) {
+        return LunoServer.sendJSON(res, 200, { success: true, hasGit: true, isModified: false, error: gitErr.message });
       }
-
-      const fullPath = LunoServer.sanitizeAndResolvePath(reqPath, baseDir);
-      if (!fullPath || !fs.existsSync(fullPath)) {
-        return LunoServer.sendJSON(res, 404, { success: false, error: 'File not found on disk: ' + reqPath });
-      }
-
-      const relToGit = path.relative(gitCwd, fullPath).replace(/\\/g, '/');
-      const fileStatusOut = execSync('git status --porcelain -- "' + relToGit + '"', { cwd: gitCwd, encoding: 'utf8' }).replace(/[\r\n]+$/, '');
-      const isModified = fileStatusOut.length > 0;
-      let headContent = '';
-
-      if (isModified) {
-        try {
-          headContent = execSync('git show HEAD:"' + relToGit + '"', { cwd: gitCwd, encoding: 'utf8' });
-        } catch (showErr) {
-          headContent = '';
-        }
-      }
-
-      const currentContent = fs.readFileSync(fullPath, 'utf8');
-
-      return LunoServer.sendJSON(res, 200, {
-        success: true,
-        hasGit: true,
-        branch,
-        remoteUrl,
-        isModified: isModified,
-        statusCode: fileStatusOut.slice(0, 2).trim(),
-        oldContent: headContent,
-        newContent: currentContent
-      });
-    } catch (gitErr) {
-      return LunoServer.sendJSON(res, 200, { success: true, hasGit: true, isModified: false, error: gitErr.message });
     }
-  }
   static handleGitLog(req, res, url) {
       const reqProj = url.searchParams.get('project') || '';
       const reqFile = url.searchParams.get('file') || '';
@@ -1878,77 +1879,76 @@ static serveIndex(req, res) {
     }
 
   static getLinuxSetupScript(req) {
-        const hostHeader = (req && req.headers && req.headers.host) || '127.0.0.1:8080';
-        const peerHost = hostHeader.split(':')[0];
-        const webRoot = LunoServer.getWebRootDir();
-        const repoUrls = [];
+          const hostHeader = (req && req.headers && req.headers.host) || '127.0.0.1:8080';
+          const peerHost = hostHeader.split(':')[0];
+          const webRoot = LunoServer.getWebRootDir();
+          const repoUrls = [];
 
-        try {
-          const items = fs.readdirSync(webRoot);
-          for (const item of items) {
-            if (item.startsWith('.') || item.startsWith('_') || item === 'node_modules') continue;
-            const pDir = path.join(webRoot, item);
-            if (fs.statSync(pDir).isDirectory() && fs.existsSync(path.join(pDir, '.git'))) {
-              try {
-                const rem = execSync('git remote get-url origin 2>/dev/null', { cwd: pDir, encoding: 'utf8' }).trim();
-                if (rem) repoUrls.push({ name: item, url: rem });
-              } catch (e) {}
+          try {
+            const items = fs.readdirSync(webRoot);
+            for (const item of items) {
+              if (item.startsWith('.') || item.startsWith('_') || item === 'node_modules') continue;
+              const pDir = path.join(webRoot, item);
+              if (fs.statSync(pDir).isDirectory() && fs.existsSync(path.join(pDir, '.git'))) {
+                try {
+                  const rem = execSync('git remote get-url origin', { cwd: pDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).trim();
+                  if (rem) repoUrls.push({ name: item, url: rem });
+                } catch (e) {}
+              }
             }
-          }
-        } catch (e) {}
+          } catch (e) {}
 
-        const cloneCommands = repoUrls.length > 0
-          ? repoUrls.map(r => `clone_repo "${r.name}" "${r.url}"`).join('\n')
-          : 'clone_repo "Luno" "https://github.com/karmatics/Luno.git"\nclone_repo "Library" "https://github.com/karmatics/Library.git"';
+          const cloneCommands = repoUrls.length > 0
+            ? repoUrls.map(r => `clone_repo "${r.name}" "${r.url}"`).join('\n')
+            : 'clone_repo "Luno" "https://github.com/karmatics/Luno.git"\nclone_repo "Library" "https://github.com/karmatics/Library.git"';
 
-        return `#!/usr/bin/env bash
-    # ==============================================================================
-    # 🌙 LUNO WORKSPACE - AUTOMATED LINUX PROVISIONING SCRIPT
-    # Fetched from peer Luno Workspace (${peerHost})
-    # ==============================================================================
-    set -e
+          return `#!/usr/bin/env bash
+      # ==============================================================================
+      # 🌙 LUNO WORKSPACE - AUTOMATED LINUX PROVISIONING SCRIPT
+      # Fetched from peer Luno Workspace (${peerHost})
+      # ==============================================================================
+      set -e
 
-    echo "🌙 Provisioning Linux Machine for Luno Development..."
-    sudo apt update
-    sudo apt install -y curl git build-essential openssh-server net-tools ufw
+      echo "🌙 Provisioning Linux Machine for Luno Development..."
+      sudo apt update
+      sudo apt install -y curl git build-essential openssh-server net-tools ufw
 
-    sudo systemctl enable --now ssh
-    sudo ufw allow 22/tcp || true
-    sudo ufw allow 8080/tcp || true
+      sudo systemctl enable --now ssh
+      sudo ufw allow 22/tcp || true
+      sudo ufw allow 8080/tcp || true
 
-    if ! command -v node &> /dev/null || [[ "$(node -v)" != v2* ]]; then
-      curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-      sudo apt install -y nodejs
-    fi
-
-    TARGET_DIR="$HOME/source/LunoProjects"
-    mkdir -p "$TARGET_DIR"
-    cd "$TARGET_DIR"
-
-    clone_repo() {
-      local name="$1"
-      local url="$2"
-      if [ -d "$name/.git" ]; then
-        echo "  🔄 Updating $name..."
-        (cd "$name" && git pull || true)
-      else
-        echo "  ⬇️  Cloning $name..."
-        git clone "$url" "$name" || echo "  ⚠️ Skipped $name"
+      if ! command -v node &> /dev/null || [[ "$(node -v)" != v2* ]]; then
+        curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+        sudo apt install -y nodejs
       fi
-    }
 
-    ${cloneCommands}
+      TARGET_DIR="$HOME/source/LunoProjects"
+      mkdir -p "$TARGET_DIR"
+      cd "$TARGET_DIR"
 
-    if [ -d "Luno" ]; then
-      (cd Luno && npm install --no-audit --no-fund 2>/dev/null || true)
-    fi
-
-    LOCAL_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
-    echo "✅ Provisioning complete! Run: cd $TARGET_DIR/Luno && node server.js"
-    echo "   Open: http://$LOCAL_IP:8080"
-    `;
+      clone_repo() {
+        local name="$1"
+        local url="$2"
+        if [ -d "$name/.git" ]; then
+          echo "  🔄 Updating $name..."
+          (cd "$name" && git pull || true)
+        else
+          echo "  ⬇️  Cloning $name..."
+          git clone "$url" "$name" || echo "  ⚠️ Skipped $name"
+        fi
       }
 
+      ${cloneCommands}
+
+      if [ -d "Luno" ]; then
+        (cd Luno && npm install --no-audit --no-fund 2>/dev/null || true)
+      fi
+
+      LOCAL_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+      echo "✅ Provisioning complete! Run: cd $TARGET_DIR/Luno && node server.js"
+      echo "   Open: http://$LOCAL_IP:8080"
+      `;
+        }
   static async handleFleetSync(req, res, url) {
     let body = '';
     req.on('data', chunk => { body += chunk; });
@@ -2205,164 +2205,165 @@ static serveIndex(req, res) {
       }
     });
   }
+
   static handleGitPull(req, res, url) {
-          let body = '';
-          req.on('data', chunk => { body += chunk; });
-          req.on('end', () => {
-            try {
-              let parsed = {};
-              try { parsed = JSON.parse(body || '{}'); } catch(e) {}
-              const targetProj = parsed.project || (url && url.searchParams && url.searchParams.get('project')) || 'Luno';
-              const branch = parsed.branch || 'main';
-              const autocommit = parsed.autocommit !== false;
-              const baseDir = LunoServer.resolveProjectBaseDir(targetProj);
-              const account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) 
-                ? LunoDeployEngine.getGithubAccount() 
-                : 'karmatics';
-              const sshUrl = `git@github.com:${account}/${targetProj}.git`;
-              const publicHttpsUrl = `https://github.com/${account}/${targetProj}.git`;
+            let body = '';
+            req.on('data', chunk => { body += chunk; });
+            req.on('end', () => {
+              try {
+                let parsed = {};
+                try { parsed = JSON.parse(body || '{}'); } catch(e) {}
+                const targetProj = parsed.project || (url && url.searchParams && url.searchParams.get('project')) || 'Luno';
+                const branch = parsed.branch || 'main';
+                const autocommit = parsed.autocommit !== false;
+                const baseDir = LunoServer.resolveProjectBaseDir(targetProj);
+                const account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) 
+                  ? LunoDeployEngine.getGithubAccount() 
+                  : 'karmatics';
+                const sshUrl = `git@github.com:${account}/${targetProj}.git`;
+                const publicHttpsUrl = `https://github.com/${account}/${targetProj}.git`;
 
-              if (!fs.existsSync(baseDir)) {
-                try {
-                  const { execSync } = require('child_process');
-                  fs.mkdirSync(path.dirname(baseDir), { recursive: true });
-                  let cloneOut = '';
+                if (!fs.existsSync(baseDir)) {
                   try {
-                    cloneOut = execSync(`git clone ${sshUrl} "${baseDir}"`, {
-                      encoding: 'utf8',
-                      timeout: 30000,
-                      env: Object.assign({}, process.env, {
-                        GIT_TERMINAL_PROMPT: '0',
-                        GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=5'
-                      })
+                    const { execSync } = require('child_process');
+                    fs.mkdirSync(path.dirname(baseDir), { recursive: true });
+                    let cloneOut = '';
+                    try {
+                      cloneOut = execSync(`git clone ${sshUrl} "${baseDir}"`, {
+                        encoding: 'utf8',
+                        timeout: 30000,
+                        env: Object.assign({}, process.env, {
+                          GIT_TERMINAL_PROMPT: '0',
+                          GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=5'
+                        })
+                      });
+                    } catch (sshCloneErr) {
+                      cloneOut = execSync(`git clone ${publicHttpsUrl} "${baseDir}"`, { encoding: 'utf8', timeout: 30000 });
+                    }
+                    return LunoServer.sendJSON(res, 200, {
+                      success: true,
+                      project: targetProj,
+                      autocommitted: false,
+                      hasConflicts: false,
+                      conflicts: [],
+                      output: `Cloned ${targetProj} fresh from GitHub:\n${cloneOut.trim()}`,
+                      statusText: ''
                     });
-                  } catch (sshCloneErr) {
-                    cloneOut = execSync(`git clone ${publicHttpsUrl} "${baseDir}"`, { encoding: 'utf8', timeout: 30000 });
+                  } catch(cloneErr) {
+                    return LunoServer.sendJSON(res, 404, {
+                      success: false,
+                      error: `Project directory not found and auto-clone failed: ${cloneErr.message}`
+                    });
                   }
-                  return LunoServer.sendJSON(res, 200, {
-                    success: true,
-                    project: targetProj,
-                    autocommitted: false,
-                    hasConflicts: false,
-                    conflicts: [],
-                    output: `Cloned ${targetProj} fresh from GitHub:\n${cloneOut.trim()}`,
-                    statusText: ''
-                  });
-                } catch(cloneErr) {
-                  return LunoServer.sendJSON(res, 404, {
-                    success: false,
-                    error: `Project directory not found and auto-clone failed: ${cloneErr.message}`
-                  });
                 }
-              }
 
-              const gitDir = path.join(baseDir, '.git');
-              if (!fs.existsSync(gitDir)) {
-                try {
-                  const { execSync } = require('child_process');
-                  execSync('git init -b main', { cwd: baseDir, encoding: 'utf8' });
-                  execSync(`git remote add origin ${sshUrl}`, { cwd: baseDir, encoding: 'utf8' });
-                } catch(e) {}
-              }
-
-              const lockFile = path.join(baseDir, '.git', 'index.lock');
-              if (fs.existsSync(lockFile)) {
-                try { fs.unlinkSync(lockFile); } catch(e) {}
-              }
-
-              const envOpts = {
-                cwd: baseDir,
-                encoding: 'utf8',
-                timeout: 25000,
-                env: Object.assign({}, process.env, {
-                  GIT_TERMINAL_PROMPT: '0',
-                  GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=6'
-                })
-              };
-
-              const { execSync } = require('child_process');
-              let output = '';
-              let autocommitted = false;
-              let statusText = '';
-              try { statusText = execSync('git status --short', envOpts).trim(); } catch(e) {}
-
-              if (statusText && autocommit) {
-                try {
-                  execSync('git add -A', envOpts);
-                  execSync(`git commit -m "[Auto-Snapshot before Pull] ${new Date().toLocaleString()}"`, envOpts);
-                  output += `✓ Saved local snapshot.\n`;
-                  autocommitted = true;
-                } catch(cErr) {
-                  output += `⚠️ Snapshot notice: ${cErr.message}\n`;
+                const gitDir = path.join(baseDir, '.git');
+                if (!fs.existsSync(gitDir)) {
+                  try {
+                    const { execSync } = require('child_process');
+                    execSync('git init -b main', { cwd: baseDir, encoding: 'utf8' });
+                    execSync(`git remote add origin ${sshUrl}`, { cwd: baseDir, encoding: 'utf8' });
+                  } catch(e) {}
                 }
-              }
 
-              output += `$ git pull --rebase origin ${branch}\n`;
-              let pullSuccess = false;
+                const lockFile = path.join(baseDir, '.git', 'index.lock');
+                if (fs.existsSync(lockFile)) {
+                  try { fs.unlinkSync(lockFile); } catch(e) {}
+                }
 
-              try {
-                const pullRes = execSync(`git pull --rebase --autostash origin ${branch} 2>&1`, envOpts);
-                output += (pullRes.trim() || 'Already up to date.') + '\n';
-                pullSuccess = true;
-              } catch(pullErr) {
+                const envOpts = {
+                  cwd: baseDir,
+                  encoding: 'utf8',
+                  timeout: 25000,
+                  env: Object.assign({}, process.env, {
+                    GIT_TERMINAL_PROMPT: '0',
+                    GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=6'
+                  })
+                };
+
+                const { execSync } = require('child_process');
+                let output = '';
+                let autocommitted = false;
+                let statusText = '';
+                try { statusText = execSync('git status --short', envOpts).trim(); } catch(e) {}
+
+                if (statusText && autocommit) {
+                  try {
+                    execSync('git add -A', envOpts);
+                    execSync(`git commit -m "[Auto-Snapshot before Pull] ${new Date().toLocaleString()}"`, envOpts);
+                    output += `✓ Saved local snapshot.\n`;
+                    autocommitted = true;
+                  } catch(cErr) {
+                    output += `⚠️ Snapshot notice: ${cErr.message}\n`;
+                  }
+                }
+
+                output += `$ git pull --rebase origin ${branch}\n`;
+                let pullSuccess = false;
+
                 try {
-                  output += `⚠️ Retrying pull via public HTTPS without altering SSH origin...\n`;
-                  const retryRes = execSync(`git pull --rebase --autostash ${publicHttpsUrl} ${branch} 2>&1`, envOpts);
-                  output += (retryRes.trim() || 'Already up to date.') + '\n';
+                  const pullRes = execSync(`git pull --rebase --autostash origin ${branch} 2>&1`, envOpts);
+                  output += (pullRes.trim() || 'Already up to date.') + '\n';
                   pullSuccess = true;
-                } catch(retryErr) {
-                  output += ((retryErr.stdout || '') + (retryErr.stderr || retryErr.message || '')).trim() + '\n';
+                } catch(pullErr) {
+                  try {
+                    output += `⚠️ Retrying pull via public HTTPS without altering SSH origin...\n`;
+                    const retryRes = execSync(`git pull --rebase --autostash ${publicHttpsUrl} ${branch} 2>&1`, envOpts);
+                    output += (retryRes.trim() || 'Already up to date.') + '\n';
+                    pullSuccess = true;
+                  } catch(retryErr) {
+                    output += ((retryErr.stdout || '') + (retryErr.stderr || retryErr.message || '')).trim() + '\n';
+                  }
                 }
+
+                let conflicts = [];
+                try {
+                  const unmerged = execSync('git diff --name-only --diff-filter=U', { ...envOpts, stdio: ['pipe', 'pipe', 'ignore'] }).trim();
+                  if (unmerged) conflicts = unmerged.split('\n').filter(Boolean);
+                } catch(e) {}
+
+                let postStatus = '';
+                try { postStatus = execSync('git status --short', envOpts).trim(); } catch(e) {}
+
+                return LunoServer.sendJSON(res, 200, {
+                  success: pullSuccess && conflicts.length === 0,
+                  project: targetProj,
+                  autocommitted,
+                  hasConflicts: conflicts.length > 0,
+                  conflicts,
+                  output: output.trim(),
+                  statusText: postStatus
+                });
+              } catch(err) {
+                return LunoServer.sendJSON(res, 500, { success: false, error: err.message });
               }
-
-              let conflicts = [];
-              try {
-                const unmerged = execSync('git diff --name-only --diff-filter=U 2>/dev/null', envOpts).trim();
-                if (unmerged) conflicts = unmerged.split('\n').filter(Boolean);
-              } catch(e) {}
-
-              let postStatus = '';
-              try { postStatus = execSync('git status --short', envOpts).trim(); } catch(e) {}
-
-              return LunoServer.sendJSON(res, 200, {
-                success: pullSuccess && conflicts.length === 0,
-                project: targetProj,
-                autocommitted,
-                hasConflicts: conflicts.length > 0,
-                conflicts,
-                output: output.trim(),
-                statusText: postStatus
-              });
-            } catch(err) {
-              return LunoServer.sendJSON(res, 500, { success: false, error: err.message });
-            }
-          });
-      }
-  static handleGitConflicts(req, res, url) {
-      const targetProj = url.searchParams.get('project') || 'Luno';
-      const baseDir = LunoServer.resolveProjectBaseDir(targetProj);
-      const envOpts = { cwd: baseDir, encoding: 'utf8', timeout: 10000 };
-
-      try {
-        const { execSync } = require('child_process');
-        const unmerged = execSync('git diff --name-only --diff-filter=U 2>/dev/null', envOpts).trim();
-        const files = unmerged ? unmerged.split('\n').filter(Boolean) : [];
-        let diff = '';
-        if (files.length > 0) {
-          diff = execSync('git diff 2>/dev/null', envOpts).trim();
+            });
         }
-        return LunoServer.sendJSON(res, 200, {
-          success: true,
-          project: targetProj,
-          hasConflicts: files.length > 0,
-          conflictFiles: files,
-          diffText: diff
-        });
-      } catch (e) {
-        return LunoServer.sendJSON(res, 200, { success: false, error: e.message, hasConflicts: false });
-      }
-    }
 
+  static handleGitConflicts(req, res, url) {
+        const targetProj = url.searchParams.get('project') || 'Luno';
+        const baseDir = LunoServer.resolveProjectBaseDir(targetProj);
+        const envOpts = { cwd: baseDir, encoding: 'utf8', timeout: 10000, stdio: ['pipe', 'pipe', 'ignore'] };
+
+        try {
+          const { execSync } = require('child_process');
+          const unmerged = execSync('git diff --name-only --diff-filter=U', envOpts).trim();
+          const files = unmerged ? unmerged.split('\n').filter(Boolean) : [];
+          let diff = '';
+          if (files.length > 0) {
+            diff = execSync('git diff', envOpts).trim();
+          }
+          return LunoServer.sendJSON(res, 200, {
+            success: true,
+            project: targetProj,
+            hasConflicts: files.length > 0,
+            conflictFiles: files,
+            diffText: diff
+          });
+        } catch (e) {
+          return LunoServer.sendJSON(res, 200, { success: false, error: e.message, hasConflicts: false });
+        }
+      }
   static handleGitResolveConflict(req, res, url) {
       let body = '';
       req.on('data', c => { body += c; });
@@ -2389,93 +2390,87 @@ static serveIndex(req, res) {
     }
 
   static resolveGithubToken(clientToken = '') {
-      if (clientToken && clientToken.trim()) {
-        return { token: clientToken.trim(), source: 'luno-client-ui' };
-      }
-      if (process.env.GITHUB_TOKEN || process.env.GH_TOKEN) {
-        return { token: (process.env.GITHUB_TOKEN || process.env.GH_TOKEN).trim(), source: 'process-env' };
-      }
+        if (clientToken && clientToken.trim()) {
+          return { token: clientToken.trim(), source: 'luno-client-ui' };
+        }
+        if (process.env.GITHUB_TOKEN || process.env.GH_TOKEN) {
+          return { token: (process.env.GITHUB_TOKEN || process.env.GH_TOKEN).trim(), source: 'process-env' };
+        }
 
-      const home = process.env.HOME || '';
-      const extraPath = '/opt/homebrew/bin:/usr/local/bin:' + (process.env.PATH || '');
-      const execOpts = {
-        encoding: 'utf8',
-        timeout: 2500,
-        stdio: ['pipe', 'pipe', 'pipe'],
-        env: Object.assign({}, process.env, { PATH: extraPath, GIT_TERMINAL_PROMPT: '0' })
-      };
+        const home = process.env.HOME || process.env.USERPROFILE || require('os').homedir() || '';
+        const extraPath = '/opt/homebrew/bin:/usr/local/bin:' + (process.env.PATH || '');
+        const execOpts = {
+          encoding: 'utf8',
+          timeout: 2500,
+          stdio: ['pipe', 'pipe', 'pipe'],
+          env: Object.assign({}, process.env, { PATH: extraPath, GIT_TERMINAL_PROMPT: '0' })
+        };
 
-      // 1. Check gh CLI (including Apple Silicon /opt/homebrew/bin/gh)
-      for (const ghBin of ['/opt/homebrew/bin/gh', '/usr/local/bin/gh', 'gh']) {
-        try {
-          const tok = execSync(`${ghBin} auth token`, execOpts).trim();
-          if (tok && tok.length > 10) return { token: tok, source: ghBin };
-        } catch (e) {}
-      }
-
-      // 2. Check ~/.config/gh/hosts.yml
-      const ghHostsPath = path.join(home, '.config', 'gh', 'hosts.yml');
-      if (fs.existsSync(ghHostsPath)) {
-        try {
-          const m = fs.readFileSync(ghHostsPath, 'utf8').match(/oauth_token:\s*([^\s]+)/);
-          if (m && m[1]) return { token: m[1].trim(), source: 'gh-hosts-yml' };
-        } catch (e) {}
-      }
-
-      // 3. Check ~/.config/secrets/*, ~/.config/credentials/*, ~/.git-credentials
-      const secretDirs = [path.join(home, '.config', 'secrets'), path.join(home, '.config', 'credentials')];
-      for (const sDir of secretDirs) {
-        if (fs.existsSync(sDir)) {
+        for (const ghBin of ['/opt/homebrew/bin/gh', '/usr/local/bin/gh', 'gh']) {
           try {
-            for (const fname of fs.readdirSync(sDir)) {
-              const full = path.join(sDir, fname);
-              if (fs.statSync(full).isFile()) {
-                const txt = fs.readFileSync(full, 'utf8');
-                const m = txt.match(/(?:GITHUB_TOKEN|GH_TOKEN|GITHUB_PAT)\s*=\s*["']?([^\s"']+)["']?/) ||
-                          txt.match(/\b(ghp_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/);
-                if (m && m[1]) return { token: m[1].trim(), source: `file:${fname}` };
+            const tok = execSync(`${ghBin} auth token`, execOpts).trim();
+            if (tok && tok.length > 10) return { token: tok, source: ghBin };
+          } catch (e) {}
+        }
+
+        const ghHostsPath = path.join(home, '.config', 'gh', 'hosts.yml');
+        if (fs.existsSync(ghHostsPath)) {
+          try {
+            const m = fs.readFileSync(ghHostsPath, 'utf8').match(/oauth_token:\s*([^\s]+)/);
+            if (m && m[1]) return { token: m[1].trim(), source: 'gh-hosts-yml' };
+          } catch (e) {}
+        }
+
+        const secretDirs = [path.join(home, '.config', 'secrets'), path.join(home, '.config', 'credentials')];
+        for (const sDir of secretDirs) {
+          if (fs.existsSync(sDir)) {
+            try {
+              for (const fname of fs.readdirSync(sDir)) {
+                const full = path.join(sDir, fname);
+                if (fs.statSync(full).isFile()) {
+                  const txt = fs.readFileSync(full, 'utf8');
+                  const m = txt.match(/(?:GITHUB_TOKEN|GH_TOKEN|GITHUB_PAT)\s*=\s*["']?([^\s"']+)["']?/) ||
+                            txt.match(/\b(ghp_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/);
+                  if (m && m[1]) return { token: m[1].trim(), source: `file:${fname}` };
+                }
               }
-            }
-          } catch (e) {}
+            } catch (e) {}
+          }
         }
-      }
 
-      const gitCredsPath = path.join(home, '.git-credentials');
-      if (fs.existsSync(gitCredsPath)) {
-        try {
-          const txt = fs.readFileSync(gitCredsPath, 'utf8');
-          const m = txt.match(/https:\/\/[^:]+:([^@]+)@github\.com/);
-          if (m && m[1]) return { token: m[1].trim(), source: 'git-credentials' };
-        } catch (e) {}
-      }
-
-      // 4. Check git credential fill
-      try {
-        const filled = execSync('git credential fill', Object.assign({}, execOpts, {
-          input: 'protocol=https\nhost=github.com\n\n'
-        }));
-        const pm = filled.match(/password=([^\r\n]+)/);
-        if (pm && pm[1]) return { token: pm[1].trim(), source: 'git-credential-fill' };
-      } catch (e) {}
-
-      // 5. Check macOS Keychain
-      if (process.platform === 'darwin') {
-        for (const cmd of [
-          '/usr/bin/security find-generic-password -s "gh:github.com" -w',
-          '/usr/bin/security find-internet-password -s "github.com" -w'
-        ]) {
+        const gitCredsPath = path.join(home, '.git-credentials');
+        if (fs.existsSync(gitCredsPath)) {
           try {
-            const val = execSync(cmd, execOpts).trim();
-            if (val && (val.startsWith('gh') || val.startsWith('github_pat_') || val.length > 20)) {
-              return { token: val, source: 'macos-keychain' };
-            }
+            const txt = fs.readFileSync(gitCredsPath, 'utf8');
+            const m = txt.match(/https:\/\/[^:]+:([^@]+)@github\.com/);
+            if (m && m[1]) return { token: m[1].trim(), source: 'git-credentials' };
           } catch (e) {}
         }
+
+        try {
+          const filled = execSync('git credential fill', Object.assign({}, execOpts, {
+            input: 'protocol=https\nhost=github.com\n\n'
+          }));
+          const pm = filled.match(/password=([^\r\n]+)/);
+          if (pm && pm[1]) return { token: pm[1].trim(), source: 'git-credential-fill' };
+        } catch (e) {}
+
+        if (process.platform === 'darwin') {
+          for (const cmd of [
+            '/usr/bin/security find-generic-password -s "gh:github.com" -w',
+            '/usr/bin/security find-internet-password -s "github.com" -w'
+          ]) {
+            try {
+              const val = execSync(cmd, execOpts).trim();
+              if (val && (val.startsWith('gh') || val.startsWith('github_pat_') || val.length > 20)) {
+                return { token: val, source: 'macos-keychain' };
+              }
+            } catch (e) {}
+          }
+        }
+
+        return { token: '', source: 'none' };
       }
-
-      return { token: '', source: 'none' };
-    }
-
   static async handlePeerDiscover(req, res) {
           const os = require('os');
           const http = require('http');
