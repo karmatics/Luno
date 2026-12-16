@@ -1949,263 +1949,347 @@ static serveIndex(req, res) {
       echo "   Open: http://$LOCAL_IP:8080"
       `;
         }
+
   static async handleFleetSync(req, res, url) {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', async () => {
-      try {
-        let parsed = {};
-        try { parsed = JSON.parse(body || '{}'); } catch (e) {}
+      let body = '';
+      req.on('data', chunk => { body += chunk; });
+      req.on('end', async () => {
+        try {
+          let parsed = {};
+          try { parsed = JSON.parse(body || '{}'); } catch (e) {}
 
-        const action = (parsed.action || (url && url.searchParams && url.searchParams.get('action')) || 'status').toLowerCase();
-        const commitMsg = parsed.commitMsg || `[Fleet Sync] ${new Date().toLocaleString()}`;
-        const forcedBranch = parsed.branch || '';
-        const autocommit = parsed.autocommit !== false;
-        const doFetch = parsed.fetch !== false;
-        const selectedProjects = Array.isArray(parsed.projects) ? parsed.projects : null;
-        const webRoot = LunoServer.getWebRootDir();
-        const localCfg = LunoServer.getLocalConfig();
-        const account = parsed.account || localCfg.githubAccount || '';
+          const action = (parsed.action || (url && url.searchParams && url.searchParams.get('action')) || 'status').toLowerCase();
+          const commitMsg = parsed.commitMsg || `[Fleet Sync] ${new Date().toLocaleString()}`;
+          const forcedBranch = parsed.branch || '';
+          const autocommit = parsed.autocommit !== false;
+          const doFetch = parsed.fetch !== false;
+          const selectedProjects = Array.isArray(parsed.projects) ? parsed.projects : null;
+          const webRoot = LunoServer.getWebRootDir();
+          const localCfg = LunoServer.getLocalConfig();
+          const account = parsed.account || localCfg.githubAccount || '';
 
-        if (!fs.existsSync(webRoot)) {
-          return LunoServer.sendJSON(res, 500, { success: false, error: 'Web root directory not found: ' + webRoot });
-        }
+          if (!fs.existsSync(webRoot)) {
+            return LunoServer.sendJSON(res, 500, { success: false, error: 'Web root directory not found: ' + webRoot });
+          }
 
-        const items = fs.readdirSync(webRoot);
-        const ignored = ['node_modules', '.git', 'dist', 'build', '.checkpoints', '_claude_salvage', 'archive', 'temp', 'logs'];
-        const validRepos = [];
+          const items = fs.readdirSync(webRoot);
+          const ignored = ['node_modules', '.git', 'dist', 'build', '.checkpoints', '_claude_salvage', 'archive', 'temp', 'logs'];
+          const validRepos = [];
 
-        for (const item of items) {
-          if (item.startsWith('.') || item.startsWith('_') || ignored.includes(item.toLowerCase())) continue;
-          if (selectedProjects && !selectedProjects.includes(item)) continue;
-          const projDir = path.join(webRoot, item);
-          try {
-            if (fs.statSync(projDir).isDirectory() && fs.existsSync(path.join(projDir, '.git'))) {
-              validRepos.push(item);
-            }
-          } catch (e) {}
-        }
-
-        const { exec } = require('child_process');
-        const pExec = (cmd, opts) => new Promise((resolve) => {
-          exec(cmd, opts, (err, stdout, stderr) => {
-            resolve({ ok: !err, error: err, stdout: stdout || '', stderr: stderr || '' });
-          });
-        });
-
-        const results = [];
-        const BATCH_SIZE = 10;
-
-        for (let i = 0; i < validRepos.length; i += BATCH_SIZE) {
-          const batch = validRepos.slice(i, i + BATCH_SIZE);
-          const batchPromises = batch.map(async (item) => {
+          for (const item of items) {
+            if (item.startsWith('.') || item.startsWith('_') || ignored.includes(item.toLowerCase())) continue;
+            if (selectedProjects && !selectedProjects.includes(item)) continue;
             const projDir = path.join(webRoot, item);
-            const envOpts = {
-              cwd: projDir,
-              encoding: 'utf8',
-              timeout: 30000,
-              env: Object.assign({}, process.env, {
-                GIT_TERMINAL_PROMPT: '0',
-                GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=6'
-              })
-            };
-
-            const lockFile = path.join(projDir, '.git', 'index.lock');
-            if (fs.existsSync(lockFile)) {
-              try { fs.unlinkSync(lockFile); } catch (e) {}
-            }
-
-            const remRes = await pExec('git remote get-url origin', envOpts);
-            const remoteUrl = remRes.ok ? remRes.stdout.trim() : '';
-            const brRes = await pExec('git branch --show-current', envOpts);
-            const currentBranch = forcedBranch || brRes.stdout.trim() || 'main';
-
-            const remMatch = remoteUrl.match(/github\.com[:\/]([^\/]+)\/([^\/.\s]+?)(?:\.git)?$/i);
-            const repoOwner = remMatch ? remMatch[1] : '';
-            const repoName = remMatch ? remMatch[2] : item;
-            const isExternalRepo = Boolean(account && repoOwner && repoOwner.toLowerCase() !== account.toLowerCase());
-
-            const stRes = await pExec('git status --short', envOpts);
-            const statusRaw = (stRes.stdout || '').replace(/[\r\n]+$/, '');
-            const statusText = statusRaw.trim();
-            const uncommittedFiles = statusRaw ? statusRaw.split(/\r?\n/).filter(l => l && l.length >= 4).map(l => {
-              const code = l.slice(0, 2).trim();
-              const file = l.slice(3).trim().replace(/^"|"$/g, '');
-              return { code, file };
-            }) : [];
-
-            if (action === 'status') {
-              let behindCount = 0;
-              let aheadCount = 0;
-
-              if (doFetch && remoteUrl && !isExternalRepo) {
-                await pExec(`git fetch -q origin ${currentBranch}`, { ...envOpts, timeout: 8000 });
+            try {
+              if (fs.statSync(projDir).isDirectory() && fs.existsSync(path.join(projDir, '.git'))) {
+                validRepos.push(item);
               }
-              if (remoteUrl) {
-                const behindRes = await pExec(`git rev-list --count HEAD..origin/${currentBranch}`, envOpts);
-                const aheadRes = await pExec(`git rev-list --count origin/${currentBranch}..HEAD`, envOpts);
-                behindCount = parseInt(behindRes.stdout.trim() || '0', 10) || 0;
-                aheadCount = parseInt(aheadRes.stdout.trim() || '0', 10) || 0;
-              }
+            } catch (e) {}
+          }
 
-              return {
-                name: item,
-                branch: currentBranch,
-                remoteUrl,
-                hasUncommitted: uncommittedFiles.length > 0,
-                uncommittedFiles,
-                uncommittedCount: uncommittedFiles.length,
-                behind: behindCount,
-                ahead: aheadCount,
-                needPull: behindCount > 0,
-                needPush: Boolean(remoteUrl) && (aheadCount > 0 || uncommittedFiles.length > 0),
-                statusText
-              };
-            } else if (action === 'commit' || action === 'commit-selected') {
-              if (uncommittedFiles.length === 0) {
-                return { name: item, success: true, changesCommitted: false, message: 'Already clean' };
-              }
-
-              await pExec('git add -A', envOpts);
-              const commitRes = await pExec(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`, envOpts);
-
-              return {
-                name: item,
-                action: 'commit',
-                success: commitRes.ok,
-                changesCommitted: commitRes.ok,
-                output: (commitRes.stdout || commitRes.stderr).trim()
-              };
-            } else if (action === 'pull') {
-              if (!remoteUrl) {
-                return { name: item, action: 'pull', success: true, skipped: true, output: 'No origin remote configured' };
-              }
-              if (isExternalRepo) {
-                return { name: item, action: 'pull', success: true, skipped: true, output: 'External remote (skipped)' };
-              }
-
-              let autocommitted = false;
-              if (uncommittedFiles.length > 0 && autocommit) {
-                await pExec('git add -A', envOpts);
-                await pExec(`git commit -m "[Auto-Snapshot before Fleet Pull] ${new Date().toLocaleString()}"`, envOpts);
-                autocommitted = true;
-              }
-
-              const fetchRes = await pExec(`git fetch -q origin ${currentBranch}`, envOpts);
-              let pullRes;
-              if (fetchRes.ok) {
-                const behindRes = await pExec(`git rev-list --count HEAD..origin/${currentBranch}`, envOpts);
-                const behindCount = parseInt(behindRes.stdout.trim() || '0', 10) || 0;
-                if (behindCount === 0) {
-                  pullRes = { ok: true, stdout: 'Already up to date.', stderr: '' };
-                } else {
-                  pullRes = await pExec(`git pull --rebase --autostash origin ${currentBranch}`, envOpts);
-                }
-              } else {
-                const combinedErr = (fetchRes.stdout || '') + (fetchRes.stderr || '');
-                if (combinedErr.includes('Repository not found')) {
-                  return { name: item, action: 'pull', success: true, skipped: true, missingRemote: true, output: 'No GitHub repo yet (skipped)' };
-                }
-                if (repoOwner) {
-                  const httpsPullUrl = `https://github.com/${repoOwner}/${repoName}.git`;
-                  pullRes = await pExec(`git pull --rebase --autostash ${httpsPullUrl} ${currentBranch}`, envOpts);
-                } else {
-                  pullRes = fetchRes;
-                }
-              }
-
-              const unmergedRes = await pExec('git diff --name-only --diff-filter=U', envOpts);
-              const conflicts = unmergedRes.stdout.trim() ? unmergedRes.stdout.trim().split('\n').filter(Boolean) : [];
-
-              return {
-                name: item,
-                action: 'pull',
-                success: pullRes.ok && conflicts.length === 0,
-                autocommitted,
-                hasConflicts: conflicts.length > 0,
-                conflicts,
-                output: (pullRes.stdout || pullRes.stderr).trim() || 'Already up to date.'
-              };
-            } else if (action === 'push') {
-              if (!remoteUrl) {
-                return { name: item, action: 'push', success: true, skipped: true, output: 'No origin remote configured' };
-              }
-              if (isExternalRepo) {
-                return { name: item, action: 'push', success: true, skipped: true, output: 'External remote (skipped)' };
-              }
-
-              let changesCommitted = false;
-              const nj = path.join(projDir, '.nojekyll');
-              if (!fs.existsSync(nj)) {
-                try { fs.writeFileSync(nj, '', 'utf8'); } catch (e) {}
-              }
-
-              if (uncommittedFiles.length > 0) {
-                await pExec('git add -A', envOpts);
-                await pExec(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`, envOpts);
-                changesCommitted = true;
-              }
-
-              const aheadRes = await pExec(`git rev-list --count origin/${currentBranch}..HEAD`, envOpts);
-              const aheadCount = parseInt(aheadRes.stdout.trim() || '0', 10);
-              if (!changesCommitted && aheadRes.ok && aheadCount === 0) {
-                return { name: item, action: 'push', success: true, changesCommitted: false, output: 'Everything up-to-date' };
-              }
-
-              let pushRes = await pExec(`git push -u origin ${currentBranch}`, envOpts);
-              let pushOut = (pushRes.stdout || pushRes.stderr).trim();
-
-              if (!pushRes.ok && /could not read Username|Authentication failed|403/i.test(pushOut) && remoteUrl.startsWith('https://github.com/') && repoOwner) {
-                const sshUrl = `git@github.com:${repoOwner}/${repoName}.git`;
-                const sshPush = await pExec(`git push -u ${sshUrl} ${currentBranch}`, envOpts);
-                if (sshPush.ok) {
-                  await pExec(`git remote set-url origin ${sshUrl}`, envOpts);
-                  pushRes = sshPush;
-                  pushOut = (sshPush.stdout || sshPush.stderr).trim();
-                }
-              }
-
-              if (!pushRes.ok && pushOut.includes('Repository not found')) {
-                return { name: item, action: 'push', success: true, skipped: true, missingRemote: true, output: 'No GitHub repo yet (skipped)' };
-              }
-
-              return {
-                name: item,
-                action: 'push',
-                success: pushRes.ok,
-                changesCommitted,
-                output: pushOut || 'Everything up-to-date'
-              };
-            }
+          const { exec } = require('child_process');
+          const pExec = (cmd, opts) => new Promise((resolve) => {
+            exec(cmd, opts, (err, stdout, stderr) => {
+              resolve({ ok: !err, error: err, stdout: stdout || '', stderr: stderr || '' });
+            });
           });
 
-          const batchResults = await Promise.all(batchPromises);
-          results.push(...batchResults);
+          const results = [];
+
+          if (action === 'pull' && !selectedProjects && parsed.cloneMissing !== false) {
+            const http = require('http');
+            const peerCandidates = [];
+            if (parsed.peerHost) peerCandidates.push(String(parsed.peerHost));
+            try {
+              const peersFile = LunoServer.getPeersFilePath();
+              if (fs.existsSync(peersFile)) {
+                const pMap = JSON.parse(fs.readFileSync(peersFile, 'utf8'));
+                Object.keys(pMap || {}).forEach(ip => {
+                  if (ip && !peerCandidates.includes(ip)) peerCandidates.push(ip);
+                });
+              }
+            } catch (e) {}
+
+            for (const rawPeer of peerCandidates) {
+              const hostParts = rawPeer.split(':');
+              const pHost = hostParts[0];
+              const pPort = parseInt(hostParts[1] || '8080', 10) || 8080;
+              const peerStatus = await new Promise((resolve) => {
+                const payload = JSON.stringify({ action: 'status', fetch: false });
+                const pReq = http.request({
+                  hostname: pHost, port: pPort, path: '/api/git/fleet-sync', method: 'POST', timeout: 2500,
+                  headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
+                }, (pRes) => {
+                  let b = '';
+                  pRes.on('data', c => b += c);
+                  pRes.on('end', () => {
+                    try { resolve(JSON.parse(b)); } catch (e) { resolve(null); }
+                  });
+                });
+                pReq.on('timeout', () => { pReq.destroy(); resolve(null); });
+                pReq.on('error', () => resolve(null));
+                pReq.write(payload);
+                pReq.end();
+              });
+
+              if (peerStatus && Array.isArray(peerStatus.results)) {
+                const missingToClone = [];
+                for (const pr of peerStatus.results) {
+                  if (!pr || !pr.name || !pr.remoteUrl) continue;
+                  if (fs.existsSync(path.join(webRoot, pr.name))) continue;
+                  const remMatch = pr.remoteUrl.match(/github\.com[:\/]([^\/]+)\/([^\/.\s]+?)(?:\.git)?$/i);
+                  if (!remMatch) continue;
+                  const owner = remMatch[1];
+                  const slug = remMatch[2];
+                  if (slug !== pr.name) continue;
+                  if (account && owner.toLowerCase() !== account.toLowerCase()) continue;
+                  missingToClone.push({ name: pr.name, sshUrl: `git@github.com:${owner}/${slug}.git` });
+                }
+
+                const CLONE_BATCH = 6;
+                for (let c = 0; c < missingToClone.length; c += CLONE_BATCH) {
+                  const chunk = missingToClone.slice(c, c + CLONE_BATCH);
+                  const clonedBatch = await Promise.all(chunk.map(async (mc) => {
+                    const destDir = path.join(webRoot, mc.name);
+                    const cRes = await pExec(`git clone "${mc.sshUrl}" "${destDir}"`, {
+                      cwd: webRoot,
+                      encoding: 'utf8',
+                      timeout: 45000,
+                      env: Object.assign({}, process.env, {
+                        GIT_TERMINAL_PROMPT: '0',
+                        GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=6'
+                      })
+                    });
+                    return {
+                      name: mc.name,
+                      action: 'clone',
+                      cloned: cRes.ok,
+                      success: cRes.ok,
+                      hasConflicts: false,
+                      conflicts: [],
+                      output: (cRes.stdout || cRes.stderr).trim() || (cRes.ok ? 'Cloned new repo from peer manifest' : 'Clone failed')
+                    };
+                  }));
+                  results.push(...clonedBatch);
+                }
+                break;
+              }
+            }
+          }
+
+          const BATCH_SIZE = 10;
+
+          for (let i = 0; i < validRepos.length; i += BATCH_SIZE) {
+            const batch = validRepos.slice(i, i + BATCH_SIZE);
+            const batchPromises = batch.map(async (item) => {
+              const projDir = path.join(webRoot, item);
+              const envOpts = {
+                cwd: projDir,
+                encoding: 'utf8',
+                timeout: 30000,
+                env: Object.assign({}, process.env, {
+                  GIT_TERMINAL_PROMPT: '0',
+                  GIT_SSH_COMMAND: 'ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=6'
+                })
+              };
+
+              const lockFile = path.join(projDir, '.git', 'index.lock');
+              if (fs.existsSync(lockFile)) {
+                try { fs.unlinkSync(lockFile); } catch (e) {}
+              }
+
+              const remRes = await pExec('git remote get-url origin', envOpts);
+              const remoteUrl = remRes.ok ? remRes.stdout.trim() : '';
+              const brRes = await pExec('git branch --show-current', envOpts);
+              const currentBranch = forcedBranch || brRes.stdout.trim() || 'main';
+
+              const remMatch = remoteUrl.match(/github\.com[:\/]([^\/]+)\/([^\/.\s]+?)(?:\.git)?$/i);
+              const repoOwner = remMatch ? remMatch[1] : '';
+              const repoName = remMatch ? remMatch[2] : item;
+              const isExternalRepo = Boolean(account && repoOwner && repoOwner.toLowerCase() !== account.toLowerCase());
+
+              const stRes = await pExec('git status --short', envOpts);
+              const statusRaw = (stRes.stdout || '').replace(/[\r\n]+$/, '');
+              const statusText = statusRaw.trim();
+              const uncommittedFiles = statusRaw ? statusRaw.split(/\r?\n/).filter(l => l && l.length >= 4).map(l => {
+                const code = l.slice(0, 2).trim();
+                const file = l.slice(3).trim().replace(/^"|"$/g, '');
+                return { code, file };
+              }) : [];
+
+              if (action === 'status') {
+                let behindCount = 0;
+                let aheadCount = 0;
+
+                if (doFetch && remoteUrl && !isExternalRepo) {
+                  await pExec(`git fetch -q origin ${currentBranch}`, { ...envOpts, timeout: 8000 });
+                }
+                if (remoteUrl) {
+                  const behindRes = await pExec(`git rev-list --count HEAD..origin/${currentBranch}`, envOpts);
+                  const aheadRes = await pExec(`git rev-list --count origin/${currentBranch}..HEAD`, envOpts);
+                  behindCount = parseInt(behindRes.stdout.trim() || '0', 10) || 0;
+                  aheadCount = parseInt(aheadRes.stdout.trim() || '0', 10) || 0;
+                }
+
+                return {
+                  name: item,
+                  branch: currentBranch,
+                  remoteUrl,
+                  hasUncommitted: uncommittedFiles.length > 0,
+                  uncommittedFiles,
+                  uncommittedCount: uncommittedFiles.length,
+                  behind: behindCount,
+                  ahead: aheadCount,
+                  needPull: behindCount > 0,
+                  needPush: Boolean(remoteUrl) && (aheadCount > 0 || uncommittedFiles.length > 0),
+                  statusText
+                };
+              } else if (action === 'commit' || action === 'commit-selected') {
+                if (uncommittedFiles.length === 0) {
+                  return { name: item, success: true, changesCommitted: false, message: 'Already clean' };
+                }
+
+                await pExec('git add -A', envOpts);
+                const commitRes = await pExec(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`, envOpts);
+
+                return {
+                  name: item,
+                  action: 'commit',
+                  success: commitRes.ok,
+                  changesCommitted: commitRes.ok,
+                  output: (commitRes.stdout || commitRes.stderr).trim()
+                };
+              } else if (action === 'pull') {
+                if (!remoteUrl) {
+                  return { name: item, action: 'pull', success: true, skipped: true, output: 'No origin remote configured' };
+                }
+                if (isExternalRepo) {
+                  return { name: item, action: 'pull', success: true, skipped: true, output: 'External remote (skipped)' };
+                }
+
+                let autocommitted = false;
+                if (uncommittedFiles.length > 0 && autocommit) {
+                  await pExec('git add -A', envOpts);
+                  await pExec(`git commit -m "[Auto-Snapshot before Fleet Pull] ${new Date().toLocaleString()}"`, envOpts);
+                  autocommitted = true;
+                }
+
+                const fetchRes = await pExec(`git fetch -q origin ${currentBranch}`, envOpts);
+                let pullRes;
+                if (fetchRes.ok) {
+                  const behindRes = await pExec(`git rev-list --count HEAD..origin/${currentBranch}`, envOpts);
+                  const behindCount = parseInt(behindRes.stdout.trim() || '0', 10) || 0;
+                  if (behindCount === 0) {
+                    pullRes = { ok: true, stdout: 'Already up to date.', stderr: '' };
+                  } else {
+                    pullRes = await pExec(`git pull --rebase --autostash origin ${currentBranch}`, envOpts);
+                  }
+                } else {
+                  const combinedErr = (fetchRes.stdout || '') + (fetchRes.stderr || '');
+                  if (combinedErr.includes('Repository not found')) {
+                    return { name: item, action: 'pull', success: true, skipped: true, missingRemote: true, output: 'No GitHub repo yet (skipped)' };
+                  }
+                  if (repoOwner) {
+                    const httpsPullUrl = `https://github.com/${repoOwner}/${repoName}.git`;
+                    pullRes = await pExec(`git pull --rebase --autostash ${httpsPullUrl} ${currentBranch}`, envOpts);
+                  } else {
+                    pullRes = fetchRes;
+                  }
+                }
+
+                const unmergedRes = await pExec('git diff --name-only --diff-filter=U', envOpts);
+                const conflicts = unmergedRes.stdout.trim() ? unmergedRes.stdout.trim().split('\n').filter(Boolean) : [];
+
+                return {
+                  name: item,
+                  action: 'pull',
+                  success: pullRes.ok && conflicts.length === 0,
+                  autocommitted,
+                  hasConflicts: conflicts.length > 0,
+                  conflicts,
+                  output: (pullRes.stdout || pullRes.stderr).trim() || 'Already up to date.'
+                };
+              } else if (action === 'push') {
+                if (!remoteUrl) {
+                  return { name: item, action: 'push', success: true, skipped: true, output: 'No origin remote configured' };
+                }
+                if (isExternalRepo) {
+                  return { name: item, action: 'push', success: true, skipped: true, output: 'External remote (skipped)' };
+                }
+
+                let changesCommitted = false;
+                const nj = path.join(projDir, '.nojekyll');
+                if (!fs.existsSync(nj)) {
+                  try { fs.writeFileSync(nj, '', 'utf8'); } catch (e) {}
+                }
+
+                if (uncommittedFiles.length > 0) {
+                  await pExec('git add -A', envOpts);
+                  await pExec(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`, envOpts);
+                  changesCommitted = true;
+                }
+
+                const aheadRes = await pExec(`git rev-list --count origin/${currentBranch}..HEAD`, envOpts);
+                const aheadCount = parseInt(aheadRes.stdout.trim() || '0', 10);
+                if (!changesCommitted && aheadRes.ok && aheadCount === 0) {
+                  return { name: item, action: 'push', success: true, changesCommitted: false, output: 'Everything up-to-date' };
+                }
+
+                let pushRes = await pExec(`git push -u origin ${currentBranch}`, envOpts);
+                let pushOut = (pushRes.stdout || pushRes.stderr).trim();
+
+                if (!pushRes.ok && /could not read Username|Authentication failed|403/i.test(pushOut) && remoteUrl.startsWith('https://github.com/') && repoOwner) {
+                  const sshUrl = `git@github.com:${repoOwner}/${repoName}.git`;
+                  const sshPush = await pExec(`git push -u ${sshUrl} ${currentBranch}`, envOpts);
+                  if (sshPush.ok) {
+                    await pExec(`git remote set-url origin ${sshUrl}`, envOpts);
+                    pushRes = sshPush;
+                    pushOut = (sshPush.stdout || sshPush.stderr).trim();
+                  }
+                }
+
+                if (!pushRes.ok && pushOut.includes('Repository not found')) {
+                  return { name: item, action: 'push', success: true, skipped: true, missingRemote: true, output: 'No GitHub repo yet (skipped)' };
+                }
+
+                return {
+                  name: item,
+                  action: 'push',
+                  success: pushRes.ok,
+                  changesCommitted,
+                  output: pushOut || 'Everything up-to-date'
+                };
+              }
+            });
+
+            const batchResults = await Promise.all(batchPromises);
+            results.push(...batchResults);
+          }
+
+          const conflictCount = results.filter(r => r && r.hasConflicts).length;
+          const failedList = results.filter(r => r && r.success === false);
+          const dirtyProjects = results.filter(r => r && (r.hasUncommitted || (r.uncommittedCount && r.uncommittedCount > 0) || (r.ahead && r.ahead > 0)));
+          const clonedProjects = results.filter(r => r && r.cloned).map(r => r.name);
+
+          return LunoServer.sendJSON(res, 200, {
+            success: failedList.length === 0 && conflictCount === 0,
+            action,
+            timestamp: new Date().toISOString(),
+            totalRepos: results.length,
+            clonedProjects,
+            hasConflicts: conflictCount > 0,
+            conflictCount,
+            failedCount: failedList.length,
+            failedRepos: failedList.map(f => ({ name: f.name, output: f.output })),
+            dirtyCount: dirtyProjects.length,
+            dirtyProjects,
+            results
+          });
+        } catch (err) {
+          return LunoServer.sendJSON(res, 500, { success: false, error: err.message });
         }
-
-        const conflictCount = results.filter(r => r && r.hasConflicts).length;
-        const failedList = results.filter(r => r && r.success === false);
-        const dirtyProjects = results.filter(r => r && (r.hasUncommitted || (r.uncommittedCount && r.uncommittedCount > 0) || (r.ahead && r.ahead > 0)));
-
-        return LunoServer.sendJSON(res, 200, {
-          success: failedList.length === 0 && conflictCount === 0,
-          action,
-          timestamp: new Date().toISOString(),
-          totalRepos: results.length,
-          hasConflicts: conflictCount > 0,
-          conflictCount,
-          failedCount: failedList.length,
-          failedRepos: failedList.map(f => ({ name: f.name, output: f.output })),
-          dirtyCount: dirtyProjects.length,
-          dirtyProjects,
-          results
-        });
-      } catch (err) {
-        return LunoServer.sendJSON(res, 500, { success: false, error: err.message });
-      }
-    });
-  }
-
+      });
+    }
   static handleGitPull(req, res, url) {
             let body = '';
             req.on('data', chunk => { body += chunk; });
