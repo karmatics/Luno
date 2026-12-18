@@ -384,128 +384,130 @@ class LunoServer {
     }
 
   static async parseAndSaveFiles(bodyText, projectOverride) {
-        let filesToWrite = [];
-        let serverScript = "";
-        let serverInput = undefined;
-        let projectName = projectOverride || "";
+      let filesToWrite = [];
+      let serverScript = "";
+      let serverInput = undefined;
+      let serverPipeline = null;
+      let projectName = projectOverride || "";
 
-        try {
-          const parsed = JSON.parse(bodyText);
-          if (parsed && typeof parsed === "object") {
-            if (Array.isArray(parsed.files)) filesToWrite = parsed.files;
-            if (typeof parsed.serverScript === "string") serverScript = parsed.serverScript;
-            if (parsed.serverInput !== undefined) serverInput = parsed.serverInput;
-            if (!projectName && typeof parsed.project === "string") projectName = parsed.project;
-          }
-        } catch (e) {
-          return {
-            success: false,
-            error: "Invalid JSON payload sent to server.",
-            llmFeedback: "❌ SAVE FAILED: Server expected structured JSON payload from browser client."
-          };
+      try {
+        const parsed = JSON.parse(bodyText);
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.files)) filesToWrite = parsed.files;
+          if (typeof parsed.serverScript === "string") serverScript = parsed.serverScript;
+          if (parsed.serverInput !== undefined) serverInput = parsed.serverInput;
+          if (parsed.serverPipeline && typeof parsed.serverPipeline === "object") serverPipeline = parsed.serverPipeline;
+          if (!projectName && typeof parsed.project === "string") projectName = parsed.project;
+        }
+      } catch (e) {
+        return {
+          success: false,
+          error: "Invalid JSON payload sent to server.",
+          llmFeedback: "❌ SAVE FAILED: Server expected structured JSON payload from browser client."
+        };
+      }
+
+      const savedFiles = [];
+      let modifiedCount = 0;
+      const fileDetails = [];
+      const baseDir = LunoServer.resolveProjectBaseDir(projectName);
+
+      for (const f of filesToWrite) {
+        const filePath = f.filePath || f.relPath;
+        if (!filePath) continue;
+
+        const action = (f.action || 'write').toLowerCase();
+        let canonicalPath = filePath.replace(/\\/g, '/').replace(/^\/+/, '');
+        if (canonicalPath.startsWith('Luno Workspace/')) canonicalPath = canonicalPath.slice(15).trim();
+
+        if (f.methodSpec || action === 'patch' || action === 'delete') {
+          throw new Error(
+            '[LunoServer Guard] Unresolved surgical patch received for "' + canonicalPath + '". ' +
+            'All AST patching must resolve client-side in the browser before saving.'
+          );
         }
 
-        const savedFiles = [];
-        let modifiedCount = 0;
-        const fileDetails = [];
-        const baseDir = LunoServer.resolveProjectBaseDir(projectName);
+        const fullPath = LunoServer.sanitizeAndResolvePath(canonicalPath, baseDir);
+        if (fullPath && LunoServer.isWritableWorkspacePath(fullPath)) {
+          const newContent = f.content !== undefined ? f.content : "";
 
-        for (const f of filesToWrite) {
-          const filePath = f.filePath || f.relPath;
-          if (!filePath) continue;
+          if (fs.existsSync(fullPath)) {
+            try {
+              const stat = fs.statSync(fullPath);
+              const newBytes = Buffer.byteLength(newContent, 'utf8');
 
-          const action = (f.action || 'write').toLowerCase();
-          let canonicalPath = filePath.replace(/\\/g, '/').replace(/^\/+/, '');
-          if (canonicalPath.startsWith('Luno Workspace/')) canonicalPath = canonicalPath.slice(15).trim();
+              if (stat.size === newBytes) {
+                const existingContent = fs.readFileSync(fullPath, 'utf8');
+                if (existingContent === newContent) {
+                  continue;
+                }
+              }
 
-          if (f.methodSpec || action === 'patch' || action === 'delete') {
-            throw new Error(
-              '[LunoServer Guard] Unresolved surgical patch received for "' + canonicalPath + '". ' +
-              'All AST patching must resolve client-side in the browser before saving.'
-            );
-          }
-
-          const fullPath = LunoServer.sanitizeAndResolvePath(canonicalPath, baseDir);
-          if (fullPath && LunoServer.isWritableWorkspacePath(fullPath)) {
-            const newContent = f.content !== undefined ? f.content : "";
-
-            if (fs.existsSync(fullPath)) {
-              try {
-                const stat = fs.statSync(fullPath);
-                const newBytes = Buffer.byteLength(newContent, 'utf8');
-
-                if (stat.size === newBytes) {
-                  const existingContent = fs.readFileSync(fullPath, 'utf8');
-                  if (existingContent === newContent) {
+              if (canonicalPath.endsWith('luno.json')) {
+                try {
+                  const stripVolatile = (obj) => {
+                    const clone = Object.assign({}, obj);
+                    delete clone.processedCountSinceCheckpoint;
+                    delete clone.lastCheckpointTime;
+                    delete clone.pendingCheckpointDescription;
+                    delete clone.changedMethods;
+                    return clone;
+                  };
+                  const existingMeta = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+                  const incomingMeta = JSON.parse(newContent);
+                  if (JSON.stringify(stripVolatile(existingMeta)) === JSON.stringify(stripVolatile(incomingMeta))) {
                     continue;
                   }
-                }
-
-                if (canonicalPath.endsWith('luno.json')) {
-                  try {
-                    const stripVolatile = (obj) => {
-                      const clone = Object.assign({}, obj);
-                      delete clone.processedCountSinceCheckpoint;
-                      delete clone.lastCheckpointTime;
-                      delete clone.pendingCheckpointDescription;
-                      delete clone.changedMethods;
-                      return clone;
-                    };
-                    const existingMeta = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-                    const incomingMeta = JSON.parse(newContent);
-                    if (JSON.stringify(stripVolatile(existingMeta)) === JSON.stringify(stripVolatile(incomingMeta))) {
-                      continue;
-                    }
-                  } catch(jsonErr) {}
-                }
-              } catch(checkErr) {}
-            }
-
-            fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-            fs.writeFileSync(fullPath, newContent, "utf8");
-            savedFiles.push(canonicalPath);
-            modifiedCount++;
-            fileDetails.push("  • " + canonicalPath + " [Updated]");
+                } catch(jsonErr) {}
+              }
+            } catch(checkErr) {}
           }
+
+          fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+          fs.writeFileSync(fullPath, newContent, "utf8");
+          savedFiles.push(canonicalPath);
+          modifiedCount++;
+          fileDetails.push("  • " + canonicalPath + " [Updated]");
         }
+      }
 
-        let serverExecutionFeedback = "";
-        let serverExecutionResult = null;
-        let serverError = false;
-        if (serverScript && serverScript.trim()) {
-          const execResult = await LunoServer.executeServerScript(serverScript, baseDir, serverInput);
-          serverExecutionFeedback = (execResult && execResult.feedback) || "";
-          serverExecutionResult = (execResult && execResult.result) || null;
-          serverError = Boolean(execResult && execResult.isError);
-        }
+      let serverExecutionFeedback = "";
+      let serverExecutionResult = null;
+      let serverError = false;
+      if (serverScript && serverScript.trim()) {
+        const execResult = await LunoServer.executeServerScript(serverScript, baseDir, serverInput, serverPipeline);
+        serverExecutionFeedback = (execResult && execResult.feedback) || "";
+        serverExecutionResult = (execResult && execResult.result) || null;
+        serverError = Boolean(execResult && execResult.isError);
+      }
 
-        LunoServer.ensureGitignoreDefaults();
+      LunoServer.ensureGitignoreDefaults();
 
-        let summaryText = "";
-        if (savedFiles.length === 0 && !serverScript) {
-          summaryText = "✓ All files already match disk. No files modified.";
-        } else if (savedFiles.length === 0 && serverScript) {
-          summaryText = serverError ? "❌ Server Script Error (0 file write targets)." : "⚡ Server Script Executed (0 file write targets).";
-        } else {
-          const modWord = modifiedCount === 1 ? "1 file updated" : (modifiedCount + " files updated");
-          const targetLabel = projectName ? (" [Target: " + projectName + "]") : "";
-          summaryText = "✅ " + modWord + targetLabel + ":\n" + fileDetails.join("\n");
-        }
+      let summaryText = "";
+      if (savedFiles.length === 0 && !serverScript) {
+        summaryText = "✓ All files already match disk. No files modified.";
+      } else if (savedFiles.length === 0 && serverScript) {
+        summaryText = serverError ? "❌ Server Script Error (0 file write targets)." : "⚡ Server Script Executed (0 file write targets).";
+      } else {
+        const modWord = modifiedCount === 1 ? "1 file updated" : (modifiedCount + " files updated");
+        const targetLabel = projectName ? (" [Target: " + projectName + "]") : "";
+        summaryText = "✅ " + modWord + targetLabel + ":\n" + fileDetails.join("\n");
+      }
 
-        const combinedFeedback = serverExecutionFeedback
-          ? (serverExecutionFeedback.trim() + "\n\n" + summaryText).trim()
-          : summaryText;
+      const combinedFeedback = serverExecutionFeedback
+        ? (serverExecutionFeedback.trim() + "\n\n" + summaryText).trim()
+        : summaryText;
 
-        return {
-          success: true,
-          count: savedFiles.length,
-          modifiedCount,
-          files: savedFiles,
-          project: projectName || path.basename(baseDir),
-          serverResult: serverExecutionResult,
-          serverError,
-          llmFeedback: combinedFeedback
-        };
+      return {
+        success: true,
+        count: savedFiles.length,
+        modifiedCount,
+        files: savedFiles,
+        project: projectName || path.basename(baseDir),
+        serverResult: serverExecutionResult,
+        serverError,
+        llmFeedback: combinedFeedback
+      };
     }
   static updateLunoMetadata(savedFiles, modifiedCount, baseDir) {
       // Permanently disabled: volatile timestamps and counters are no longer written to luno.json.
@@ -513,7 +515,7 @@ class LunoServer {
       return;
   }
 
-  static async executeServerScript(rawCode, baseDir, serverInput = undefined) {
+  static async executeServerScript(rawCode, baseDir, serverInput = undefined, serverPipeline = null) {
       if (!rawCode || !rawCode.trim()) return { feedback: '', result: null, isError: false };
 
       const targetDir = baseDir || LunoServer.getRootDir();
@@ -526,6 +528,8 @@ class LunoServer {
 
       try {
         const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+        const pipe = (serverPipeline && typeof serverPipeline === 'object') ? serverPipeline : {};
+        const resolvedPrev = pipe.prev !== undefined ? pipe.prev : serverInput;
         const env = {
           require,
           console: customConsole,
@@ -538,7 +542,11 @@ class LunoServer {
           baseDir: targetDir,
           lunoRootDir: LunoServer.getRootDir(),
           webRootDir: LunoServer.getWebRootDir(),
-          input: serverInput
+          input: serverInput !== undefined ? serverInput : resolvedPrev,
+          prev: resolvedPrev,
+          steps: pipe.steps || {},
+          stepId: pipe.stepId || null,
+          stepIndex: pipe.stepIndex !== undefined ? pipe.stepIndex : 0
         };
 
         const fn = new AsyncFunction('require', 'console', 'process', 'Buffer', 'LunoServer', 'env', rawCode);
@@ -571,7 +579,6 @@ class LunoServer {
         };
       }
     }
-
   static handleDeploy(req, res, url) {
           const https = require('https');
           let body = '';
@@ -1148,261 +1155,268 @@ class LunoServer {
   }
 
   static async handle(req, res) {
-            try {
-              LunoServer.ensurePeerBeaconStarted();
-              const url = new URL(req.url, 'http://' + (req.headers.host || '127.0.0.1:8080'));
-              const method = req.method.toUpperCase();
-              const webRoot = LunoServer.getWebRootDir();
+              try {
+                LunoServer.ensurePeerBeaconStarted();
+                const url = new URL(req.url, 'http://' + (req.headers.host || '127.0.0.1:8080'));
+                const method = req.method.toUpperCase();
+                const webRoot = LunoServer.getWebRootDir();
 
-              const origin = req.headers.origin;
-              if (origin) {
-                res.setHeader('Access-Control-Allow-Origin', origin);
-                res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
-                res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Luno-Client, Authorization');
-                res.setHeader('Access-Control-Allow-Credentials', 'true');
-              }
-
-              if (method === 'OPTIONS') {
-                res.writeHead(204);
-                return res.end();
-              }
-
-              if (origin) {
-                const isLocal = origin.startsWith('http://localhost') ||
-                                origin.startsWith('http://127.0.0.1') ||
-                                origin.includes('192.168.') ||
-                                origin.includes('10.') ||
-                                origin.includes('.local') ||
-                                origin.endsWith('.github.io') ||
-                                /https?:\/\/172\.(1[6-9]|2[0-9]|3[0-1])\./.test(origin);
-                if (!isLocal) {
-                  res.writeHead(403, { 'Content-Type': 'application/json' });
-                  return res.end(JSON.stringify({ success: false, error: 'Forbidden: non-LAN cross-origin request rejected' }));
+                const origin = req.headers.origin;
+                if (origin) {
+                  res.setHeader('Access-Control-Allow-Origin', origin);
+                  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE, HEAD');
+                  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Luno-Client, Authorization, Range');
+                  res.setHeader('Access-Control-Allow-Credentials', 'true');
                 }
-              }
 
-              if (method === 'GET' && url.pathname === '/api/peer/discover') {
-                return await LunoServer.handlePeerDiscover(req, res);
-              }
+                if (method === 'OPTIONS') {
+                  res.writeHead(204);
+                  return res.end();
+                }
 
-              if (method === 'POST' && url.pathname === '/api/peer/register') {
-                return LunoServer.handlePeerRegister(req, res);
-              }
-
-              if (method === 'GET' && url.pathname === '/api/peer/list') {
-                return LunoServer.handlePeerList(req, res);
-              }
-
-              if (method === 'POST' && url.pathname === '/api/peer/relay') {
-                return LunoServer.handlePeerRelay(req, res);
-              }
-
-              if (method === 'GET' && url.pathname === '/api/lan-info') {
-                const os = require('os');
-                const nets = os.networkInterfaces();
-                const ipList = [];
-                for (const name of Object.keys(nets)) {
-                  for (const net of nets[name]) {
-                    if (net.family === 'IPv4' && !net.internal) {
-                      ipList.push({ interface: name, address: net.address });
-                    }
+                if (origin) {
+                  const isLocal = origin.startsWith('http://localhost') ||
+                                  origin.startsWith('http://127.0.0.1') ||
+                                  origin.includes('192.168.') ||
+                                  origin.includes('10.') ||
+                                  origin.includes('.local') ||
+                                  origin.endsWith('.github.io') ||
+                                  /https?:\/\/172\.(1[6-9]|2[0-9]|3[0-1])\./.test(origin);
+                  if (!isLocal) {
+                    res.writeHead(403, { 'Content-Type': 'application/json' });
+                    return res.end(JSON.stringify({ success: false, error: 'Forbidden: non-LAN cross-origin request rejected' }));
                   }
                 }
-                const platform = os.platform();
-                const localCfg = LunoServer.getLocalConfig();
-                const suggestedPeer = localCfg.suggestedPeer || '';
 
-                return LunoServer.sendJSON(res, 200, {
-                  hostname: os.hostname(),
-                  platform: platform,
-                  isMac: platform === 'darwin',
-                  isLinux: platform === 'linux',
-                  ips: ipList,
-                  primaryIp: ipList[0]?.address || '127.0.0.1',
-                  port: process.env.PORT || 8080,
-                  suggestedPeer: suggestedPeer,
-                  peerUrl: suggestedPeer ? `http://${suggestedPeer}:8080` : '',
-                  rootDir: LunoServer.getRootDir(),
-                  webRootDir: LunoServer.getWebRootDir()
-                });
-              }
+                if (url.pathname.startsWith('/api/scout/')) {
+                  const scoutModPath = require.resolve('./LunoDriveScoutServer.js');
+                  delete require.cache[scoutModPath];
+                  const LunoDriveScoutServer = require('./LunoDriveScoutServer.js');
+                  return await LunoDriveScoutServer.handle(req, res, url, LunoServer);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/fleet/manifest') {
-                const items = fs.readdirSync(webRoot);
-                const manifest = {};
-                for (const item of items) {
-                  if (item.startsWith('.') || item.startsWith('_') || item === 'node_modules') continue;
-                  const pDir = path.join(webRoot, item);
-                  try {
-                    if (fs.statSync(pDir).isDirectory()) {
-                      const files = {};
-                      function scan(dir, rel = '') {
-                        for (const f of fs.readdirSync(dir)) {
-                          if (f.startsWith('.') || f === 'node_modules' || f.endsWith('.bak')) continue;
-                          const fPath = path.join(dir, f);
-                          const curRel = rel ? (rel + '/' + f) : f;
-                          const st = fs.statSync(fPath);
-                          if (st.isDirectory()) scan(fPath, curRel);
-                          else if (st.isFile()) files[curRel] = { size: st.size, mtime: st.mtimeMs };
-                        }
+                if (method === 'GET' && url.pathname === '/api/peer/discover') {
+                  return await LunoServer.handlePeerDiscover(req, res);
+                }
+
+                if (method === 'POST' && url.pathname === '/api/peer/register') {
+                  return LunoServer.handlePeerRegister(req, res);
+                }
+
+                if (method === 'GET' && url.pathname === '/api/peer/list') {
+                  return LunoServer.handlePeerList(req, res);
+                }
+
+                if (method === 'POST' && url.pathname === '/api/peer/relay') {
+                  return LunoServer.handlePeerRelay(req, res);
+                }
+
+                if (method === 'GET' && url.pathname === '/api/lan-info') {
+                  const os = require('os');
+                  const nets = os.networkInterfaces();
+                  const ipList = [];
+                  for (const name of Object.keys(nets)) {
+                    for (const net of nets[name]) {
+                      if (net.family === 'IPv4' && !net.internal) {
+                        ipList.push({ interface: name, address: net.address });
                       }
-                      scan(pDir);
-                      manifest[item] = { fileCount: Object.keys(files).length, files };
                     }
-                  } catch(e) {}
+                  }
+                  const platform = os.platform();
+                  const localCfg = LunoServer.getLocalConfig();
+                  const suggestedPeer = localCfg.suggestedPeer || '';
+
+                  return LunoServer.sendJSON(res, 200, {
+                    hostname: os.hostname(),
+                    platform: platform,
+                    isMac: platform === 'darwin',
+                    isLinux: platform === 'linux',
+                    ips: ipList,
+                    primaryIp: ipList[0]?.address || '127.0.0.1',
+                    port: process.env.PORT || 8080,
+                    suggestedPeer: suggestedPeer,
+                    peerUrl: suggestedPeer ? `http://${suggestedPeer}:8080` : '',
+                    rootDir: LunoServer.getRootDir(),
+                    webRootDir: LunoServer.getWebRootDir()
+                  });
                 }
-                return LunoServer.sendJSON(res, 200, { success: true, host: require('os').hostname(), manifest });
-              }
 
-              if (method === 'GET' && (url.pathname === '/setup-linux.sh' || url.pathname === '/api/setup-linux')) {
-                res.writeHead(200, { 'Content-Type': 'text/x-shellscript; charset=utf-8', 'Cache-Control': 'no-cache' });
-                return res.end(LunoServer.getLinuxSetupScript(req));
-              }
-
-              if (method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/full' || url.pathname === '/ui/1' || url.pathname === '/ui/full')) {
-                return LunoServer.serveIndex(req, res);
-              }
-
-              if (method === 'GET' && (url.pathname === '/app-preview' || url.pathname === '/app-preview/index.html')) {
-                const targetProj = url.searchParams.get('project') || 'Luno';
-                res.writeHead(302, { 'Location': '/' + encodeURIComponent(targetProj) + '/' });
-                return res.end();
-              }
-
-              const pathParts = url.pathname.split('/').filter(Boolean);
-              const firstSegment = pathParts[0] || '';
-              const isSystemRoute = ['api', 'assets', 'app', 'core', 'browser', 'docs', 'test', 'library'].includes(firstSegment.toLowerCase());
-
-              if (!isSystemRoute && firstSegment) {
-                const candidateProjDir = path.join(webRoot, firstSegment);
-                if (fs.existsSync(candidateProjDir) && fs.statSync(candidateProjDir).isDirectory()) {
-                  if (url.pathname === '/' + firstSegment) {
-                    res.writeHead(301, { 'Location': '/' + firstSegment + '/' + (url.search || '') });
-                    return res.end();
+                if (method === 'GET' && url.pathname === '/api/fleet/manifest') {
+                  const items = fs.readdirSync(webRoot);
+                  const manifest = {};
+                  for (const item of items) {
+                    if (item.startsWith('.') || item.startsWith('_') || item === 'node_modules') continue;
+                    const pDir = path.join(webRoot, item);
+                    try {
+                      if (fs.statSync(pDir).isDirectory()) {
+                        const files = {};
+                        function scan(dir, rel = '') {
+                          for (const f of fs.readdirSync(dir)) {
+                            if (f.startsWith('.') || f === 'node_modules' || f.endsWith('.bak')) continue;
+                            const fPath = path.join(dir, f);
+                            const curRel = rel ? (rel + '/' + f) : f;
+                            const st = fs.statSync(fPath);
+                            if (st.isDirectory()) scan(fPath, curRel);
+                            else if (st.isFile()) files[curRel] = { size: st.size, mtime: st.mtimeMs };
+                          }
+                        }
+                        scan(pDir);
+                        manifest[item] = { fileCount: Object.keys(files).length, files };
+                      }
+                    } catch(e) {}
                   }
+                  return LunoServer.sendJSON(res, 200, { success: true, host: require('os').hostname(), manifest });
+                }
 
-                  if (url.pathname === '/' + firstSegment + '/' || url.pathname === '/' + firstSegment + '/index.html') {
-                    const indexFile = path.join(candidateProjDir, 'index.html');
-                    if (fs.existsSync(indexFile)) {
-                      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-                      return res.end(fs.readFileSync(indexFile));
+                if (method === 'GET' && (url.pathname === '/setup-linux.sh' || url.pathname === '/api/setup-linux')) {
+                  res.writeHead(200, { 'Content-Type': 'text/x-shellscript; charset=utf-8', 'Cache-Control': 'no-cache' });
+                  return res.end(LunoServer.getLinuxSetupScript(req));
+                }
+
+                if (method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/full' || url.pathname === '/ui/1' || url.pathname === '/ui/full')) {
+                  return LunoServer.serveIndex(req, res);
+                }
+
+                if (method === 'GET' && (url.pathname === '/app-preview' || url.pathname === '/app-preview/index.html')) {
+                  const targetProj = url.searchParams.get('project') || 'Luno';
+                  res.writeHead(302, { 'Location': '/' + encodeURIComponent(targetProj) + '/' });
+                  return res.end();
+                }
+
+                const pathParts = url.pathname.split('/').filter(Boolean);
+                const firstSegment = pathParts[0] || '';
+                const isSystemRoute = ['api', 'assets', 'app', 'core', 'browser', 'docs', 'test', 'library'].includes(firstSegment.toLowerCase());
+
+                if (!isSystemRoute && firstSegment) {
+                  const candidateProjDir = path.join(webRoot, firstSegment);
+                  if (fs.existsSync(candidateProjDir) && fs.statSync(candidateProjDir).isDirectory()) {
+                    if (url.pathname === '/' + firstSegment) {
+                      res.writeHead(301, { 'Location': '/' + firstSegment + '/' + (url.search || '') });
+                      return res.end();
                     }
-                  }
 
-                  const relativeAsset = pathParts.slice(1).join('/');
-                  if (relativeAsset) {
-                    const directFile = path.join(candidateProjDir, relativeAsset);
-                    if (fs.existsSync(directFile) && fs.statSync(directFile).isFile()) {
-                      return LunoServer.serveAsset(req, res, path.relative(webRoot, directFile));
+                    if (url.pathname === '/' + firstSegment + '/' || url.pathname === '/' + firstSegment + '/index.html') {
+                      const indexFile = path.join(candidateProjDir, 'index.html');
+                      if (fs.existsSync(indexFile)) {
+                        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+                        return res.end(fs.readFileSync(indexFile));
+                      }
+                    }
+
+                    const relativeAsset = pathParts.slice(1).join('/');
+                    if (relativeAsset) {
+                      const directFile = path.join(candidateProjDir, relativeAsset);
+                      if (fs.existsSync(directFile) && fs.statSync(directFile).isFile()) {
+                        return LunoServer.serveAsset(req, res, path.relative(webRoot, directFile));
+                      }
                     }
                   }
                 }
-              }
 
-              if (method === 'GET' && url.pathname === '/api/ping') {
-                const platform = require('os').platform();
-                const localCfg = LunoServer.getLocalConfig();
-                return LunoServer.sendJSON(res, 200, {
-                  status: "online",
-                  pid: process.pid,
-                  hostname: require('os').hostname(),
-                  platform: platform,
-                  isMac: platform === 'darwin',
-                  isLinux: platform === 'linux',
-                  suggestedPeer: localCfg.suggestedPeer || '',
-                  rootDir: LunoServer.getRootDir(),
-                  version: LunoServer.VERSION
-                });
-              }
+                if (method === 'GET' && url.pathname === '/api/ping') {
+                  const platform = require('os').platform();
+                  const localCfg = LunoServer.getLocalConfig();
+                  return LunoServer.sendJSON(res, 200, {
+                    status: "online",
+                    pid: process.pid,
+                    hostname: require('os').hostname(),
+                    platform: platform,
+                    isMac: platform === 'darwin',
+                    isLinux: platform === 'linux',
+                    suggestedPeer: localCfg.suggestedPeer || '',
+                    rootDir: LunoServer.getRootDir(),
+                    version: LunoServer.VERSION
+                  });
+                }
 
-              if (method === 'GET' && url.pathname === '/api/apps') {
-                return LunoServer.handleAppsList(req, res);
-              }
+                if (method === 'GET' && url.pathname === '/api/apps') {
+                  return LunoServer.handleAppsList(req, res);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/projects/list') {
-                return LunoServer.handleProjectsList(req, res);
-              }
+                if (method === 'GET' && url.pathname === '/api/projects/list') {
+                  return LunoServer.handleProjectsList(req, res);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/projects/fork') {
-                return LunoServer.handleForkProject(req, res);
-              }
+                if (method === 'POST' && url.pathname === '/api/projects/fork') {
+                  return LunoServer.handleForkProject(req, res);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/fs/ls') {
-                return LunoServer.handleFsLs(req, res, url);
-              }
+                if (method === 'GET' && url.pathname === '/api/fs/ls') {
+                  return LunoServer.handleFsLs(req, res, url);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/fs/read') {
-                return LunoServer.handleFsRead(req, res, url);
-              }
+                if (method === 'GET' && url.pathname === '/api/fs/read') {
+                  return LunoServer.handleFsRead(req, res, url);
+                }
 
-              if (method === 'GET' && (url.pathname === '/api/all-code' || url.pathname === '/api/all-code/')) {
-                return LunoServer.handleAllCode(req, res, url);
-              }
+                if (method === 'GET' && (url.pathname === '/api/all-code' || url.pathname === '/api/all-code/')) {
+                  return LunoServer.handleAllCode(req, res, url);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/git/file-diff') {
-                return LunoServer.handleGitFileDiff(req, res, url);
-              }
+                if (method === 'GET' && url.pathname === '/api/git/file-diff') {
+                  return LunoServer.handleGitFileDiff(req, res, url);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/git/log') {
-                return LunoServer.handleGitLog(req, res, url);
-              }
+                if (method === 'GET' && url.pathname === '/api/git/log') {
+                  return LunoServer.handleGitLog(req, res, url);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/git/commit') {
-                return LunoServer.handleGitCommitDetails(req, res, url);
-              }
+                if (method === 'GET' && url.pathname === '/api/git/commit') {
+                  return LunoServer.handleGitCommitDetails(req, res, url);
+                }
 
-              if (method === 'GET' && url.pathname === '/api/git/conflicts') {
-                return LunoServer.handleGitConflicts(req, res, url);
-              }
+                if (method === 'GET' && url.pathname === '/api/git/conflicts') {
+                  return LunoServer.handleGitConflicts(req, res, url);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/git/resolve-conflict') {
-                return LunoServer.handleGitResolveConflict(req, res, url);
-              }
+                if (method === 'POST' && url.pathname === '/api/git/resolve-conflict') {
+                  return LunoServer.handleGitResolveConflict(req, res, url);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/git/pull') {
-                return LunoServer.handleGitPull(req, res, url);
-              }
+                if (method === 'POST' && url.pathname === '/api/git/pull') {
+                  return LunoServer.handleGitPull(req, res, url);
+                }
 
-              if (method === 'POST' && (url.pathname === '/api/git/fleet-sync' || url.pathname === '/api/deploy/all')) {
-                return LunoServer.handleFleetSync(req, res, url);
-              }
+                if (method === 'POST' && (url.pathname === '/api/git/fleet-sync' || url.pathname === '/api/deploy/all')) {
+                  return LunoServer.handleFleetSync(req, res, url);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/fs/set-root') {
-                return LunoServer.handleSetRoot(req, res);
-              }
+                if (method === 'POST' && url.pathname === '/api/fs/set-root') {
+                  return LunoServer.handleSetRoot(req, res);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/context/request') {
-                return LunoServer.handleContextRequest(req, res, url);
-              }
+                if (method === 'POST' && url.pathname === '/api/context/request') {
+                  return LunoServer.handleContextRequest(req, res, url);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/deploy') {
-                return LunoServer.handleDeploy(req, res, url);
-              }
+                if (method === 'POST' && url.pathname === '/api/deploy') {
+                  return LunoServer.handleDeploy(req, res, url);
+                }
 
-              if (method === 'POST' && url.pathname === '/api/save') {
-                let b = '';
-                const projectParam = url.searchParams.get('project') || '';
-                req.on('data', c => { b += c; });
-                req.on('end', async () => {
-                  try {
-                    const r = await LunoServer.parseAndSaveFiles(b, projectParam);
-                    LunoServer.sendJSON(res, 200, r);
-                  } catch(e) {
-                    LunoServer.sendJSON(res, 400, { success: false, error: e.message });
-                  }
-                });
-                return;
-              }
+                if (method === 'POST' && url.pathname === '/api/save') {
+                  let b = '';
+                  const projectParam = url.searchParams.get('project') || '';
+                  req.on('data', c => { b += c; });
+                  req.on('end', async () => {
+                    try {
+                      const r = await LunoServer.parseAndSaveFiles(b, projectParam);
+                      LunoServer.sendJSON(res, 200, r);
+                    } catch(e) {
+                      LunoServer.sendJSON(res, 400, { success: false, error: e.message });
+                    }
+                  });
+                  return;
+                }
 
-              if (method === 'GET') {
-                return LunoServer.serveAsset(req, res, url.pathname.slice(1));
-              }
+                if (method === 'GET') {
+                  return LunoServer.serveAsset(req, res, url.pathname.slice(1));
+                }
 
-              LunoServer.sendJSON(res, 404, { error: 'Route not found' });
-            } catch (err) {
-              LunoServer.sendJSON(res, 500, { error: err.message });
+                LunoServer.sendJSON(res, 404, { error: 'Route not found' });
+              } catch (err) {
+                LunoServer.sendJSON(res, 500, { error: err.message });
+              }
             }
-          }
 static serveIndex(req, res) {
     if (res.headersSent) return;
     const indexFile = path.join(LunoServer.getRootDir(), 'index.html');

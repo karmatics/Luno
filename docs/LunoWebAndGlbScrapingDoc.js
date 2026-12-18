@@ -72,14 +72,14 @@ class LunoWebAndGlbScrapingDoc {
         }
       ];
     }
-  static p_bridge_overview() {
-    return [
-      '**Two Complementary Ways Luno Talks to Live Web Pages:**',
-      '1. **Chrome Extension Bridge (`luno.ext` in `LunoExtension/` — Primary on Desktop Chrome):** `ClientAppPaster.js` exposes `luno.ext(op, args, opts)` inside `RUN: CLIENT`. It posts `LUNO_EXT_RPC_REQ` on `window`, which `LunoExtension/features/SiteBridge.js` (content script running on `<all_urls>`, including Luno itself) relays via `chrome.runtime.sendMessage({ action: "LUNO_TAB_RPC" })` to `LunoExtension/background.js`. `background.js` auto-injects `SiteBridge.js` + `TargetTether.js` into the target tab (matched by `tabId` or `urlMatch`) and executes the RPC inside that tab with zero COOP/popup/CSP friction.',
-      '2. **Bookmarklet Teleport (`luno.tp` in `Luno/teleport/` — Extensionless / Mobile Fallback):** `LunoTeleportHost.js` pairs with the `🌙 Luno Link` bookmarklet (`LunoTeleportAgentSrc.js`) over `window.open` + `postMessage` + `BroadcastChannel` sliver relay (`?tp_relay=1`). Both channels serve the same goal: fast, scripted DOM recon and real-time page interaction driven from Luno.'
-    ];
-  }
 
+  static p_bridge_overview() {
+      return [
+        '**Two Complementary Ways Luno Talks to External Web Pages (from `RUN: LUNO`):**',
+        '1. **Chrome Extension Bridge (`luno.ext` in `LunoExtension/` — Primary on Desktop Chrome):** `ClientAppPaster.js` exposes `luno.ext(op, args, opts)` inside `RUN: LUNO`. It posts `LUNO_EXT_RPC_REQ` on `window`, which `LunoExtension/features/SiteBridge.js` (content script running on `<all_urls>`, including Luno itself) relays via `chrome.runtime.sendMessage({ action: "LUNO_TAB_RPC" })` to `LunoExtension/background.js`. `background.js` auto-injects `SiteBridge.js` + `TargetTether.js` into the target tab (matched by `tabId` or `urlMatch`) and executes the RPC inside that tab with zero COOP/popup/CSP friction. (For Luno\'s own sibling apps, use `RUN: APP` / `luno.app()` directly!)',
+        '2. **Bookmarklet Teleport (`luno.tp` in `Luno/teleport/` — Extensionless / Mobile Fallback):** `LunoTeleportHost.js` pairs with the `🌙 Luno Link` bookmarklet (`LunoTeleportAgentSrc.js`) over `window.open` + `postMessage` + `BroadcastChannel` sliver relay (`?tp_relay=1`).'
+      ];
+    }
   static sidebar_bridge_files() {
     return [
       'What Lives Where:\n' +

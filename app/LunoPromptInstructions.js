@@ -43,34 +43,36 @@ class LunoPromptInstructions {
   }
 
   static getContainerDirectivesSpec() {
-              var scr = 'scr' + 'ipt';
-              return [
-                'HTML CONTAINERS (ALL IN ONE ```html BLOCK, ANCHORED FROM WORKSPACE ROOT):',
-                '• Always anchor data-file from root: "ProjectName/path/file.js", "Luno/app/...", or "Library/...".',
-                '• Default to SURGICAL METHOD PATCHES (full-file writes only for brand-new files or >80% rewrites):',
-                '  <' + scr + ' data-file="Proj/file.js" data-method="Class.method" data-action="patch">',
-                '  static async method(args) { /* complete method body, no "// ..." omissions */ }',
-                '  </' + scr + '>',
-                '• Whole-class swap / reset (ideal when turning a forked StarterTemplate into a new app while keeping exports): data-action="replace-class" (pass new class or methods) or data-action="clear-class" (resets to minimal constructor/run/destroy).',
-                '• Full new file: <' + scr + ' data-file="Proj/NewFile.js">...</' + scr + '> (also <style>, <template> for HTML/docs, <svg>). Lazy-load optional Library/ modules via LunoLoader.lazyLoad(["Library/ThreeJSLoader.js"]) or LunoLoader.ensureDocsLoaded().',
-                '• VECTOR ICONS (Library/SvgIcons.js): Draw clean 24x24 icons on demand via SvgIcons.draw("home", { size, color }) using DomBasics makeElement; keep apps lean by syncing per-app icon subsets (AppIcons.js) via 🧰 Tools -> Icon Library (Library/LunoIconLab.js) or SvgIcons.buildSubsetCode().',
-                '• DUAL-MODE LEGO 3D ASSETS: Keep 3D apps composable with Workshop / WorkshopAssets by exposing buildInto(THREE, parentObj, opts) with +Z front & y=0 floor-seated local origin, static getAssetSpec(), and lazy app.loadAccuDraw() / CameraViewTools / ViewDepth3D hooks.',
-                '• LIVE SVG LAB (zero-refresh 2D SVG tracing/editing via <' + scr + ' type="application/json" data-action="svg-patch">{...}</' + scr + '>, <svg data-action="svg-lab">...</svg>, or luno.svg()): pull Luno/docs/LunoSvgLabDoc.js for full schema.',
-                '• LOCAL NODE / RUN: SERVER (local Node.js recon/transforms/GLB inspection; NEVER guess OS paths or assume node_modules—always use env.rootDir [active project], env.webRootDir [parent workspace with all sibling projects + Luno/ + Library/], env.lunoRootDir, LunoServer.resolveProjectBaseDir("Proj"), env.input, and Node built-ins like fs/path/new Function):',
-                '  <' + scr + ' data-file="RUN: SERVER" data-action="run-server" data-outbox="on-data">',
-                '  const fs = require("fs"); return { root: env.rootDir };',
-                '  </' + scr + '>',
-                '• BROWSER LIVE / RUN: CLIENT (live browser execution; receives (UITools, ClientApp, luno) where luno.ext = Chrome extension live-tab RPC, luno.tp = Teleport DOM bridge, luno.svg = live SVG Lab, luno.glb = live GLB Lab, luno.server(code, input) chains into Local Node, luno.outbox(title, data) stages directly to Outbox, luno.fs = local/IndexedDB storage; optional data-outbox="always|on-data|on-error|never"):',
-                '  <' + scr + ' data-file="RUN: CLIENT" data-action="run-client">...</' + scr + '>',
-                '• DEMAND-PAGED POWER DOCS & TOOLS (pull via luno-request only when working in these domains):',
-                '  - Live SVG Lab (data-action="svg-patch" / luno.svg): Luno/docs/LunoSvgLabDoc.js',
-                '  - Live Web Scraping (luno.ext / luno.tp) & GLB 3D Scraping (luno.glb): Luno/docs/LunoWebAndGlbScrapingDoc.js',
-                '  - MIDI Controllers (Photo -> Nano Banana -> SVG -> 2D/3D, MidiInputHandler, MidiControlBridge & Guided Learn): Luno/docs/LunoMidiControllerDoc.js',
-                '  - Image Slicer & Dual-BG Sprite Atlas: Library/SpriteAtlasKit.js, QuoraToys/js/MinimalStudioPageSlicer.js',
-                '  - Extension Dictation & Site Scraping Handoff / Roadmap: LunoExtension/SITE_SCRAPING_HANDOFF.html, LunoExtension/DICTATION_ROADMAP.html',
-                '  - Verified Site DOM Blueprints: Luno/docs/teleport/sites/ (quora, aistudio, llm-chat, youtube)'
-              ].join('\n');
-            }
+      var scr = 'scr' + 'ipt';
+      return [
+        'HTML CONTAINERS (ALL IN ONE ```html BLOCK, ANCHORED FROM WORKSPACE ROOT):',
+        '• Always anchor data-file from root: "ProjectName/path/file.js", "Luno/app/...", or "Library/...".',
+        '• Default to SURGICAL METHOD PATCHES (full-file writes only for brand-new files or >80% rewrites):',
+        '  <' + scr + ' data-file="Proj/file.js" data-method="Class.method" data-action="patch">',
+        '  static async method(args) { /* complete method body, no "// ..." omissions */ }',
+        '  </' + scr + '>',
+        '• Whole-class swap / reset (ideal when turning a forked StarterTemplate into a new app while keeping exports): data-action="replace-class" (pass new class or methods) or data-action="clear-class" (resets to minimal constructor/run/destroy).',
+        '• Full new file: <' + scr + ' data-file="Proj/NewFile.js">...</' + scr + '> (also <style>, <template> for HTML/docs, <svg>). Lazy-load optional Library/ modules via LunoLoader.lazyLoad(["Library/ThreeJSLoader.js"]) or LunoLoader.ensureDocsLoaded().',
+        '• VECTOR ICONS (Library/SvgIcons.js): Draw clean 24x24 icons on demand via SvgIcons.draw("home", { size, color }) using DomBasics makeElement; keep apps lean by syncing per-app icon subsets (AppIcons.js) via 🧰 Tools -> Icon Library (Library/LunoIconLab.js) or SvgIcons.buildSubsetCode().',
+        '• DUAL-MODE LEGO 3D ASSETS: Keep 3D apps composable with Workshop / WorkshopAssets by exposing buildInto(THREE, parentObj, opts) with +Z front & y=0 floor-seated local origin, static getAssetSpec(), and lazy app.loadAccuDraw() / CameraViewTools / ViewDepth3D hooks.',
+        '• LIVE SVG LAB (zero-refresh 2D SVG tracing/editing via <' + scr + ' type="application/json" data-action="svg-patch">{...}</' + scr + '>, <svg data-action="svg-lab">...</svg>, or luno.svg()): pull Luno/docs/LunoSvgLabDoc.js for full schema.',
+        '• ORDERED EXECUTION PIPELINE (3 EXPLICIT TARGETS — NEVER use deprecated RUN: CLIENT):',
+        '  File patches save to disk first, then all RUN: SERVER / RUN: LUNO / RUN: APP blocks execute in EXACT DOCUMENT ORDER, automatically feeding each step\'s return value into the next step\'s `prev` (and `steps[index]` / `steps[data-id]`). All accept optional `data-id="name"`, `data-outbox="always|on-data|on-error|never"`, and `data-continue-on-error="true"`:',
+        '  1) LOCAL NODE — RUN: SERVER (Node.js recon/transforms/GLB inspection; NEVER guess OS paths or assume node_modules—use env.rootDir [active project], env.webRootDir [parent workspace], env.lunoRootDir, LunoServer.resolveProjectBaseDir("Proj"), env.prev, env.steps, env.input, and Node built-ins):',
+        '     <' + scr + ' data-file="RUN: SERVER" data-action="run-server" data-id="s1" data-outbox="on-data">const fs = require("fs"); return { root: env.rootDir };</' + scr + '>',
+        '  2) LUNO COCKPIT — RUN: LUNO (runs in the Luno browser window; receives (UITools, ClientApp, luno) with luno.prev, luno.steps, luno.app(code, input, opts), luno.apps(), luno.server(code, input), luno.ext [Chrome extension live-tab RPC], luno.tp [Teleport], luno.svg, luno.glb, luno.outbox(title, data), luno.fs):',
+        '     <' + scr + ' data-file="RUN: LUNO" data-action="run-luno" data-id="l1">return { prev: luno.prev, apps: await luno.apps() };</' + scr + '>',
+        '  3) ACTIVE TARGET APP — RUN: APP (runs inside the live target app via built-in Library/LunoAppBridge.js—prefers iframe/tab opened by this Luno, then same-origin tab, then LunoExtension if installed; receives (app, env) where app is the booted app instance and env has prev, steps, container, meta, log(), sendToLuno(); optional data-project="Proj" and data-reload="true" to reload app after file patches):',
+        '     <' + scr + ' data-file="RUN: APP" data-action="run-app" data-id="a1">return { info: env.getInfo(), prev: env.prev };</' + scr + '>',
+        '• DEMAND-PAGED POWER DOCS & TOOLS (pull via luno-request only when working in these domains):',
+        '  - Live SVG Lab (data-action="svg-patch" / luno.svg): Luno/docs/LunoSvgLabDoc.js',
+        '  - Live Web Scraping (luno.ext / luno.tp) & GLB 3D Scraping (luno.glb): Luno/docs/LunoWebAndGlbScrapingDoc.js',
+        '  - MIDI Controllers (Photo -> Nano Banana -> SVG -> 2D/3D, MidiInputHandler, MidiControlBridge & Guided Learn): Luno/docs/LunoMidiControllerDoc.js',
+        '  - Image Slicer & Dual-BG Sprite Atlas: Library/SpriteAtlasKit.js, QuoraToys/js/MinimalStudioPageSlicer.js',
+        '  - Extension Dictation & Site Scraping Handoff / Roadmap: LunoExtension/SITE_SCRAPING_HANDOFF.html, LunoExtension/DICTATION_ROADMAP.html',
+        '  - Verified Site DOM Blueprints: Luno/docs/teleport/sites/ (quora, aistudio, llm-chat, youtube)'
+      ].join('\n');
+    }
   static getSyntaxSafetyRules() {
       return [
         'SAFETY RULES:',

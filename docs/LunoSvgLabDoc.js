@@ -88,13 +88,12 @@ class LunoSvgLabDoc {
 
   static p_client_api() {
       return [
-        '**`RUN: CLIENT` Helper (`await luno.svg(opts)`):** Lazy-loads `Library/SvgLabModel.js` + `Library/LunoSvgLab.js`, opens/focuses the dialog, and returns a rich handle:',
+        '**`RUN: LUNO` Helper (`await luno.svg(opts)`):** Lazy-loads `Library/SvgLabModel.js` + `Library/LunoSvgLab.js`, opens/focuses the dialog, and returns a rich handle:',
         '- **Live Edits & Auto-Trace:** `svg.patch(patchObj)`, `svg.importSvg(svgStr)`, `await svg.autoTrace({ preset: "flat"|"photo", detail: 0.65 })`, `svg.setView(id)`, `svg.setDisplay({ quadMode, diffMode, diffAlgo, ... })`, `svg.undo()`, `svg.redo()`.',
         '- **Focus & Diagnostics:** `await svg.captureFocus(viewId)`, `await svg.renderQuadToCanvas(viewId)`, `await svg.renderPixelDiffCanvas(viewId, { algo: "rgb-boost" | "signed" })`, `svg.getElementsInBounds(bounds)`, `svg.analyzeReference({ createView: true })`, `svg.samplePixel(x, y)`, `svg.samplePoints(pts)`, `svg.sampleRegion(x, y, w, h)`, `await svg.computeMismatch(viewId)`.',
         '- **Workspace I/O & Outbox:** `await svg.saveToProject("assets/name.svg")`, `await svg.loadFromProject("assets/name.svg")`, `await svg.stageDigestToOutbox()`, `svg.getSvg()`, `svg.summary()`.'
       ];
     }
-
   static sidebar_power_tools() {
       return [
         'Luno Lazy Power Tools Architecture:\n' +

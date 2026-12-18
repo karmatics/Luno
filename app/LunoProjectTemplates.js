@@ -661,76 +661,80 @@ class LunoProjectTemplates {
     }
 
   static openLaunchChoiceModal(projectName) {
-        var existing = document.getElementById('luno-launch-choice-modal');
-        if (existing) existing.remove();
+      var existing = document.getElementById('luno-launch-choice-modal');
+      if (existing) existing.remove();
 
-        var m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
-          ? LunoUIComponents.makeElement
-          : function(tag, attrs) {
-              var el = document.createElement(tag || 'div');
-              if (attrs) Object.assign(el, attrs);
-              return el;
-            };
+      var m = (typeof LunoUIComponents !== 'undefined' && LunoUIComponents.makeElement)
+        ? LunoUIComponents.makeElement
+        : function(tag, attrs) {
+            var el = document.createElement(tag || 'div');
+            if (attrs) Object.assign(el, attrs);
+            return el;
+          };
 
-        var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting());
-        var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : '';
-        var remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(projectName) : projectName;
-        var standaloneUrl = isStatic
-          ? `https://${(account || 'karmatics').toLowerCase()}.github.io/${remoteRepo}/`
-          : (projectName === 'Luno' ? '/' : `/${encodeURIComponent(projectName)}/`);
+      var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.isStaticHosting());
+      var account = (typeof LunoDeployEngine !== 'undefined' && LunoDeployEngine.getGithubAccount) ? LunoDeployEngine.getGithubAccount() : '';
+      var remoteRepo = (typeof LunoDeployEngine !== 'undefined') ? LunoDeployEngine.getRemoteRepoName(projectName) : projectName;
+      var standaloneUrl = isStatic
+        ? `https://${(account || 'karmatics').toLowerCase()}.github.io/${remoteRepo}/`
+        : (projectName === 'Luno' ? '/' : `/${encodeURIComponent(projectName)}/`);
 
-        var modal = m('div', {
-          id: 'luno-launch-choice-modal',
-          style: {
-            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center',
-            justifyContent: 'center', zIndex: 9999, fontFamily: 'monospace', padding: '1rem'
-          }
-        });
+      var modal = m('div', {
+        id: 'luno-launch-choice-modal',
+        style: {
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center',
+          justifyContent: 'center', zIndex: 9999, fontFamily: 'monospace', padding: '1rem'
+        }
+      });
 
-        var card = m('div', {
-          style: {
-            background: '#161b22', border: '2px solid #00f2fe', borderRadius: '12px',
-            padding: '1.25rem', maxWidth: '480px', width: '100%', display: 'flex',
-            flexDirection: 'column', gap: '0.75rem'
-          }
-        },
-          m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #30363d', paddingBottom: '0.4rem' } },
-            m('strong', { style: { color: '#00f2fe', fontSize: '1rem' } }, 'Project Ready: ' + projectName),
-            m('button', { style: { background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: '1rem' }, onclick: () => modal.remove() }, '✖')
-          ),
-          m('p', { style: { fontSize: '0.8rem', color: '#c9d1d9', margin: 0, lineHeight: '1.4' } },
-            'Project initialized and targeted. Choose how to open it:'
-          ),
-          m('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.2rem' } },
-            m('button', {
-              style: { padding: '0.7rem', background: '#0d2818', color: '#3fb950', border: '1px solid #238636', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
-              onclick: () => {
-                modal.remove();
+      var card = m('div', {
+        style: {
+          background: '#161b22', border: '2px solid #00f2fe', borderRadius: '12px',
+          padding: '1.25rem', maxWidth: '480px', width: '100%', display: 'flex',
+          flexDirection: 'column', gap: '0.75rem'
+        }
+      },
+        m('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #30363d', paddingBottom: '0.4rem' } },
+          m('strong', { style: { color: '#00f2fe', fontSize: '1rem' } }, 'Project Ready: ' + projectName),
+          m('button', { style: { background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: '1rem' }, onclick: () => modal.remove() }, '✖')
+        ),
+        m('p', { style: { fontSize: '0.8rem', color: '#c9d1d9', margin: 0, lineHeight: '1.4' } },
+          'Project initialized and targeted. Choose how to open it:'
+        ),
+        m('div', { style: { display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.2rem' } },
+          m('button', {
+            style: { padding: '0.7rem', background: '#0d2818', color: '#3fb950', border: '1px solid #238636', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
+            onclick: () => {
+              modal.remove();
+              if (typeof LunoAppHost !== 'undefined' && projectName !== 'Luno') {
+                LunoAppHost.openAppWindow(projectName, standaloneUrl);
+              } else {
                 window.open(standaloneUrl, '_blank');
               }
-            }, 'Open in New Tab ↗'),
-            m('button', {
-              style: { padding: '0.7rem', background: '#003847', color: '#00f2fe', border: '1px solid #00f2fe', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
-              onclick: () => {
-                modal.remove();
-                if (typeof LunoSpaHeaderNav !== 'undefined') LunoSpaHeaderNav.openProjectTab(projectName);
-                if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('app_' + projectName);
-              }
-            }, 'Open In-Page (Embedded Luno Tab)'),
-            m('button', {
-              style: { padding: '0.7rem', background: '#21262d', color: '#c9d1d9', border: '1px solid #30363d', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
-              onclick: () => {
-                modal.remove();
-                if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('workspace');
-              }
-            }, 'Stay in Workspace Cockpit')
-          )
-        );
+            }
+          }, 'Open in New Tab ↗'),
+          m('button', {
+            style: { padding: '0.7rem', background: '#003847', color: '#00f2fe', border: '1px solid #00f2fe', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
+            onclick: () => {
+              modal.remove();
+              if (typeof LunoSpaHeaderNav !== 'undefined') LunoSpaHeaderNav.openProjectTab(projectName);
+              if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('app_' + projectName);
+            }
+          }, 'Open In-Page (Embedded Luno Tab)'),
+          m('button', {
+            style: { padding: '0.7rem', background: '#21262d', color: '#c9d1d9', border: '1px solid #30363d', borderRadius: '6px', fontWeight: 'bold', fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'monospace', textAlign: 'left' },
+            onclick: () => {
+              modal.remove();
+              if (typeof LunoSpaDock !== 'undefined') LunoSpaDock.mountView('workspace');
+            }
+          }, 'Stay in Workspace Cockpit')
+        )
+      );
 
-        modal.appendChild(card);
-        document.body.appendChild(modal);
-      }
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+    }
   static expandedProjects = new Set();
 }
 

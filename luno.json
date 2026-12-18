@@ -68,7 +68,8 @@
     "docs/LunoFutureDirectionsDoc.js",
     "docs/LunoWebAndGlbScrapingDoc.js",
     "docs/LunoWebScraperLabWidget.js",
-    "docs/LunoSvgLabDoc.js"
+    "docs/LunoSvgLabDoc.js",
+    "app/LunoAppHost.js"
   ],
   "library": [
     "DomBasics.js",
@@ -186,6 +187,7 @@
       "app/ClientApp.js",
       "app/ClientAppPaster.js",
       "app/ClientAppUI.js",
+      "app/LunoAppHost.js",
       "app/CodeDiffer.js",
       "app/DiffApprovalModal.js",
       "app/LunoManifestDecisionEngine.js",

@@ -23,9 +23,8 @@ class DiffApprovalModal {
 
       var rawPayload = options.rawPayload || (typeof LunoPayloadParser !== 'undefined' && LunoPayloadParser.parse
         ? LunoPayloadParser.parse(payloadText)
-        : { files: [], serverScript: '' });
+        : { files: [], runSteps: [], serverScript: '' });
 
-      // Fallback if fileDiffs is missing
       if (!fileDiffs || fileDiffs.length === 0) {
         fileDiffs = (rawPayload.files || []).map(function(f) {
           return {
@@ -40,28 +39,32 @@ class DiffApprovalModal {
           };
         });
 
-        if (rawPayload.serverScript) {
+        var rSteps = Array.isArray(rawPayload.runSteps) ? rawPayload.runSteps : [];
+        rSteps.forEach(function(step, idx) {
+          var code = step.code || '';
+          var label = step.kind === 'app'
+            ? ('RUN: APP' + (step.project ? (' [' + step.project + ']') : ''))
+            : (step.kind === 'luno' ? 'RUN: LUNO' : 'RUN: SERVER');
           fileDiffs.push({
-            filePath: 'RUN: SERVER',
-            target: 'Privileged Node.js Server Script',
+            filePath: label + (step.id ? (' #' + step.id) : ''),
+            target: 'Step ' + (idx + 1) + ' (' + label + ')',
             mode: 'server-script',
             oldContent: '',
-            newContent: rawPayload.serverScript,
-            linesAdded: rawPayload.serverScript.split('\n').length,
+            newContent: code,
+            linesAdded: code.split('\n').length,
             linesRemoved: 0,
-            byteDelta: rawPayload.serverScript.length
+            byteDelta: code.length
           });
-        }
+        });
       }
 
-      // Build hierarchy of method-level and file-level items for each diff card
       fileDiffs.forEach(function(fd) {
         if (fd.mode === 'server-script') {
           fd.items = [{
-            id: 'server_script',
+            id: 'run_step',
             type: 'server-script',
-            target: 'RUN: SERVER',
-            name: 'Node.js Execution Script',
+            target: fd.filePath || 'RUN',
+            name: fd.target || 'Execution Script',
             oldContent: '',
             newContent: fd.newContent || '',
             linesAdded: fd.linesAdded || 0,
@@ -103,7 +106,7 @@ class DiffApprovalModal {
       header.innerHTML = [
         '<div style="display:flex; align-items:center; gap:0.5rem;">',
         '  <span style="font-size:1.1rem; color:#00f2fe; font-weight:bold;">🔍 Inspect Pending Code Differences</span>',
-        '  <span id="diff-modal-badge" style="font-size:0.72rem; color:#3fb950; background:#0d2818; border:1px solid #238636; padding:0.15rem 0.5rem; border-radius:10px; font-weight:bold;">' + fileDiffs.length + ' File(s)</span>',
+        '  <span id="diff-modal-badge" style="font-size:0.72rem; color:#3fb950; background:#0d2818; border:1px solid #238636; padding:0.15rem 0.5rem; border-radius:10px; font-weight:bold;">' + fileDiffs.length + ' Item(s)</span>',
         '</div>',
         '<button id="btn-close-diff-modal" style="background:#21262d; color:#c9d1d9; border:1px solid #30363d; border-radius:4px; padding:0.25rem 0.55rem; cursor:pointer; font-weight:bold;">✖</button>'
       ].join('\n');
@@ -131,19 +134,16 @@ class DiffApprovalModal {
           diffTableHost.innerHTML = '';
           return;
         }
-
         var currentFile = fileDiffs[selectedFileIndex];
         if (!currentFile || !currentFile.items || currentFile.items.length === 0) {
           diffTitleBar.innerHTML = '<span style="color:#8b949e;">No diff items in target file.</span>';
           diffTableHost.innerHTML = '';
           return;
         }
-
         var item = currentFile.items[selectedItemIndex] || currentFile.items[0];
         var isMethod = (item.type === 'method');
         var isServer = (item.type === 'server-script');
-
-        var badgeLabel = isServer ? '⚡ Server Script' : (isMethod ? '✂️ Method Patch' : '📄 Full File');
+        var badgeLabel = isServer ? '⚡ Run Script' : (isMethod ? '✂️ Method Patch' : '📄 Full File');
         var badgeColor = isServer ? '#e3b341' : (isMethod ? '#00f2fe' : '#58a6ff');
 
         diffTitleBar.innerHTML = [
@@ -165,7 +165,6 @@ class DiffApprovalModal {
 
       function renderLeftList() {
         leftList.innerHTML = '';
-
         if (fileDiffs.length === 0) {
           leftList.innerHTML = '<div style="padding:1rem; color:#8b949e; text-align:center;">All changes discarded.</div>';
           renderDiffForCurrentTarget();
@@ -174,16 +173,13 @@ class DiffApprovalModal {
 
         fileDiffs.forEach(function(fileItem, fIdx) {
           var isFileSelected = (fIdx === selectedFileIndex);
-
           var fileCard = document.createElement('div');
           fileCard.style.cssText = [
             'padding: 0.55rem 0.65rem;',
             'border-radius: 6px;',
             'background: ' + (isFileSelected ? 'rgba(0, 242, 254, 0.08)' : '#0d1117') + ';',
             'border: 1px solid ' + (isFileSelected ? '#00f2fe66' : '#21262d') + ';',
-            'display: flex;',
-            'flex-direction: column;',
-            'gap: 0.35rem;'
+            'display: flex; flex-direction: column; gap: 0.35rem;'
           ].join('\n');
 
           var topRow = document.createElement('div');
@@ -200,17 +196,14 @@ class DiffApprovalModal {
 
           topRow.appendChild(fileNameSpan);
           topRow.insertAdjacentHTML('beforeend', '<div>' + filePills + '</div>');
-
           topRow.onclick = function() {
             selectedFileIndex = fIdx;
             selectedItemIndex = 0;
             renderLeftList();
             renderDiffForCurrentTarget();
           };
-
           fileCard.appendChild(topRow);
 
-          // Render sub-items (methods & whole-file options)
           var itemsContainer = document.createElement('div');
           itemsContainer.style.cssText = 'display:flex; flex-direction:column; gap:0.25rem; margin-top:0.15rem;';
 
@@ -245,11 +238,9 @@ class DiffApprovalModal {
               btnDiscard.style.cssText = 'background:none; border:none; color:#ff7b72; font-size:0.85rem; font-weight:bold; cursor:pointer; line-height:1; padding:0 0.15rem;';
               btnDiscard.onclick = function(e) {
                 e.stopPropagation();
-                // Remove this raw method patch from rawPayload
                 if (rawPayload && Array.isArray(rawPayload.files)) {
                   rawPayload.files = rawPayload.files.filter(function(rf) { return rf !== subItem.rawFileRef; });
                 }
-                // Remove from items array
                 fileItem.items = fileItem.items.filter(function(it) { return it !== subItem; });
                 selectedItemIndex = 0;
                 renderLeftList();
@@ -263,7 +254,6 @@ class DiffApprovalModal {
 
             subRow.appendChild(leftInfo);
             subRow.appendChild(rightActions);
-
             subRow.onclick = function(e) {
               e.stopPropagation();
               selectedFileIndex = fIdx;
@@ -271,7 +261,6 @@ class DiffApprovalModal {
               renderLeftList();
               renderDiffForCurrentTarget();
             };
-
             itemsContainer.appendChild(subRow);
           });
 

@@ -49,56 +49,59 @@ class ClientApp {
   }
 
   static async init() {
-        console.log('[Luno] Workspace online.');
-        try {
-          if (typeof LunoTeleportHost !== 'undefined' && typeof LunoTeleportHost.checkAndRunRelayPage === 'function') {
-            const isRelay = await LunoTeleportHost.checkAndRunRelayPage();
-            if (isRelay) return;
-          }
-          if (typeof LunoTeleportHost !== 'undefined' && typeof LunoTeleportHost.init === 'function') {
-            LunoTeleportHost.init();
-          }
-
-          if (typeof LunoThemeEngine !== 'undefined' && typeof LunoThemeEngine.applyDynamicTheme === 'function') {
-            LunoThemeEngine.applyDynamicTheme();
-          }
-
-          if (!ClientApp._outboxMessageListenerBound) {
-            ClientApp._outboxMessageListenerBound = true;
-            window.addEventListener('message', (event) => {
-              const d = event && event.data;
-              if (!d || d.type !== 'LUNO_ADD_OUTBOX_BUNDLE') return;
-              if (typeof OutboxQueue !== 'undefined' && typeof OutboxQueue.addBundle === 'function') {
-                OutboxQueue.addBundle(d.title || 'App Living Directives', d.payload || '', {
-                  priority: d.priority || 'high',
-                  type: 'directives'
-                });
-                if (typeof ClientApp.showToast === 'function') {
-                  ClientApp.showToast(`Received "${d.title || 'Living Directives'}" into Outbox!`, 'success', '⚡');
-                }
-              }
-            });
-          }
-
-          await ClientApp.checkPing();
-          if (!ClientApp.targetProjectName && ClientApp.activeRootDir) {
-            ClientApp.targetProjectName = ClientApp.activeRootDir.split('/').filter(Boolean).pop() || 'Luno';
-          }
-          await ClientApp.fetchCodebaseMetrics();
-          var savedView = (typeof localStorage !== 'undefined' && localStorage.getItem('luno_active_dock_view')) || 'workspace';
-          if (typeof LunoSpaDock !== 'undefined') {
-            LunoSpaDock.mountView(savedView);
-          } else {
-            ClientApp.renderUI();
-          }
-          if (typeof OutboxQueue !== 'undefined') {
-            OutboxQueue.renderWidget();
-          }
-        } catch (err) {
-          console.error('[Luno Init Exception]', err);
-          ClientApp.renderErrorRecoveryUI(err);
+      console.log('[Luno] Workspace online.');
+      try {
+        if (typeof LunoTeleportHost !== 'undefined' && typeof LunoTeleportHost.checkAndRunRelayPage === 'function') {
+          const isRelay = await LunoTeleportHost.checkAndRunRelayPage();
+          if (isRelay) return;
         }
+        if (typeof LunoTeleportHost !== 'undefined' && typeof LunoTeleportHost.init === 'function') {
+          LunoTeleportHost.init();
+        }
+        if (typeof LunoAppHost !== 'undefined' && typeof LunoAppHost.init === 'function') {
+          LunoAppHost.init();
+        }
+
+        if (typeof LunoThemeEngine !== 'undefined' && typeof LunoThemeEngine.applyDynamicTheme === 'function') {
+          LunoThemeEngine.applyDynamicTheme();
+        }
+
+        if (!ClientApp._outboxMessageListenerBound) {
+          ClientApp._outboxMessageListenerBound = true;
+          window.addEventListener('message', (event) => {
+            const d = event && event.data;
+            if (!d || d.type !== 'LUNO_ADD_OUTBOX_BUNDLE') return;
+            if (typeof OutboxQueue !== 'undefined' && typeof OutboxQueue.addBundle === 'function') {
+              OutboxQueue.addBundle(d.title || 'App Living Directives', d.payload || '', {
+                priority: d.priority || 'high',
+                type: 'directives'
+              });
+              if (typeof ClientApp.showToast === 'function') {
+                ClientApp.showToast(`Received "${d.title || 'Living Directives'}" into Outbox!`, 'success', '⚡');
+              }
+            }
+          });
+        }
+
+        await ClientApp.checkPing();
+        if (!ClientApp.targetProjectName && ClientApp.activeRootDir) {
+          ClientApp.targetProjectName = ClientApp.activeRootDir.split('/').filter(Boolean).pop() || 'Luno';
+        }
+        await ClientApp.fetchCodebaseMetrics();
+        var savedView = (typeof localStorage !== 'undefined' && localStorage.getItem('luno_active_dock_view')) || 'workspace';
+        if (typeof LunoSpaDock !== 'undefined') {
+          LunoSpaDock.mountView(savedView);
+        } else {
+          ClientApp.renderUI();
+        }
+        if (typeof OutboxQueue !== 'undefined') {
+          OutboxQueue.renderWidget();
+        }
+      } catch (err) {
+        console.error('[Luno Init Exception]', err);
+        ClientApp.renderErrorRecoveryUI(err);
       }
+    }
   static renderUI() {
     try {
       var root = document.getElementById('app-root') || document.body;

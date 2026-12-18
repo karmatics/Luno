@@ -176,70 +176,77 @@ class LunoSpaDock {
         '</html>'
       ].join('\n');
     }
+
   static async reloadActivePreviewIframe(projectName) {
-    var pName = projectName || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : '');
-    if (!pName) return;
+      var pName = projectName || (typeof ClientApp !== 'undefined' && ClientApp.getTargetProject ? ClientApp.getTargetProject() : '');
+      if (!pName) return;
 
-    if (!LunoSpaDock._iframeCache) {
-      LunoSpaDock._iframeCache = {};
-    }
-
-    var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.getActiveMode() !== 'server') || (typeof LunoLoader !== 'undefined' && LunoLoader.isStaticHosting());
-    var iframeUrl = '/app-preview?project=' + encodeURIComponent(pName) + '&v=' + Date.now();
-    var persistentAppRoot = document.getElementById('luno-persistent-app-root');
-
-    if (persistentAppRoot) {
-      if (LunoSpaDock._iframeCache[pName]) {
-        var oldHolder = LunoSpaDock._iframeCache[pName];
-        if (oldHolder && oldHolder.parentNode) {
-          oldHolder.parentNode.removeChild(oldHolder);
-        }
-        delete LunoSpaDock._iframeCache[pName];
+      if (!LunoSpaDock._iframeCache) {
+        LunoSpaDock._iframeCache = {};
       }
 
-      var newHolder = document.createElement('div');
-      newHolder.id = 'iframe-holder-' + pName;
-      newHolder.style.cssText = 'width:100%; height:100%; display:block;';
+      var isStatic = (typeof LunoFileSystem !== 'undefined' && LunoFileSystem.getActiveMode() !== 'server') || (typeof LunoLoader !== 'undefined' && LunoLoader.isStaticHosting());
+      var hostParam = (typeof LunoAppHost !== 'undefined') ? ('&lunoHost=' + encodeURIComponent(LunoAppHost.hostId)) : '';
+      var iframeUrl = '/' + encodeURIComponent(pName) + '/?v=' + Date.now() + hostParam;
+      var persistentAppRoot = document.getElementById('luno-persistent-app-root');
 
-      var iframe = document.createElement('iframe');
-      iframe.style.cssText = 'width:100%; height:100%; border:1px solid #30363d; border-radius:8px; background:#0d1117;';
-      iframe.setAttribute('allow', 'fullscreen; autoplay; midi');
-
-      if (!isStatic) {
-        iframe.src = iframeUrl;
-      } else {
-        var srcdocContent = await LunoSpaDock.generateVirtualPreviewHtml(pName);
-        iframe.srcdoc = srcdocContent;
-      }
-
-      newHolder.appendChild(iframe);
-      persistentAppRoot.appendChild(newHolder);
-      LunoSpaDock._iframeCache[pName] = newHolder;
-
-      Object.entries(LunoSpaDock._iframeCache).forEach(function(entry) {
-        if (entry[0] === pName) {
-          entry[1].style.display = 'block';
-        } else {
-          entry[1].style.display = 'none';
-        }
-      });
-    }
-
-    var allIframes = document.querySelectorAll('iframe');
-    for (var i = 0; i < allIframes.length; i++) {
-      var ifr = allIframes[i];
-      try {
-        if (ifr.src && (ifr.src.includes('project=' + encodeURIComponent(pName)) || ifr.src.includes('/' + pName + '/'))) {
-          if (!isStatic) {
-            ifr.src = iframeUrl;
-          } else {
-            ifr.srcdoc = await LunoSpaDock.generateVirtualPreviewHtml(pName);
+      if (persistentAppRoot) {
+        if (LunoSpaDock._iframeCache[pName]) {
+          var oldHolder = LunoSpaDock._iframeCache[pName];
+          if (oldHolder && oldHolder.parentNode) {
+            oldHolder.parentNode.removeChild(oldHolder);
           }
+          delete LunoSpaDock._iframeCache[pName];
         }
-      } catch (e) {}
-    }
-  }
 
+        var newHolder = document.createElement('div');
+        newHolder.id = 'iframe-holder-' + pName;
+        newHolder.style.cssText = 'width:100%; height:100%; display:block;';
+
+        var iframe = document.createElement('iframe');
+        iframe.style.cssText = 'width:100%; height:100%; border:1px solid #30363d; border-radius:8px; background:#0d1117;';
+        iframe.setAttribute('allow', 'fullscreen; autoplay; midi');
+
+        if (!isStatic) {
+          iframe.src = iframeUrl;
+        } else {
+          var srcdocContent = await LunoSpaDock.generateVirtualPreviewHtml(pName);
+          iframe.srcdoc = srcdocContent;
+        }
+
+        newHolder.appendChild(iframe);
+        persistentAppRoot.appendChild(newHolder);
+        LunoSpaDock._iframeCache[pName] = newHolder;
+        if (typeof LunoAppHost !== 'undefined') {
+          LunoAppHost.registerIframe(pName, iframe);
+        }
+
+        Object.entries(LunoSpaDock._iframeCache).forEach(function(entry) {
+          if (entry[0] === pName) {
+            entry[1].style.display = 'block';
+          } else {
+            entry[1].style.display = 'none';
+          }
+        });
+      }
+
+      var allIframes = document.querySelectorAll('iframe');
+      for (var i = 0; i < allIframes.length; i++) {
+        var ifr = allIframes[i];
+        try {
+          if (ifr.src && (ifr.src.includes('project=' + encodeURIComponent(pName)) || ifr.src.includes('/' + pName + '/'))) {
+            if (!isStatic) {
+              ifr.src = iframeUrl;
+            } else {
+              ifr.srcdoc = await LunoSpaDock.generateVirtualPreviewHtml(pName);
+            }
+            if (typeof LunoAppHost !== 'undefined') {
+              LunoAppHost.registerIframe(pName, ifr);
+            }
+          }
+        } catch (e) {}
+      }
+    }
   static async mountView(viewKey) {
           let effectiveKey = viewKey || 'workspace';
 
